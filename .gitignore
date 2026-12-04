@@ -1,0 +1,7 @@
+.venv/
+.tmp/
+__pycache__/
+.pytest_cache/
+*.pyc
+# bản sao trùng với data/
+/hue_*_daily_visitors_clean.csv
