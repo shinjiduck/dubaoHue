@@ -3,5 +3,7 @@
 __pycache__/
 .pytest_cache/
 *.pyc
+# kết quả từng phần khi chạy song song, đã gộp vào results/B2_*
+results/parts/
 # bản sao trùng với data/
 /hue_*_daily_visitors_clean.csv

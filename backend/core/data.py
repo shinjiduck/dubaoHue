@@ -1,11 +1,14 @@
 """Đọc, kiểm tra và chuẩn bị dữ liệu khách theo ngày (FR-01..04, FR-08, FR-09, FR-14)."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+from .events import load_events
+from .weather import load_weather
 
 LEADING_CUT = pd.Timestamp("2022-11-09")  # bỏ 01-09/11/2022 ở cả 4 di tích
 ABNORMAL_RATIO = 0.15
@@ -16,9 +19,11 @@ SHORT_NAME = {5: "Đại Nội", 6: "Tự Đức", 7: "Minh Mạng", 8: "Khải 
 class Panel:
     """Bảng rộng: hàng = ngày liên tục, cột = di tích."""
 
-    y: pd.DataFrame          # số khách gốc
-    abnormal: pd.DataFrame   # True = ngày đóng cửa/gián đoạn, không dùng làm mục tiêu huấn luyện
-    split: pd.Series         # train / validation / test
+    y: pd.DataFrame                    # số khách gốc
+    abnormal: pd.DataFrame             # True = ngày đóng cửa/gián đoạn, không dùng làm mục tiêu huấn luyện
+    split: pd.Series                   # train / validation / test
+    events: pd.DataFrame | None = None   # events.csv đã load_events(); None = chưa dùng biến sự kiện (FR-34)
+    weather: pd.DataFrame | None = None  # weather_hue_daily.csv đã load_weather(); None = chưa dùng biến thời tiết
 
     @property
     def destinations(self) -> list[str]:
@@ -81,9 +86,16 @@ def build_panel(df: pd.DataFrame, cut_leading: bool = True) -> Panel:
     return Panel(y=y, abnormal=abnormal, split=split)
 
 
-def load_hue(folder: str | Path) -> Panel:
+def load_hue(folder: str | Path, events_csv: str | Path | None = None,
+             weather_csv: str | Path | None = None) -> Panel:
     df = read_files(sorted(Path(folder).glob("hue_*_daily_visitors_clean.csv")))
     errors, _ = validate(df)
     if errors:
         raise ValueError("; ".join(errors))
-    return build_panel(df)
+    panel = build_panel(df)
+    extra = {}
+    if events_csv:
+        extra["events"] = load_events(events_csv)
+    if weather_csv:
+        extra["weather"] = load_weather(weather_csv)
+    return replace(panel, **extra) if extra else panel

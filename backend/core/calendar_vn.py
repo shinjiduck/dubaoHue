@@ -8,14 +8,20 @@ GIO_TO = pd.to_datetime(["2022-04-10", "2023-04-29", "2024-04-18", "2025-04-07",
 
 
 def holidays(dates: pd.DatetimeIndex) -> pd.DataFrame:
-    """Biến 0/1 ngày lễ; dùng cho mọi mô hình nhận biến lịch."""
+    """Biến 0/1 ngày lễ; dùng cho mọi mô hình nhận biến lịch.
+
+    4 cờ cuối (FR-34) mở rộng theo góp ý GVHD: dư âm sau Tết, cuối năm dương lịch, dư âm sau Quốc khánh,
+    đầu tháng 6 (Festival Huế/Tuần lễ Áo dài) — đều tính thuần theo lịch dương/bảng Tết sẵn có, không cần
+    events.csv, nên vẫn biết trước và dùng được cho ngày tương lai.
+    """
     if dates.min().year < 2022 or dates.max().year > 2027:
         raise ValueError("Bảng Tết/Giỗ Tổ chỉ có 2022-2027; hãy bổ sung năm còn thiếu")
     md = dates.strftime("%m-%d")
+    day, month = dates.day.to_numpy(), dates.month.to_numpy()
     off = np.full(len(dates), 99)
     for t in TET:
         d = (dates - t).days.to_numpy()
-        off = np.where(np.abs(d) <= 5, d, off)
+        off = np.where(np.abs(d) <= 21, d, off)
     return pd.DataFrame({
         "hol_0101": md == "01-01",
         "hol_3004": md == "04-30",
@@ -25,6 +31,10 @@ def holidays(dates: pd.DatetimeIndex) -> pd.DataFrame:
         "tet_pre": (off >= -5) & (off <= -1),
         "tet_day": off == 0,
         "tet_post": (off >= 1) & (off <= 5),
+        "tet_post_far": (off >= 6) & (off <= 21),
+        "year_end": (month == 12) & (day >= 24),
+        "early_june": (month == 6) & (day <= 10),
+        "post_quockhanh": (month == 9) & (day >= 3) & (day <= 7),
     }, index=dates).astype(float)
 
 

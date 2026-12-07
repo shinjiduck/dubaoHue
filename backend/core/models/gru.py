@@ -4,6 +4,7 @@ import torch
 from torch import nn
 
 from ..calendar_vn import calendar
+from ..events import event_features_known, event_features_origin
 from ..features import long
 from .base import Forecaster
 
@@ -26,6 +27,9 @@ class GRU(Forecaster):
 
     Số epoch chọn bằng 120 ngày cuối CỦA tập huấn luyện (không đụng validation/test),
     rồi huấn luyện lại trên toàn bộ tập huấn luyện. Trung bình 3 seed.
+
+    Nếu panel có thời tiết/sự kiện (B2): chuỗi 28 ngày (toàn ngày <= ngày gốc) thêm kênh thời tiết và cờ sự kiện
+    không biết trước; vector ngày đích thêm cờ sự kiện biết trước.
     """
 
     name = "GRU"
@@ -37,11 +41,20 @@ class GRU(Forecaster):
     def _arrays(self, panel, dates):
         idx = pd.date_range(panel.y.index.min(), max(dates.max(), panel.y.index.max()))
         z = ((np.log1p(panel.y) - self.mu) / self.sd).reindex(idx)
-        past = calendar(idx)[self.PAST_CAL].to_numpy()
-        stat = calendar(dates).drop(columns=["dow", "month"]).to_numpy()
+        past_all = calendar(idx)[self.PAST_CAL]
+        if panel.weather is not None:
+            past_all = past_all.join(((panel.weather.reindex(idx) - self.wmu) / self.wsd).fillna(0))
+        stat_all = calendar(dates).drop(columns=["dow", "month"])
         pos = idx.get_indexer(dates) - self.h  # vị trí ngày gốc
         xs, xc, keys = [], [], []
         for j, dest in enumerate(panel.destinations):
+            past, stat = past_all, stat_all
+            if panel.events is not None:
+                # chuỗi quá khứ: cờ không biết trước tại từng ngày trong cửa sổ (đều <= ngày gốc);
+                # ngày đích: chỉ cờ biết trước
+                past = past.join(event_features_origin(idx, idx, dest, panel.events))
+                stat = stat.join(event_features_known(dates, dest, panel.events))
+            past, stat = past.to_numpy(), stat.to_numpy()
             v, one = z[dest].to_numpy(), np.eye(len(panel.destinations))[j]
             for k, p in enumerate(pos):
                 if p - SEQ + 1 < 0:
@@ -85,6 +98,9 @@ class GRU(Forecaster):
         logy = np.log1p(panel.y)
         lg = logy.loc[dates].mask(panel.abnormal.loc[dates])
         self.mu, self.sd = lg.mean(), lg.std()  # chuẩn hóa chỉ trên tập huấn luyện
+        if panel.weather is not None:
+            w = panel.weather.reindex(dates)
+            self.wmu, self.wsd = w.mean(), w.std()
         xs, xc, keys = self._arrays(panel, dates)
         y = torch.tensor(long((logy - self.mu) / self.sd, keys), dtype=torch.float32)
         keep = ~long(panel.abnormal, keys)

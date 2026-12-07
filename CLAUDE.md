@@ -14,7 +14,8 @@ Trả lời người dùng bằng tiếng Việt. Người dùng muốn làm **�
 - Ngày 0 khách: Đại Nội 4, Tự Đức 5, Khải Định 11, Minh Mạng 15 (gồm đầu chuỗi 11/2022, 15/11/2023, 27–30/10/2025, 03/11/2025).
 - Test cao hơn train 33–58% chủ yếu do mùa vụ; so cùng kỳ với 2025 chỉ từ −12% đến +5%.
 - `events.csv`: 60 sự kiện có nguồn. Loại có kế hoạch (`holiday_break`, `free_entry`, `festival`) dùng được cho ngày tương lai. Loại không biết trước (`weather_disruption`, `closure`, `post_disaster`) chỉ dùng làm mặt nạ hoặc biến trạng thái tại ngày gốc t. `post_disaster` suy từ dữ liệu nên không bao giờ làm biến đầu vào.
-- Việc còn mở với `events.csv`: 30/4/2024 có lẽ nghỉ 5 ngày (27/4–1/5), cần văn bản xác nhận; 8 dòng thiếu link. Biến lịch nên thêm: 2–3 tuần sau Tết, 24–31/12, đầu tháng 9 sau Quốc khánh, đầu tháng 6.
+- Việc còn mở với `events.csv`: 30/4/2024 có lẽ nghỉ 5 ngày (27/4–1/5), cần văn bản xác nhận; 8 dòng thiếu link.
+- `data/weather_hue_daily.csv`: thời tiết theo ngày cùng khung 01/11/2022–24/08/2026, lấy từ Open-Meteo Historical Weather API (ERA5), đã đối chiếu khớp với đợt lũ 26/10–3/11/2025. Cột: `precipitation_mm`, `rain_mm`, `temp_max_c`, `temp_min_c`, `windspeed_max_kmh`, `windgust_max_kmh`, `weathercode`. Đã nối vào `features.design()` qua `core/weather.py`: vì thời tiết thật của ngày mục tiêu không biết trước được (khác `holiday_break`/`festival`), chỉ dùng `precipitation_mm`/`temp_max_c` shift theo h (giống `lag_k`/`roll7` của số khách) — `{var}_t0`, `{var}_roll7` tại ngày gốc t. Bỏ gió/weathercode vì trùng tín hiệu với `weather_disruption`/`closure` trong `events.csv`.
 
 ## Giao thức đã chốt (bất biến, có test)
 - Bỏ 01–09/11/2022 ở cả 4 di tích, nên train còn 966 ngày (trùng với repo).
@@ -48,8 +49,17 @@ XGBoost 12,1 / 17,0 / 17,7 / 18,5 · GRU 12,3 / 16,6 / 18,7 / 21,3 · SARIMAX 12
 GRU tốt nhất trên validation ở cả 4 mốc (mô hình được chọn theo giao thức). Các mô hình học máy và học sâu dự báo thấp hơn thực tế 3–13%.
 Đề xuất BO-01 (chờ thầy duyệt): sMAPE mốc 1 ngày ≤ 15% ở mỗi di tích và thấp hơn Naive ít nhất 20%.
 
+## Kết quả B2 ablation (07/12/2026, góp ý GVHD: thêm từng nhóm thuộc tính)
+Chạy `experiments.b2_calendar_events` với `--no-events/--no-weather`, tổng hợp bằng `experiments.b2_ablation_summary` → `results/B2_ablation_*.csv`. Sự kiện + thời tiết vào Ridge/RF/XGBoost (qua `design()`), SARIMAX (exog: biết trước tại ngày s, không biết trước + thời tiết tại s−h; bỏ cột hằng trên train) và GRU (chuỗi 28 ngày quá khứ thêm kênh thời tiết + cờ không biết trước; vector ngày đích thêm cờ biết trước). ETS không nhận exog; Naive/SN7 là mốc.
+- Sự kiện là nhóm giúp nhiều nhất, ở MỌI mô hình nhận được: `B2_evt` tốt nhất ở gần hết ô. SARIMAX 12,3/19,1/22,8/29,9 → 11,8/18,0/21,5/27,4; XGBoost thắng B1 13/16 ca, Ridge 12/16, RF 9/16, không thua ca nào.
+- Thời tiết gây nhiễu ở MỌI mô hình, kể cả GRU dù được xem cả chuỗi 28 ngày (h=14: 18,3 → 21,6 so với chỉ lịch). RF thua B1 7/16, XGBoost 4/16, GRU 2/16 (gộp cả 3: GRU thua 4/16). Gộp cả 3 kém hơn bỏ thời tiết. Biến thể tốt nhất: lịch + sự kiện (`B2_evt`).
+- DM theo từng di tích yếu lực với SARIMAX: sMAPE giảm ~1 điểm nhưng chỉ 2/16 ca có ý nghĩa.
+- Độ nhạy số học: chạy song song giới hạn 2 luồng/tiến trình (`OMP_NUM_THREADS=2`, ghi trong run_config). So với bản mặc định luồng: SARIMAX/ETS/Ridge/RF khớp tuyệt đối, XGBoost lệch ≤0,13 điểm sMAPE, **GRU lệch tới ~1 điểm** → chênh lệch GRU < ~1 điểm không đáng tin; nên tăng số seed hoặc báo khoảng dao động. Các biến thể trong cùng lần chạy dùng cùng thiết lập nên so với nhau là công bằng.
+- ETS "thắng 2/16" dù sMAPE giống hệt B1: do B1 chạy Python 3.12, B2 chạy 3.13 + thư viện mới (sai khác số rất nhỏ nhưng đều). So sánh giữa các biến thể B2 với nhau là sạch; so với B1 có lẫn sai khác môi trường.
+- Chạy song song: `--part`/`--finalize` (36 việc = 4 biến thể × 9 phần, ~15 phút trên Xeon 36 nhân). Phải khởi chạy qua WMI (`Win32_Process.Create`), vì tiến trình con của phiên Claude Code bị tắt khi phiên kết thúc.
+
 ## Việc tiếp theo
-1. Chuyển sang PC (Xeon nhiều nhân, 128 GB RAM): song song hóa thí nghiệm (joblib theo mô hình × horizon × seed).
-2. Thêm biến sự kiện và biến lịch mở rộng (B2), soạn notebook Colab (GPU chỉ cần cho Transformer/CNN ở B0).
+1. ~~Song song hóa trên Xeon~~ (đã làm cho B2 bằng `--part`/`--finalize`). GRU cần thêm seed để giảm dao động ~1 điểm.
+2. ~~B2 lịch mở rộng + sự kiện + thời tiết~~ (xong, xem ablation). Còn: âm lịch rằm/mùng 1 (FR-34), notebook Colab (GPU chỉ cần cho Transformer/CNN ở B0).
 3. Lấy link repo của thầy để làm B0.
 4. Soạn bản đề xuất để gặp thầy: B0/B0′, cờ ngày lũ có thể rò rỉ, ngân sách tối ưu, ngưỡng BO-01, vé bán ≠ khách thực tế.

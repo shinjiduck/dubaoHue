@@ -1,0 +1,1445 @@
+{
+ "time": "2026-12-07T09:21:34",
+ "python": "3.13.12",
+ "horizons": [
+  1
+ ],
+ "threads": "2",
+ "split": {
+  "train": [
+   "2022-11-10",
+   "2025-07-02",
+   966
+  ],
+  "validation": [
+   "2025-07-03",
+   "2026-01-26",
+   208
+  ],
+  "test": [
+   "2026-01-27",
+   "2026-08-24",
+   210
+  ]
+ },
+ "abnormal_days": {
+  "Đại Nội": [
+   "2023-11-15",
+   "2025-10-28",
+   "2025-10-29",
+   "2025-10-30",
+   "2025-11-03"
+  ],
+  "Tự Đức": [
+   "2023-11-15",
+   "2025-10-28",
+   "2025-10-29",
+   "2025-10-30",
+   "2025-11-03"
+  ],
+  "Minh Mạng": [
+   "2023-11-15",
+   "2024-10-27",
+   "2025-09-02",
+   "2025-10-27",
+   "2025-10-28",
+   "2025-10-29",
+   "2025-10-30",
+   "2025-10-31",
+   "2025-11-01",
+   "2025-11-03"
+  ],
+  "Khải Định": [
+   "2023-11-15",
+   "2024-10-27",
+   "2025-10-28",
+   "2025-10-29",
+   "2025-10-30",
+   "2025-10-31",
+   "2025-11-03"
+  ]
+ },
+ "events_csv": "C:\\Users\\Admin\\Documents\\KhoaLuan\\dubaoHue\\events.csv",
+ "weather_csv": "C:\\Users\\Admin\\Documents\\KhoaLuan\\dubaoHue\\data\\weather_hue_daily.csv",
+ "params": {
+  "GRU": {
+   "h1_validation": {
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "hidden": 48,
+    "seq": 28,
+    "loss": "MAE (log1p)",
+    "epochs": [
+     18,
+     11,
+     15
+    ],
+    "mode": "global"
+   },
+   "h1_test": {
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "hidden": 48,
+    "seq": 28,
+    "loss": "MAE (log1p)",
+    "epochs": [
+     2,
+     2,
+     2
+    ],
+    "mode": "global"
+   },
+   "h14_validation": {
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "hidden": 48,
+    "seq": 28,
+    "loss": "MAE (log1p)",
+    "epochs": [
+     5,
+     8,
+     6
+    ],
+    "mode": "global"
+   },
+   "h14_test": {
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "hidden": 48,
+    "seq": 28,
+    "loss": "MAE (log1p)",
+    "epochs": [
+     4,
+     4,
+     10
+    ],
+    "mode": "global"
+   },
+   "h30_validation": {
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "hidden": 48,
+    "seq": 28,
+    "loss": "MAE (log1p)",
+    "epochs": [
+     10,
+     7,
+     10
+    ],
+    "mode": "global"
+   },
+   "h30_test": {
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "hidden": 48,
+    "seq": 28,
+    "loss": "MAE (log1p)",
+    "epochs": [
+     10,
+     5,
+     5
+    ],
+    "mode": "global"
+   },
+   "h7_validation": {
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "hidden": 48,
+    "seq": 28,
+    "loss": "MAE (log1p)",
+    "epochs": [
+     17,
+     7,
+     5
+    ],
+    "mode": "global"
+   },
+   "h7_test": {
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "hidden": 48,
+    "seq": 28,
+    "loss": "MAE (log1p)",
+    "epochs": [
+     7,
+     6,
+     10
+    ],
+    "mode": "global"
+   }
+  },
+  "SARIMAX": {
+   "h1_validation": {
+    "order": {
+     "Đại Nội": [
+      1,
+      1,
+      1
+     ],
+     "Tự Đức": [
+      1,
+      1,
+      1
+     ],
+     "Minh Mạng": [
+      1,
+      1,
+      1
+     ],
+     "Khải Định": [
+      1,
+      1,
+      1
+     ]
+    },
+    "seasonal_order": [
+     0,
+     1,
+     1,
+     7
+    ],
+    "exog": {
+     "Đại Nội": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Tự Đức": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Minh Mạng": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Khải Định": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ]
+    },
+    "transform": "log1p"
+   },
+   "h1_test": {
+    "order": {
+     "Đại Nội": [
+      1,
+      1,
+      1
+     ],
+     "Tự Đức": [
+      1,
+      1,
+      1
+     ],
+     "Minh Mạng": [
+      1,
+      1,
+      1
+     ],
+     "Khải Định": [
+      1,
+      1,
+      1
+     ]
+    },
+    "seasonal_order": [
+     0,
+     1,
+     1,
+     7
+    ],
+    "exog": {
+     "Đại Nội": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Tự Đức": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Minh Mạng": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Khải Định": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ]
+    },
+    "transform": "log1p"
+   },
+   "h14_validation": {
+    "order": {
+     "Đại Nội": [
+      1,
+      1,
+      1
+     ],
+     "Tự Đức": [
+      1,
+      1,
+      1
+     ],
+     "Minh Mạng": [
+      1,
+      1,
+      1
+     ],
+     "Khải Định": [
+      1,
+      1,
+      1
+     ]
+    },
+    "seasonal_order": [
+     0,
+     1,
+     1,
+     7
+    ],
+    "exog": {
+     "Đại Nội": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Tự Đức": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Minh Mạng": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Khải Định": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ]
+    },
+    "transform": "log1p"
+   },
+   "h14_test": {
+    "order": {
+     "Đại Nội": [
+      1,
+      1,
+      1
+     ],
+     "Tự Đức": [
+      1,
+      1,
+      1
+     ],
+     "Minh Mạng": [
+      1,
+      1,
+      1
+     ],
+     "Khải Định": [
+      1,
+      1,
+      1
+     ]
+    },
+    "seasonal_order": [
+     0,
+     1,
+     1,
+     7
+    ],
+    "exog": {
+     "Đại Nội": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Tự Đức": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Minh Mạng": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Khải Định": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ]
+    },
+    "transform": "log1p"
+   },
+   "h30_validation": {
+    "order": {
+     "Đại Nội": [
+      1,
+      1,
+      1
+     ],
+     "Tự Đức": [
+      1,
+      1,
+      1
+     ],
+     "Minh Mạng": [
+      1,
+      1,
+      1
+     ],
+     "Khải Định": [
+      1,
+      1,
+      1
+     ]
+    },
+    "seasonal_order": [
+     0,
+     1,
+     1,
+     7
+    ],
+    "exog": {
+     "Đại Nội": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Tự Đức": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Minh Mạng": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Khải Định": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ]
+    },
+    "transform": "log1p"
+   },
+   "h30_test": {
+    "order": {
+     "Đại Nội": [
+      1,
+      1,
+      1
+     ],
+     "Tự Đức": [
+      1,
+      1,
+      1
+     ],
+     "Minh Mạng": [
+      1,
+      1,
+      1
+     ],
+     "Khải Định": [
+      1,
+      1,
+      1
+     ]
+    },
+    "seasonal_order": [
+     0,
+     1,
+     1,
+     7
+    ],
+    "exog": {
+     "Đại Nội": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Tự Đức": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Minh Mạng": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Khải Định": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ]
+    },
+    "transform": "log1p"
+   },
+   "h7_validation": {
+    "order": {
+     "Đại Nội": [
+      1,
+      1,
+      1
+     ],
+     "Tự Đức": [
+      1,
+      1,
+      1
+     ],
+     "Minh Mạng": [
+      1,
+      1,
+      1
+     ],
+     "Khải Định": [
+      1,
+      1,
+      1
+     ]
+    },
+    "seasonal_order": [
+     0,
+     1,
+     1,
+     7
+    ],
+    "exog": {
+     "Đại Nội": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Tự Đức": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Minh Mạng": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Khải Định": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ]
+    },
+    "transform": "log1p"
+   },
+   "h7_test": {
+    "order": {
+     "Đại Nội": [
+      1,
+      1,
+      1
+     ],
+     "Tự Đức": [
+      1,
+      1,
+      1
+     ],
+     "Minh Mạng": [
+      1,
+      1,
+      1
+     ],
+     "Khải Định": [
+      1,
+      1,
+      1
+     ]
+    },
+    "seasonal_order": [
+     0,
+     1,
+     1,
+     7
+    ],
+    "exog": {
+     "Đại Nội": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Tự Đức": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Minh Mạng": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ],
+     "Khải Định": [
+      "hol_0101",
+      "hol_3004",
+      "hol_0105",
+      "hol_0209",
+      "hol_gioto",
+      "tet_pre",
+      "tet_day",
+      "tet_post",
+      "tet_post_far",
+      "year_end",
+      "early_june",
+      "post_quockhanh",
+      "evt_holiday_break",
+      "evt_free_entry",
+      "evt_festival",
+      "evt_weather_disruption",
+      "evt_closure",
+      "precipitation_mm_t0",
+      "precipitation_mm_roll7",
+      "temp_max_c_t0",
+      "temp_max_c_roll7"
+     ]
+    },
+    "transform": "log1p"
+   }
+  },
+  "Naive": {
+   "h1_validation": {},
+   "h1_test": {},
+   "h7_validation": {},
+   "h7_test": {},
+   "h14_validation": {},
+   "h14_test": {},
+   "h30_validation": {},
+   "h30_test": {}
+  },
+  "SeasonalNaive7": {
+   "h1_validation": {},
+   "h1_test": {},
+   "h7_validation": {},
+   "h7_test": {},
+   "h14_validation": {},
+   "h14_test": {},
+   "h30_validation": {},
+   "h30_test": {}
+  },
+  "ETS": {
+   "h1_validation": {
+    "trend": "add damped",
+    "seasonal": 7,
+    "transform": "log1p"
+   },
+   "h1_test": {
+    "trend": "add damped",
+    "seasonal": 7,
+    "transform": "log1p"
+   },
+   "h7_validation": {
+    "trend": "add damped",
+    "seasonal": 7,
+    "transform": "log1p"
+   },
+   "h7_test": {
+    "trend": "add damped",
+    "seasonal": 7,
+    "transform": "log1p"
+   },
+   "h14_validation": {
+    "trend": "add damped",
+    "seasonal": 7,
+    "transform": "log1p"
+   },
+   "h14_test": {
+    "trend": "add damped",
+    "seasonal": 7,
+    "transform": "log1p"
+   },
+   "h30_validation": {
+    "trend": "add damped",
+    "seasonal": 7,
+    "transform": "log1p"
+   },
+   "h30_test": {
+    "trend": "add damped",
+    "seasonal": 7,
+    "transform": "log1p"
+   }
+  },
+  "Ridge": {
+   "h1_validation": {
+    "alpha": 1.0,
+    "mode": "global"
+   },
+   "h1_test": {
+    "alpha": 1.0,
+    "mode": "global"
+   },
+   "h7_validation": {
+    "alpha": 1.0,
+    "mode": "global"
+   },
+   "h7_test": {
+    "alpha": 1.0,
+    "mode": "global"
+   },
+   "h14_validation": {
+    "alpha": 1.0,
+    "mode": "global"
+   },
+   "h14_test": {
+    "alpha": 1.0,
+    "mode": "global"
+   },
+   "h30_validation": {
+    "alpha": 1.0,
+    "mode": "global"
+   },
+   "h30_test": {
+    "alpha": 1.0,
+    "mode": "global"
+   }
+  },
+  "RandomForest": {
+   "h1_validation": {
+    "n_estimators": 500,
+    "min_samples_leaf": 2,
+    "max_features": 0.5,
+    "mode": "global",
+    "seed": 42
+   },
+   "h1_test": {
+    "n_estimators": 500,
+    "min_samples_leaf": 2,
+    "max_features": 0.5,
+    "mode": "global",
+    "seed": 42
+   },
+   "h7_validation": {
+    "n_estimators": 500,
+    "min_samples_leaf": 2,
+    "max_features": 0.5,
+    "mode": "global",
+    "seed": 42
+   },
+   "h7_test": {
+    "n_estimators": 500,
+    "min_samples_leaf": 2,
+    "max_features": 0.5,
+    "mode": "global",
+    "seed": 42
+   },
+   "h14_validation": {
+    "n_estimators": 500,
+    "min_samples_leaf": 2,
+    "max_features": 0.5,
+    "mode": "global",
+    "seed": 42
+   },
+   "h14_test": {
+    "n_estimators": 500,
+    "min_samples_leaf": 2,
+    "max_features": 0.5,
+    "mode": "global",
+    "seed": 42
+   },
+   "h30_validation": {
+    "n_estimators": 500,
+    "min_samples_leaf": 2,
+    "max_features": 0.5,
+    "mode": "global",
+    "seed": 42
+   },
+   "h30_test": {
+    "n_estimators": 500,
+    "min_samples_leaf": 2,
+    "max_features": 0.5,
+    "mode": "global",
+    "seed": 42
+   }
+  },
+  "XGBoost": {
+   "h1_validation": {
+    "n_estimators": 500,
+    "learning_rate": 0.03,
+    "max_depth": 5,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "min_child_weight": 5,
+    "mode": "global",
+    "seed": 42
+   },
+   "h1_test": {
+    "n_estimators": 500,
+    "learning_rate": 0.03,
+    "max_depth": 5,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "min_child_weight": 5,
+    "mode": "global",
+    "seed": 42
+   },
+   "h7_validation": {
+    "n_estimators": 500,
+    "learning_rate": 0.03,
+    "max_depth": 5,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "min_child_weight": 5,
+    "mode": "global",
+    "seed": 42
+   },
+   "h7_test": {
+    "n_estimators": 500,
+    "learning_rate": 0.03,
+    "max_depth": 5,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "min_child_weight": 5,
+    "mode": "global",
+    "seed": 42
+   },
+   "h14_validation": {
+    "n_estimators": 500,
+    "learning_rate": 0.03,
+    "max_depth": 5,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "min_child_weight": 5,
+    "mode": "global",
+    "seed": 42
+   },
+   "h14_test": {
+    "n_estimators": 500,
+    "learning_rate": 0.03,
+    "max_depth": 5,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "min_child_weight": 5,
+    "mode": "global",
+    "seed": 42
+   },
+   "h30_validation": {
+    "n_estimators": 500,
+    "learning_rate": 0.03,
+    "max_depth": 5,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "min_child_weight": 5,
+    "mode": "global",
+    "seed": 42
+   },
+   "h30_test": {
+    "n_estimators": 500,
+    "learning_rate": 0.03,
+    "max_depth": 5,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "min_child_weight": 5,
+    "mode": "global",
+    "seed": 42
+   }
+  }
+ },
+ "parts": [
+  "B2__GRU_h1",
+  "B2__GRU_h14",
+  "B2__GRU_h30",
+  "B2__GRU_h7",
+  "B2__SARIMAX_h1",
+  "B2__SARIMAX_h14",
+  "B2__SARIMAX_h30",
+  "B2__SARIMAX_h7",
+  "B2__fast"
+ ]
+}
