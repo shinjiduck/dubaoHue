@@ -1,7 +1,6 @@
 ﻿,thắng,thắng,thắng,thắng,thua,thua,thua,thua
 biến_thể,+lịch,+lịch+sự kiện,+lịch+sự kiện+thời tiết,+lịch+thời tiết,+lịch,+lịch+sự kiện,+lịch+sự kiện+thời tiết,+lịch+thời tiết
 model,,,,,,,,
-ETS,2,2,2,2,0,0,0,0
 GRU,1,3,0,0,0,0,4,2
 RandomForest,1,9,1,0,1,0,2,7
 Ridge,6,12,8,8,0,0,0,0

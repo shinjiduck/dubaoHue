@@ -368,9 +368,10 @@ if CHAY_DAY_DU:
 - **Biến mục tiêu là số vé bán**, không phải số khách thực tế (xem mục 2).
 - Siêu tham số đang để mặc định; tối ưu bằng GA/PSO so với Optuna là bước B4.
 - Mới có 8/14 mô hình trong danh mục; chưa có phân rã MSTL/VMD/CEEMDAN (bước B3).
-- Kiểm định DM so B2 với B1: với **ETS** (không nhận biến ngoài), dự báo hai lần chạy chỉ lệch dưới 1 khách do
-  sai số làm tròn giữa hai máy, nên vài ca "có ý nghĩa" của ETS trong bảng 6.3 là giả. Cần chạy lại B1 trên cùng
-  máy với B2 và bỏ qua so sánh khi hai dự báo gần như trùng nhau.
+- Kiểm định DM bỏ qua những cặp dự báo lệch nhau không quá 1 khách ở mọi ngày (coi là trùng nhau). Vì vậy ETS,
+  Naive, Seasonal Naive-7 (không nhận biến ngoài) không xuất hiện trong bảng thắng/thua ở 6.3.
+- B1 chạy trên laptop, B2 chạy trên PC; sai số làm tròn giữa hai máy rất nhỏ so với mức thay đổi của B2,
+  nhưng bản cuối cùng nên chạy lại cả B1 và B2 trên cùng một máy.
 - Mục 5 là bản rút gọn để minh họa; con số chính thức lấy ở mục 6."""),
     ]
 

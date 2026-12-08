@@ -19,8 +19,16 @@ def scores(y, p, y_origin) -> dict:
     }
 
 
-def dm_test(y, p1, p2, h: int) -> tuple[float, float]:
-    """Sai số tuyệt đối; phương sai Newey-West, hiệu chỉnh HLN. Thống kê < 0: p1 tốt hơn p2."""
+def dm_test(y, p1, p2, h: int, tol: float = 1.0) -> tuple[float, float]:
+    """Sai số tuyệt đối; phương sai Newey-West, hiệu chỉnh HLN. Thống kê < 0: p1 tốt hơn p2.
+
+    Hai dự báo lệch nhau không quá `tol` khách ở mọi ngày được coi là trùng nhau và trả về (nan, nan).
+    Lý do: chênh lệch cỡ sai số làm tròn (vd. cùng mô hình chạy trên hai máy) có phương sai rất nhỏ,
+    nên kiểm định có thể báo "có ý nghĩa" dù hai dự báo thực chất như nhau.
+    """
+    p1, p2 = np.asarray(p1, float), np.asarray(p2, float)
+    if np.max(np.abs(p1 - p2)) <= tol:
+        return np.nan, np.nan
     d = np.abs(np.asarray(y) - p1) - np.abs(np.asarray(y) - p2)
     n, db = len(d), d.mean()
     c = d - db

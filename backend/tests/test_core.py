@@ -238,3 +238,12 @@ def test_metrics():
     assert r["DA"] == 100
     y = np.arange(50.0)
     assert dm_test(y, y + 1 + np.sin(y) * .1, y + 5, 1)[0] < 0
+
+
+def test_dm_ignores_near_identical_forecasts():
+    """Hai dự báo chỉ lệch sai số làm tròn (< 1 khách) không được báo là khác nhau có ý nghĩa."""
+    rng = np.random.default_rng(0)
+    y = rng.normal(1000, 200, 200)
+    p = y + rng.normal(0, 100, 200)
+    assert np.isnan(dm_test(y, p, p + rng.uniform(-0.8, 0.8, 200), 7)[0])
+    assert not np.isnan(dm_test(y, p, p + 50, 7)[0])
