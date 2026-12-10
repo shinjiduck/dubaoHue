@@ -30,7 +30,7 @@ Trả lời người dùng bằng tiếng Việt. Người dùng muốn làm **�
 ## Bộ mô hình (chốt 09/12/2026, thay hẳn bộ cũ)
 Thầy đã làm đề tài với ETS, SARIMAX, ARIMAX, TBATS, RandomForest, ARX-Ridge, LSTM, GRU, MLP, 1D-CNN, Transformer gốc, TFT → **không dùng các mô hình này nữa**, chỉ giữ Seasonal Naive-7 làm mốc.
 Bộ mới: PatchTST, iTransformer, TimeMixer, TimeXer, TSMixerx, N-HiTS, NBEATSx (`neuralforecast`) + Chronos-2, TimesFM 3.0 (zero-shot, có/không biến ngoại sinh).
-B1/B2 cũ (`backend/core/models/`, `results/B1_*`, `results/B2_*`, `docs/Bao_cao_B1_B2.docx`) chỉ còn là lưu trữ/tham chiếu, không phải kết quả chính. Kết luận B2 vẫn dùng được làm định hướng: sự kiện biết trước giúp, thời tiết tại ngày gốc gây nhiễu.
+B1/B2 cũ (`backend/core/models/`, `results/B1_*`, `results/B2_*`, `Bao_cao_B1_B2.docx` (thư mục gốc)) chỉ còn là lưu trữ/tham chiếu, không phải kết quả chính. Kết luận B2 vẫn dùng được làm định hướng: sự kiện biết trước giúp, thời tiết tại ngày gốc gây nhiễu.
 
 ## Kế hoạch thí nghiệm
 Giai đoạn hiện tại: tiền xử lý + baseline bộ mới, siêu tham số mặc định (`notebooks/sota_baseline_colab.ipynb`, chạy Colab T4, kết quả ra `results/sota/`). Sau đó: B3 + MSTL/VMD/CEEMDAN (cửa sổ trượt, tính một lần rồi lưu cache) → B4 GA/PSO/GWO so với Optuna và random search, trên bộ mô hình mới.
