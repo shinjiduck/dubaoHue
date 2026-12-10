@@ -1,0 +1,12 @@
+model,test,validation
+Chronos-2,7.8,6.7
+Chronos-2+exog,91.6,81.3
+NBEATSx,33.6,37.4
+NHITS,34.5,33.6
+PatchTST,119.0,119.4
+TSMixerx,1.9,20.8
+TimeMixer,32.1,32.9
+TimeXer,33.6,32.0
+TimesFM-3,7.6,6.9
+TimesFM-3+exog,115.3,102.5
+iTransformer,71.4,65.7
