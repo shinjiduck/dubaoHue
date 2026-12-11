@@ -7,6 +7,9 @@
 
 `post_disaster` suy ra từ chính dữ liệu khách (hệ quả của closure/weather_disruption) nên không bao giờ
 được dùng làm đặc trưng đầu vào, dù xuất hiện trong events.csv.
+
+Từ 11/12/2026 (góp ý GVHD: dữ liệu không dùng thì bỏ khỏi CSDL): events.csv chỉ còn 3 loại biết trước;
+weather_disruption/closure/post_disaster chuyển sang _luu_tru/events_khong_dung.csv, chỉ để chạy lại B2 cũ.
 """
 from pathlib import Path
 
@@ -20,9 +23,11 @@ EXCLUDED = ("post_disaster",)  # không bao giờ thành đặc trưng, chỉ đ
 DEST_ALIAS = {"Đại Nội": "dai_noi"}  # tên di tích trong Panel -> mã dùng trong cột destination của events.csv
 
 
-def load_events(path: str | Path) -> pd.DataFrame:
-    """Đọc và kiểm tra events.csv. Raise lỗi nếu định dạng sai, không âm thầm bỏ qua."""
-    df = pd.read_csv(path, encoding="utf-8-sig")
+def load_events(path: str | Path | list) -> pd.DataFrame:
+    """Đọc và kiểm tra events.csv. Raise lỗi nếu định dạng sai, không âm thầm bỏ qua.
+    `path` có thể là danh sách file (vd. events.csv + _luu_tru/events_khong_dung.csv để chạy lại B2 cũ)."""
+    paths = path if isinstance(path, (list, tuple)) else [path]
+    df = pd.concat([pd.read_csv(p, encoding="utf-8-sig") for p in paths], ignore_index=True)
     df["date_start"] = pd.to_datetime(df["date_start"])
     df["date_end"] = pd.to_datetime(df["date_end"])
     if (df["date_end"] < df["date_start"]).any():

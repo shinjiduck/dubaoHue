@@ -1,4 +1,4 @@
-"""Thời tiết Huế theo ngày (data/weather_hue_daily.csv, xem README.md về nguồn).
+"""Thời tiết Huế theo ngày (_luu_tru/weather_hue_daily.csv – đã chuyển khỏi CSDL chính ngày 11/12/2026 vì không dùng; xem README.md về nguồn).
 
 Khác với events.csv, thời tiết THỰC TẾ của ngày mục tiêu không bao giờ biết trước được — ngoài thực tế
 chỉ có dự báo, không phải giá trị đã xảy ra. Vì vậy không có khái niệm "biết trước" ở đây: mọi đặc trưng

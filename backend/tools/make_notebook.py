@@ -353,9 +353,11 @@ for tu, den in (("2026-02-08", "2026-03-05"), ("2026-04-15", "2026-05-10")):
 nên dùng các script trong `backend/experiments/` (có chạy song song)."""),
         code("""
 if CHAY_DAY_DU:
-    bien_the = {"B1": {}, "B2_cal": {}, "B2_evt": {"events_csv": ROOT / "events.csv"},
-                "B2_wth": {"weather_csv": DATA / "weather_hue_daily.csv"},
-                "B2": {"events_csv": ROOT / "events.csv", "weather_csv": DATA / "weather_hue_daily.csv"}}
+    # thời tiết và sự kiện không biết trước đã chuyển sang _luu_tru/ (không còn trong CSDL chính)
+    SK = [ROOT / "events.csv", ROOT / "_luu_tru" / "events_khong_dung.csv"]
+    TT = ROOT / "_luu_tru" / "weather_hue_daily.csv"
+    bien_the = {"B1": {}, "B2_cal": {}, "B2_evt": {"events_csv": SK}, "B2_wth": {"weather_csv": TT},
+                "B2": {"events_csv": SK, "weather_csv": TT}}
     ket_qua = {}
     for tag, kw in bien_the.items():
         print("=====", tag)

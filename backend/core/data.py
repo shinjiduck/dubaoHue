@@ -86,7 +86,7 @@ def build_panel(df: pd.DataFrame, cut_leading: bool = True) -> Panel:
     return Panel(y=y, abnormal=abnormal, split=split)
 
 
-def load_hue(folder: str | Path, events_csv: str | Path | None = None,
+def load_hue(folder: str | Path, events_csv: str | Path | list | None = None,
              weather_csv: str | Path | None = None) -> Panel:
     df = read_files(sorted(Path(folder).glob("hue_*_daily_visitors_clean.csv")))
     errors, _ = validate(df)

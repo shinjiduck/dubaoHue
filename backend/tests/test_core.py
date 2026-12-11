@@ -15,6 +15,8 @@ from core.weather import load_weather, weather_features
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"
+ARCHIVE = ROOT / "_luu_tru"   # thời tiết + sự kiện không biết trước (chỉ dùng cho B2 lưu trữ)
+ALL_EVENTS = [ROOT / "events.csv", ARCHIVE / "events_khong_dung.csv"]
 FILES = sorted(DATA.glob("hue_*.csv"))
 DAY = pd.Timedelta(days=1)
 
@@ -109,7 +111,7 @@ def test_design_events_no_lookahead(panel):
     """Gắn events.csv thật vào panel: evt_weather_disruption trong design() phải phụ thuộc NGÀY GỐC
     (dates - h), không phải ngày mục tiêu — đợt mưa lớn 11-16/12/2024 dùng làm ca kiểm chứng (FR-34).
     Chọn ngày mục tiêu/horizon sao cho ngày gốc tương ứng cách xa mọi đợt gián đoạn khác trong events.csv."""
-    p = replace(panel, events=load_events(ROOT / "events.csv"))
+    p = replace(panel, events=load_events(ALL_EVENTS))
     s = pd.DatetimeIndex(["2024-12-20"])
     for h, expect in [(20, 0.0), (7, 1.0)]:  # h=20: gốc 30/11 (ngoài mọi đợt); h=7: gốc 13/12 (giữa đợt)
         X = design(p, h, s)
@@ -129,7 +131,7 @@ def test_weather_features_shift_by_h():
 
 def test_design_weather_no_lookahead(panel):
     """Gắn weather_hue_daily.csv thật vào panel: sửa thời tiết SAU ngày gốc không được làm đổi design()."""
-    w = load_weather(ROOT / "data" / "weather_hue_daily.csv")
+    w = load_weather(ARCHIVE / "weather_hue_daily.csv")
     p = replace(panel, weather=w)
     s, h = pd.DatetimeIndex([panel.dates("test")[50]]), 7
     a = design(p, h, s)["precipitation_mm_t0"]
@@ -171,8 +173,8 @@ def test_models_do_not_leak(panel, name, h):
 
 @pytest.fixture(scope="module")
 def panel_exog(panel):
-    return replace(panel, events=load_events(ROOT / "events.csv"),
-                   weather=load_weather(DATA / "weather_hue_daily.csv"))
+    return replace(panel, events=load_events(ALL_EVENTS),
+                   weather=load_weather(ARCHIVE / "weather_hue_daily.csv"))
 
 
 @pytest.mark.parametrize("name", ["SARIMAX", "GRU", "XGBoost"])

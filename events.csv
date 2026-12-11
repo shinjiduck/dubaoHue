@@ -8,8 +8,6 @@ date_start,date_end,event_type,name,destination,confidence,source,note
 2023-09-01,2023-09-04,holiday_break,Nghi Quoc khanh 2023 (4 ngay),all,high,https://nhandan.vn/ocop/bo-lao-dong-thuong-binh-va-xa-hoi-thong-bao-phuong-an-nghi-tet-am-lich-cho-nguoi-lao-dong-post728717.html,
 2023-09-02,2023-09-02,free_entry,Mien phi ve Quoc khanh 2/9 (cong dan VN),all,high,https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/159764/VanBanGoc_22.2022.NQ.HDND.signed.pdf,NQ 22/2022
 2023-09-25,2023-09-28,festival,Hoi den long Hue 2023 - Dai Noi mo cua dem mien phi,dai_noi,high,https://baovanhoa.vn/doi-song-van-hoa/dai-noi-hue-mo-cua-ban-dem-don-khach-tham-quan-mien-phi-hoi-den-long-3170.html,
-2023-11-13,2023-11-17,weather_disruption,Dot mua lu 13-17/11/2023 - toan bo 36 phuong TP Hue ngap,all,high,https://vnexpress.net/di-tich-hue-ngap-lu-4677308.html,
-2023-11-15,2023-11-15,closure,Lu 13-17/11/2023 - Trung tam dung don khach,all,high,https://baovanhoa.vn/doi-song/lat-ghe-giua-mua-lu-2-nguoi-chet-va-mat-tich-85634.html,Mo lai 16/11; du lieu = 0 tai Dai Noi va Minh Mang
 2023-12-08,2023-12-12,festival,Tuan le Am nhac quoc te Hue 2023 (Ngo Mon),dai_noi,high,https://dtinews.dantri.com.vn/print/20231129212242790.htm,Bieu dien mien phi truoc Ngo Mon
 2023-12-12,2023-12-12,festival,Hue by Light - The Live Show (Ngo Mon),dai_noi,high,https://thuonghieucongluan.com.vn/dem-8-12-khai-mac-tuan-le-am-nhac-quoc-te-hue-2023-va-chuong-trinh-nghe-thuat-hue-by-light-the-live-show-a205831.html,
 2023-12-30,2024-01-01,holiday_break,Nghi Tet Duong lich 2024 (3 ngay),all,high,https://tuoitre.vn/sau-tet-duong-lich-con-nhung-ngay-nghi-le-nao-trong-nam-2024-20240101082813046.htm,Giai thich dot tang khach 30/12/2023
@@ -21,10 +19,6 @@ date_start,date_end,event_type,name,destination,confidence,source,note
 2024-06-07,2024-06-12,festival,Tuan le Festival nghe thuat quoc te Hue 2024,dai_noi,high,VOV + tapchicongthuong (can dan link),Chuong trinh chinh trong Dai Noi (dien Kien Trung)
 2024-08-31,2024-09-03,holiday_break,Nghi Quoc khanh 2024 (4 ngay),all,high,https://nhandan.vn/post-783886.html,
 2024-09-02,2024-09-02,free_entry,Mien phi ve Quoc khanh 2/9 (cong dan VN),all,high,https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/159764/VanBanGoc_22.2022.NQ.HDND.signed.pdf,NQ 22/2022
-2024-09-19,2024-09-19,weather_disruption,Bao Soulik (bao so 4) do bo Quang Binh-Hue,all,medium,https://adinet.ahacentre.org/report/viet-nam-flooding-storms-and-winds-in-nghe-an-thua-thien-hue-ha-tinh-quang-tri-quang-nam-and-quang-binh-tc-soulik-20240919,Du lieu giam 18-19/9
-2024-10-27,2024-10-27,weather_disruption,Bao Tra Mi - khong ra duong tu 7h,all,high,nongnghiepmoitruong.vn d406447,
-2024-11-21,2024-11-27,weather_disruption,"Mua lon 5 ngay >2.400mm, ngap, hoc sinh nghi",all,high,https://vnexpress.net/mien-trung-tiep-tuc-mua-lon-4820230.html,
-2024-12-11,2024-12-16,weather_disruption,"Dot mua lon 11-15/12/2024, lu song Huong BD3",all,medium,https://vtcnews.vn/hue-sap-hung-mua-lon-lu-tren-song-huong-co-the-len-bao-dong-3-ar912773.html,Du lieu giam 11-12/12 va 16-20/12
 2025-01-01,2025-01-01,holiday_break,Tet Duong lich 2025 (1 ngay),all,high,luat Lao dong 2019 dieu 112,
 2025-01-25,2025-02-02,holiday_break,Nghi Tet At Ty (9 ngay),all,medium,Thong bao 6150/TB-BLDTBXH (can dan link),
 2025-01-29,2025-01-29,free_entry,Mien phi ve mung 1 Tet At Ty (cong dan VN),all,high,https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/171914/VanBanGoc_27.2024.NQ.HĐND.signed.pdf,NQ 27/2024 hieu luc 01/01/2025: Tet chi mien phi mung 1
@@ -37,14 +31,6 @@ date_start,date_end,event_type,name,destination,confidence,source,note
 2025-08-19,2025-08-19,free_entry,Mien phi ve ngay Cach mang thang Tam 19/8 (cong dan VN),all,high,https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/171914/VanBanGoc_27.2024.NQ.HĐND.signed.pdf,NQ 27/2024 them ngay 19/8
 2025-08-30,2025-09-02,holiday_break,Nghi Quoc khanh 2025 (4 ngay),all,high,https://voh.com.vn/xa-hoi/ky-nghi-quoc-khanh-keo-dai-4-ngay-khong-de-gian-doan-dich-vu-608755.html,
 2025-09-02,2025-09-02,free_entry,Mien phi ve Quoc khanh 2/9 (cong dan VN),all,high,https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/171914/VanBanGoc_27.2024.NQ.HĐND.signed.pdf,NQ 27/2024
-2025-09-28,2025-09-28,weather_disruption,Bao Bualoi - han che ra duong,all,high,viettimes.vn post189900,
-2025-10-22,2025-10-24,weather_disruption,"Bao so 12 Fengshen - So Du lich dung tour, hoc sinh nghi",all,high,https://nhandan.vn/ocop/ung-pho-bao-so-12-hue-bao-dam-an-toan-cho-du-khach-va-nguoi-dan-post916972.html,Tau Ket noi di san dung 23-24/10
-2025-10-26,2025-11-03,weather_disruption,Lu chong lu 26/10-3/11/2025 - 32/40 xa phuong ngap 1-3m,all,high,https://vnexpress.net/lu-tran-ve-do-thi-hue-4964746.html,Bach Ma mua 1.739mm/ngay 26-27/10
-2025-10-27,2025-10-30,closure,Lu lich su (hoan luu bao 12 Fengshen) - dung don khach tu 11h30 27/10,all,high,https://znews.vn/dai-noi-hue-tam-dung-don-khach-do-ngap-sau-post1597339.html,"Mo lai sang 31/10 (laodong 1620129); lang Minh Mang ngap 1-1,7m"
-2025-10-31,2025-11-07,post_disaster,Hoi phuc sau lu - khach chi 25-60% muc truoc lu,all,medium,https://baovanhoa.vn/du-lich/khan-truong-phuc-hoi-don-khach-185731.html,Khoang thoi gian suy tu du lieu; bao noi du lich mien Trung gan nhu te liet may tuan
-2025-11-03,2025-11-03,closure,Lu lan 3 trong 1 tuan - dung don khach tu 10h 3/11,all,high,https://baotintuc.vn/van-hoa/tam-ngung-don-khach-tai-cac-diem-thuoc-quan-the-di-tich-co-do-hue-do-mua-lu-20251103105034369.htm,Mo lai 9h ngay 4/11 (huengaynay 159581)
-2025-11-08,2025-11-11,weather_disruption,Dot mua lu 8-11/11/2025,all,medium,https://tienphong.vn/mua-lu-gay-sat-lo-nhieu-tuyen-duong-o-hue-2-nguoi-bi-thuong-post1893527.html,
-2025-11-16,2025-11-19,weather_disruption,Tran lu thu 4 trong 1 thang,all,high,https://tuoitre.vn/toan-canh-tran-lu-thu-4-trong-1-thang-o-tp-hue-20251117153002476.htm,
 2025-11-23,2025-11-23,free_entry,Mien phi ve Ngay Di san Van hoa Viet Nam 23/11 (cong dan VN),all,high,https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/171914/VanBanGoc_27.2024.NQ.HĐND.signed.pdf,NQ 27/2024 them ngay 23/11
 2026-01-01,2026-01-04,holiday_break,Nghi Tet Duong lich 2026 (4 ngay),all,high,https://tuoitre.vn/chinh-phu-dong-y-nghi-4-ngay-tet-duong-lich-2026-20251225104955552.htm,Giai thich dot tang 2-3/1/2026
 2026-02-14,2026-02-22,holiday_break,Nghi Tet Binh Ngo (9 ngay),all,high,https://nhandan.vn/lich-nghi-tet-nguyen-dan-nam-2026-post916017.html,

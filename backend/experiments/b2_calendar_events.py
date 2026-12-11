@@ -104,7 +104,7 @@ def config(panel, horizons, events_csv, weather_csv, params):
         split={s: [str(panel.dates(s)[0].date()), str(panel.dates(s)[-1].date()), len(panel.dates(s))]
                for s in ("train", "validation", "test")},
         abnormal_days={d: [str(x.date()) for x in panel.y.index[panel.abnormal[d]]] for d in panel.destinations},
-        events_csv=str(events_csv) if events_csv else None,
+        events_csv=[str(e) for e in events_csv] if isinstance(events_csv, list) else (str(events_csv) if events_csv else None),
         weather_csv=str(weather_csv) if weather_csv else None,
         params=params)
 
@@ -146,8 +146,9 @@ if __name__ == "__main__":
     if x.finalize:
         finalize(x.tag)
     else:
-        ev = None if x.no_events else ROOT / "events.csv"
-        wt = None if x.no_weather else ROOT / "data" / "weather_hue_daily.csv"
+        # B2 là thí nghiệm lưu trữ: sự kiện không biết trước và thời tiết đã chuyển sang _luu_tru/
+        ev = None if x.no_events else [ROOT / "events.csv", ROOT / "_luu_tru" / "events_khong_dung.csv"]
+        wt = None if x.no_weather else ROOT / "_luu_tru" / "weather_hue_daily.csv"
         panel = load_hue(ROOT / "data", events_csv=ev, weather_csv=wt)
         m, f, params = run(x.models, x.horizons, panel)
         cfg = config(panel, x.horizons, ev, wt, params)

@@ -13,9 +13,9 @@ Trả lời người dùng bằng tiếng Việt. Người dùng muốn làm **�
 - **`visitors` là lượt vé bán.** Ngày miễn phí vé, khách nội địa gần 0 (không được đếm), khách quốc tế bình thường.
 - Ngày 0 khách: Đại Nội 4, Tự Đức 5, Khải Định 11, Minh Mạng 15 (gồm đầu chuỗi 11/2022, 15/11/2023, 27–30/10/2025, 03/11/2025).
 - Test cao hơn train 33–58% chủ yếu do mùa vụ; so cùng kỳ với 2025 chỉ từ −12% đến +5%.
-- `events.csv`: 60 sự kiện có nguồn. Loại có kế hoạch (`holiday_break`, `free_entry`, `festival`) dùng được cho ngày tương lai. Loại không biết trước (`weather_disruption`, `closure`, `post_disaster`) chỉ dùng làm mặt nạ hoặc biến trạng thái tại ngày gốc t. `post_disaster` suy từ dữ liệu nên không bao giờ làm biến đầu vào.
+- `events.csv`: 46 sự kiện có nguồn, chỉ còn loại có kế hoạch (`holiday_break`, `free_entry`, `festival`), dùng được cho ngày tương lai.
 - Việc còn mở với `events.csv`: 30/4/2024 có lẽ nghỉ 5 ngày (27/4–1/5), cần văn bản xác nhận; 8 dòng thiếu link.
-- `data/weather_hue_daily.csv`: thời tiết theo ngày cùng khung 01/11/2022–24/08/2026, lấy từ Open-Meteo Historical Weather API (ERA5), đã đối chiếu khớp với đợt lũ 26/10–3/11/2025. Cột: `precipitation_mm`, `rain_mm`, `temp_max_c`, `temp_min_c`, `windspeed_max_kmh`, `windgust_max_kmh`, `weathercode`. Đã nối vào `features.design()` qua `core/weather.py`: vì thời tiết thật của ngày mục tiêu không biết trước được (khác `holiday_break`/`festival`), chỉ dùng `precipitation_mm`/`temp_max_c` shift theo h (giống `lag_k`/`roll7` của số khách) — `{var}_t0`, `{var}_roll7` tại ngày gốc t. Bỏ gió/weathercode vì trùng tín hiệu với `weather_disruption`/`closure` trong `events.csv`.
+- **`_luu_tru/` (11/12/2026, góp ý GVHD: dữ liệu không dùng thì bỏ khỏi CSDL; người dùng muốn "bỏ tạm", có thể đưa lại):** `weather_hue_daily.csv` (trước ở `data/`, Open-Meteo ERA5) và `events_khong_dung.csv` (14 dòng `weather_disruption`/`closure`/`post_disaster` tách từ `events.csv`). Chỉ B1/B2 cũ, `tests/test_core.py` và `tools/make_notebook.py` đọc từ đây; `load_events` nhận danh sách file để ghép lại. Code thời tiết (`core/weather.py`, nhánh `panel.weather` trong features/SARIMAX/GRU) vẫn giữ cho B2 lưu trữ. Notebook SOTA không dùng; đã kiểm tra biến sự kiện biết trước giống hệt trước khi tách.
 
 ## Giao thức đã chốt (bất biến, có test)
 - Bỏ 01–09/11/2022 ở cả 4 di tích, nên train còn 966 ngày (trùng với repo).
@@ -71,7 +71,14 @@ sMAPE test (h 1/7/14/30): TimesFM-3+exog 10,5/11,9/12,1/12,8 · Chronos-2+exog 1
 - Mô hình neuralforecast mặc định (input 60 ngày, 1 seed) kém hơn cả XGBoost cũ (B2_evt 11,5/14,9/15,2/16,8); cần tối ưu siêu tham số ở B4.
 - Chạy trên máy: 22 tiến trình (mô hình × validation/test), `ONLY`/`PHASE`/`FC_CSV`, 3 luồng/tiến trình, ~2 giờ (PatchTST, TimesFM+exog, Chronos+exog chậm nhất trên CPU).
 
+## Thực nghiệm 1/2 (11/12/2026, góp ý GVHD: so sánh bình đẳng) — `results/sota_tn/`, `docs/Bao_cao_thuc_nghiem_1_2.docx`
+Thiết kế: TN1 = mọi mô hình trên dữ liệu gốc (không exog); TN2 = mọi mô hình nhận được exog × 4 cấu hình `goc`/`lich` (17 biến lịch)/`sukien` (3 cờ evt_)/`lich+sukien`, so với chính nó ở `goc` (DM). PatchTST, TimeMixer không nhận exog → chỉ TN1; TimeXer chỉ nhận exog quá khứ. Cùng giao thức, siêu tham số mặc định, seed 42. `results/sota/` là thiết kế cũ (chưa xoá, chờ người dùng).
+- TN1 test sMAPE (h 1/7/14/30): TimesFM-3 11,8/14,4/14,7/15,4 (tốt nhất validation 4/4, test 3/4) · Chronos-2 11,8/15,6/16,2/16,5 · neuralforecast tốt nhất mỗi h kém FM 2–9 điểm, ở h7/14 nhiều mô hình chỉ ngang SN7 · SN7 22,3/22,3/25,6/34,9. TimesFM thắng SN7 16/16.
+- TN2: exog giúp mọi mô hình; ô tốt nhất (28 ô) trên test: lich+sukien 21, lich 5, sukien 1, goc 1 (validation: 11/11/6/0). Đóng góp chính từ lịch (lich > sukien ở 7/7 mô hình); sukien thêm vào lịch giúp nhỏ (DM vs lich: thắng 0–4/16, không thua). DM lich+sukien vs goc: thắng 6–12/16. iTransformer chỉ sukien còn kém goc ở h dài.
+- Chọn theo validation mỗi h: TimesFM-3 [lich+sukien] h1/h14, [sukien] h7/h30 (hơn lich+sukien < 0,1 điểm); chọn một cấu hình chung → lich+sukien. TimesFM-3+lich+sukien test 10,5/11,9/12,1/12,8.
+- Chạy: 60 tiến trình (mô hình × cấu hình × pha), `ONLY`/`EXOGS`/`PHASE`, gộp bằng `FC_CSV`. Máy 2 CPU = 2 processor group; luồng torch dồn vào nhóm 0 → phải ghim luồng (SetThreadGroupAffinity) để chia đều; người dùng muốn CPU ≤ ~80%.
+
 ## Việc tiếp theo
-1. ~~Chạy baseline bộ mới~~ (xong 10/12/2026 trên máy, xem trên).
+1. ~~Chạy baseline bộ mới~~ (xong 10/12/2026 trên máy, xem trên). ~~Thực nghiệm 1/2~~ (xong 11/12/2026).
 2. Thêm kiểm định Diebold–Mariano so với Seasonal Naive-7 cho bộ mới; mô hình học sâu cần nhiều seed.
 3. Còn mở: âm lịch rằm/mùng 1 (FR-34), ngưỡng BO-01, vé bán ≠ khách thực tế, cập nhật BRD/SRS theo bộ mô hình mới.
