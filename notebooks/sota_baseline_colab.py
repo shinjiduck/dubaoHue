@@ -1,8 +1,13 @@
 # %% [markdown]
-# # Baseline SOTA: dự báo lượt vé tham quan 4 di tích Huế
+# # Dự báo lượt vé tham quan 4 di tích Huế – mô hình SOTA
 #
-# **Phạm vi giai đoạn này:** (1) tiền xử lý, (2) chạy baseline với siêu tham số **mặc định** của thư viện.
-# Chưa tối ưu siêu tham số, chưa phân rã chuỗi.
+# **Phạm vi:** (1) tiền xử lý, (2) mô hình với siêu tham số **mặc định** của thư viện (chưa tối ưu, chưa phân rã chuỗi).
+#
+# **Thiết kế thực nghiệm đồng nhất** (theo góp ý GVHD): mọi mô hình dùng **cùng** cách chia train/validation/test,
+# cùng tiền xử lý, cùng rolling-origin và cùng chỉ số.
+# - **Thực nghiệm 1:** so sánh mọi mô hình trên **dữ liệu gốc** (chỉ chuỗi số vé) → tìm mô hình tốt nhất.
+# - **Thực nghiệm 2:** tác động của biến ngoại sinh – mỗi mô hình nhận được biến chạy 4 cấu hình:
+#   không biến, chỉ **lịch**, chỉ **sự kiện**, **lịch + sự kiện** → biết đóng góp đến từ nhóm biến nào.
 #
 # **Mô hình** (không dùng các mô hình thầy đã dùng: ETS, SARIMAX, ARIMAX, TBATS, RandomForest, ARX-Ridge,
 # LSTM, GRU, MLP, 1D-CNN, Transformer gốc, TFT):
@@ -15,11 +20,11 @@
 #
 # **Chân trời:** 1, 7, 14, 30 ngày. **Đánh giá:** rolling-origin, MAE, RMSE, MASE, sMAPE cho từng di tích × chân trời.
 #
-# Chạy trên Colab: *Runtime → Change runtime type → T4 GPU*, rồi *Run all* (~30–60 phút).
+# Chạy trên Colab: *Runtime → Change runtime type → T4 GPU*, rồi *Run all*.
 
 # %% [markdown]
 # ## Cell 1. Cài thư viện và lấy dữ liệu
-# Dữ liệu, bảng lịch Việt Nam và `events.csv` lấy từ repo của khóa luận để dùng **cùng một nguồn** với các bước B1/B2.
+# Dữ liệu, bảng lịch Việt Nam và `events.csv` lấy từ repo của khóa luận để dùng **cùng một nguồn** dữ liệu.
 
 # %%
 # COLAB: !pip install -q neuralforecast "chronos-forecasting>=2.0" "timesfm[torch]"
@@ -117,12 +122,13 @@ for s in SITES:
     print(f"  {s}: " + ", ".join(x.strftime("%d/%m/%y") for x in d))
 
 # %% [markdown]
-# ## Cell 5. Biến ngoại sinh (đều **biết trước** được cho ngày tương lai)
-# - Lịch Việt Nam (`core.calendar_vn`): 1/1, 30/4, 1/5, 2/9, Giỗ Tổ, Tết (trước / mùng 1 / sau / 6–21 ngày sau),
-#   cuối năm, đầu tháng 6, sau Quốc khánh.
-# - Cuối tuần; thứ trong tuần và tháng mã hoá sin/cos (tránh coi thứ 7 "lớn hơn" thứ 2).
-# - Sự kiện có kế hoạch từ `events.csv`: **Festival Huế** (`festival`), nghỉ lễ dài (`holiday_break`), miễn phí vé (`free_entry`).
-#   Loại không biết trước (bão, đóng cửa) **không** dùng làm biến tương lai.
+# ## Cell 5. Biến ngoại sinh – tách 2 nhóm để đo đóng góp riêng (đều **biết trước** cho ngày tương lai)
+# - **Lịch** (`core.calendar_vn`): 1/1, 30/4, 1/5, 2/9, Giỗ Tổ, Tết (trước / mùng 1 / sau / 6–21 ngày sau),
+#   cuối năm, đầu tháng 6, sau Quốc khánh, cuối tuần, thứ trong tuần và tháng (mã hoá sin/cos).
+# - **Sự kiện** (`events.csv`, loại có kế hoạch): Festival Huế (`festival`), nghỉ lễ dài (`holiday_break`),
+#   miễn phí vé (`free_entry`). Loại không biết trước (bão, đóng cửa) **không** dùng làm biến.
+#
+# 4 cấu hình biến ngoại sinh: `goc` (không biến – dữ liệu gốc), `lich`, `sukien`, `lich+sukien`.
 
 # %%
 from core.calendar_vn import calendar  # noqa: E402
@@ -135,15 +141,20 @@ for s in SITES:
     e = event_features_known(ALL_DATES, s, panel.events)
     EX.append(cal.join(e).assign(unique_id=s).rename_axis("ds").reset_index())
 EX = pd.concat(EX, ignore_index=True)
-EXOG = [c for c in EX.columns if c not in ("unique_id", "ds")]
-EX[EXOG] = EX[EXOG].astype("float32")
-print(len(EXOG), "biến ngoại sinh:", EXOG)
+CAL_COLS = list(cal.columns)
+EVT_COLS = [c for c in EX.columns if c.startswith("evt_")]
+EX[CAL_COLS + EVT_COLS] = EX[CAL_COLS + EVT_COLS].astype("float32")
+EXOG_SETS = {"goc": [], "lich": CAL_COLS, "sukien": EVT_COLS, "lich+sukien": CAL_COLS + EVT_COLS}
+EXOG_NAME = {"goc": "Không (dữ liệu gốc)", "lich": "Lịch", "sukien": "Sự kiện", "lich+sukien": "Lịch + sự kiện"}
+print(len(CAL_COLS), "biến lịch:", CAL_COLS)
+print(len(EVT_COLS), "biến sự kiện:", EVT_COLS)
 
 # %% [markdown]
 # ## Cell 6. Chia train / validation / test theo thời gian và chuẩn hoá
 # - Chia theo thời gian, không xáo trộn (cột `split` của dữ liệu): train → validation → test.
 # - Biến đổi `log1p` (giảm lệch phải), rồi **z-score theo từng di tích với trung bình/độ lệch chuẩn tính trên train**.
-# - Giao thức: chấm **validation** thì mô hình học trên train; chấm **test** thì học lại trên train + validation.
+# - Giao thức **giống nhau cho mọi mô hình và mọi cấu hình**: chấm **validation** thì mô hình học trên train;
+#   chấm **test** thì học lại trên train + validation.
 
 # %%
 TR, VA, TE = (panel.dates(k) for k in ("train", "validation", "test"))
@@ -172,7 +183,7 @@ LONG.head()
 # ## Cell 7. Rolling-origin
 # Với mỗi ngày gốc *t* (cutoff), mô hình chỉ thấy dữ liệu ≤ *t* và dự báo *t+1 … t+30*.
 # Dự báo cho ngày *s* ở chân trời *k* lấy từ cutoff *t = s − k*. Cutoff trượt từng ngày qua cả tập chấm,
-# tham số mô hình giữ cố định (không huấn luyện lại ở mỗi cutoff) — giống giao thức B1/B2.
+# tham số mô hình giữ cố định (không huấn luyện lại ở mỗi cutoff).
 
 # %%
 def cutoffs_for(eval_dates):
@@ -199,13 +210,14 @@ def seasonal_naive7(eval_dates):
 
 # %% [markdown]
 # ## Cell 8. Các mô hình neuralforecast với siêu tham số mặc định
-# Chỉ khai báo các tham số **bắt buộc** (`h`, `input_size`, `n_series` cho mô hình đa biến) và seed.
-# Biến ngoại sinh được đưa vào theo khả năng của từng mô hình (đọc từ thuộc tính của lớp):
+# Chỉ khai báo các tham số **bắt buộc** (`h`, `input_size`, `n_series` cho mô hình đa biến) và seed – giống nhau
+# cho mọi cấu hình biến ngoại sinh. Cách mỗi mô hình nhận biến ngoại sinh (do thiết kế của mô hình):
 # - Nhận biến tương lai (`futr_exog`): iTransformer, TSMixerx, N-HiTS, NBEATSx.
-# - Chỉ nhận biến quá khứ (`hist_exog`): TimeXer (thiết kế gốc dùng biến ngoại sinh quá khứ).
-# - Không nhận biến ngoại sinh: PatchTST, TimeMixer (chỉ dùng chuỗi số vé).
+# - Chỉ nhận biến quá khứ (`hist_exog`): TimeXer (thiết kế gốc của TimeXer dùng biến ngoại sinh quá khứ).
+# - **Không nhận biến ngoại sinh**: PatchTST, TimeMixer → chỉ có ở Thực nghiệm 1.
 #
-# TSMixer được dùng ở bản **TSMixerx** (cùng kiến trúc, thêm biến ngoại sinh) của neuralforecast.
+# TSMixer được dùng ở bản **TSMixerx** (cùng kiến trúc, thêm cổng nhận biến ngoại sinh); ở cấu hình `goc`
+# không truyền biến nào nên tương đương TSMixer.
 
 # %%
 from neuralforecast import NeuralForecast  # noqa: E402
@@ -214,15 +226,19 @@ from neuralforecast.models import NBEATSx, NHITS, PatchTST, TimeMixer, TimeXer, 
 MODEL_CLASSES = [PatchTST, iTransformer, TimeMixer, TimeXer, TSMixerx, NHITS, NBEATSx]
 
 
-def build(cls):
+def supports_exog(cls):
+    return bool(cls.EXOGENOUS_FUTR or cls.EXOGENOUS_HIST)
+
+
+def build(cls, cols):
     kw = dict(h=H, input_size=INPUT_SIZE, random_seed=SEED, logger=False,
               enable_progress_bar=False, enable_model_summary=False)
     if cls.MULTIVARIATE:
         kw["n_series"] = len(SITES)
-    if cls.EXOGENOUS_FUTR:
-        kw["futr_exog_list"] = EXOG
-    elif cls.EXOGENOUS_HIST:
-        kw["hist_exog_list"] = EXOG
+    if cols and cls.EXOGENOUS_FUTR:
+        kw["futr_exog_list"] = cols
+    elif cols and cls.EXOGENOUS_HIST:
+        kw["hist_exog_list"] = cols
     if QUICK:
         kw["max_steps"] = 10
     return cls(**kw)
@@ -233,6 +249,7 @@ def rolling_nf(nf, model, hist, cutoffs):
     Mô hình đơn biến: gộp mọi cutoff vào 1 lần predict (mỗi cặp di tích × cutoff là 1 chuỗi riêng).
     Mô hình đa biến: cần đủ 4 di tích cùng lúc nên lặp từng cutoff."""
     name, mv = type(model).__name__, model.MULTIVARIATE
+    need_futr = bool(getattr(model, "futr_exog_list", None))
     groups = [[c] for c in cutoffs] if mv else [cutoffs[i:i + 64] for i in range(0, len(cutoffs), 64)]
     ctx = pd.Timedelta(days=INPUT_SIZE + H)
     out = []
@@ -250,7 +267,7 @@ def rolling_nf(nf, model, hist, cutoffs):
             futs.append(f)
         df, fut = pd.concat(parts), pd.concat(futs)
         p = nf.predict(df=df.drop(columns=["site", "cutoff"]),
-                       futr_df=fut.drop(columns=["site", "cutoff"]) if model.EXOGENOUS_FUTR else None)
+                       futr_df=fut.drop(columns=["site", "cutoff"]) if need_futr else None)
         p = p.reset_index() if "unique_id" not in p.columns else p
         key = fut[["unique_id", "ds", "site", "cutoff"]]
         p = p.merge(key, on=["unique_id", "ds"])
@@ -261,9 +278,8 @@ def rolling_nf(nf, model, hist, cutoffs):
 
 # %% [markdown]
 # ## Cell 9. Foundation model zero-shot: Chronos-2 và TimesFM 3.0
-# Không huấn luyện. Ở mỗi cutoff, đưa toàn bộ lịch sử số vé (đã xử lý ngoại lai) đến ngày *t*.
-# Mỗi mô hình chạy 2 kiểu: chỉ chuỗi số vé, và **+ biến ngoại sinh tương lai** (lịch, sự kiện) — cả hai mô hình
-# đều hỗ trợ sẵn biến biết trước cho tương lai.
+# Không huấn luyện (zero-shot). Ở mỗi cutoff, đưa lịch sử số vé (đã xử lý ngoại lai) đến ngày *t*;
+# với cấu hình có biến, đưa thêm biến ngoại sinh từ đầu chuỗi đến *t + 30* (đều là biến biết trước).
 # Lưu ý: trọng số TimesFM 3.0 chỉ dùng cho mục đích phi thương mại (nghiên cứu, khoá luận: được phép).
 
 # %%
@@ -290,79 +306,87 @@ def to_frame(items, preds):
 _FM = {}
 
 
-def chronos2(cutoffs, with_cov):
+def chronos2(cutoffs, cols):
     from chronos import Chronos2Pipeline
     if "chronos" not in _FM:
         _FM["chronos"] = Chronos2Pipeline.from_pretrained("amazon/chronos-2", device_map=DEVICE)
     items = contexts(cutoffs)
     df, fut = [], []
     for i, (s, c, hist, ex) in enumerate(items):
-        e = ex.set_index("ds")[EXOG]
         d = pd.DataFrame({"item_id": i, "timestamp": hist.index, "target": hist.values})
         f = pd.DataFrame({"item_id": i, "timestamp": pd.date_range(c + pd.Timedelta(days=1), periods=H)})
-        if with_cov:
+        if cols:
+            e = ex.set_index("ds")[cols]
             d = d.join(e, on="timestamp")
             f = f.join(e, on="timestamp")
         df.append(d)
         fut.append(f)
-    p = _FM["chronos"].predict_df(pd.concat(df), future_df=pd.concat(fut) if with_cov else None,
+    p = _FM["chronos"].predict_df(pd.concat(df), future_df=pd.concat(fut) if cols else None,
                                   prediction_length=H, quantile_levels=[0.5])
     p = p.sort_values(["item_id", "timestamp"])
     preds = [g["predictions"].to_numpy() for _, g in p.groupby("item_id", sort=True)]
     return to_frame(items, preds)
 
 
-def timesfm3(cutoffs, with_cov):
+def timesfm3(cutoffs, cols):
     from timesfm import TimesFM3Forecaster
     if "timesfm" not in _FM:
         _FM["timesfm"] = TimesFM3Forecaster.from_pretrained("google/timesfm-3.0-pytorch", device=DEVICE)
     items = contexts(cutoffs)
     ctx = [h.to_numpy(dtype=np.float32) for _, _, h, _ in items]
-    cov = [ex[EXOG].to_numpy(dtype=np.float32).T for *_, ex in items] if with_cov else None
+    cov = [ex[cols].to_numpy(dtype=np.float32).T for *_, ex in items] if cols else None
     out = _FM["timesfm"].predict_batch(contexts=ctx, horizon=H, past_future_covariates=cov)
     return to_frame(items, [o.forecast for o in out])
 
 
-FOUNDATION = {"Chronos-2": lambda c: chronos2(c, False), "Chronos-2+exog": lambda c: chronos2(c, True),
-              "TimesFM-3": lambda c: timesfm3(c, False), "TimesFM-3+exog": lambda c: timesfm3(c, True)}
+FOUNDATION = {"Chronos-2": chronos2, "TimesFM-3": timesfm3}
 
 # %% [markdown]
-# ## Cell 10. Chạy tất cả mô hình trên validation và test
+# ## Cell 10. Chạy mọi mô hình × mọi cấu hình biến ngoại sinh trên validation và test
+# - **Thực nghiệm 1** = cấu hình `goc` của mọi mô hình.
+# - **Thực nghiệm 2** = 4 cấu hình của mọi mô hình nhận được biến ngoại sinh.
 
 # %%
 PHASES = {"validation": (TR, VA), "test": (TR.union(VA), TE)}   # (dữ liệu huấn luyện, tập chấm)
-# Chỉ dùng khi chạy song song trên máy nhiều nhân: ONLY = danh sách mô hình của tiến trình này,
-# FC_CSV = file dự báo đã gộp từ các tiến trình. Trên Colab để trống cả hai.
+# Chỉ dùng khi chạy song song trên máy nhiều nhân: ONLY = mô hình, EXOGS = cấu hình, PHASE = tập chấm của
+# tiến trình này; FC_CSV = file dự báo đã gộp từ các tiến trình. Trên Colab để trống tất cả.
 ONLY = [m for m in os.environ.get("ONLY", "").split(",") if m]
+EXOGS = [m for m in os.environ.get("EXOGS", "").split(",") if m] or list(EXOG_SETS)
 FC_CSV = os.environ.get("FC_CSV")
-if os.environ.get("PHASE"):                      # chạy riêng validation hoặc test
+if os.environ.get("PHASE"):
     PHASES = {os.environ["PHASE"]: PHASES[os.environ["PHASE"]]}
-RUN_NF = [c for c in MODEL_CLASSES if not ONLY or c.__name__ in ONLY]
-RUN_FM = {k: f for k, f in FOUNDATION.items() if not ONLY or k in ONLY}
 
-FC, TIMES = [], []
+JOBS = []   # (tên mô hình, cấu hình, hàm tạo/hàm dự báo, là neuralforecast?)
+for cls in MODEL_CLASSES:
+    for ex in (EXOG_SETS if supports_exog(cls) else ["goc"]):
+        JOBS.append((cls.__name__, ex, cls, True))
+for name, fn in FOUNDATION.items():
+    for ex in EXOG_SETS:
+        JOBS.append((name, ex, fn, False))
+JOBS = [j for j in JOBS if (not ONLY or j[0] in ONLY) and j[1] in EXOGS]
+print(len(JOBS), "cặp mô hình × cấu hình:", [f"{m}[{e}]" for m, e, *_ in JOBS])
+
+FC, TIMES, LAST_NF = [], [], None
 for phase, (fit_dates, eval_dates) in PHASES.items():
     cut = cutoffs_for(eval_dates)
     hist = LONG[LONG.ds <= eval_dates.max()]
     if FC_CSV:
         continue
-    FC.append(seasonal_naive7(eval_dates).assign(model="SeasonalNaive7", split=phase))
-    for cls in RUN_NF:
+    FC.append(seasonal_naive7(eval_dates).assign(model="SeasonalNaive7", exog="goc", split=phase))
+    for name, ex, obj, is_nf in JOBS:
         set_seed()
         t0 = time.time()
-        model = build(cls)
-        nf = NeuralForecast(models=[model], freq="D")
-        nf.fit(df=LONG[LONG.ds.isin(fit_dates)])      # chỉ dữ liệu trước tập chấm
-        fc = keep_eval(rolling_nf(nf, model, hist, cut), eval_dates)
-        FC.append(fc.assign(model=cls.__name__, split=phase))
-        TIMES.append((phase, cls.__name__, time.time() - t0))
-        print(f"{phase:10s} {cls.__name__:12s} {time.time() - t0:6.0f}s", flush=True)
-    for name, fn in RUN_FM.items():
-        t0 = time.time()
-        fc = keep_eval(fn(cut), eval_dates)
-        FC.append(fc.assign(model=name, split=phase))
-        TIMES.append((phase, name, time.time() - t0))
-        print(f"{phase:10s} {name:14s} {time.time() - t0:6.0f}s", flush=True)
+        if is_nf:
+            model = build(obj, EXOG_SETS[ex])
+            nf = NeuralForecast(models=[model], freq="D")
+            nf.fit(df=LONG[LONG.ds.isin(fit_dates)])      # chỉ dữ liệu trước tập chấm
+            fc = rolling_nf(nf, model, hist, cut)
+            LAST_NF = (nf, model)
+        else:
+            fc = obj(cut, EXOG_SETS[ex])
+        FC.append(keep_eval(fc, eval_dates).assign(model=name, exog=ex, split=phase))
+        TIMES.append((phase, name, ex, time.time() - t0))
+        print(f"{phase:10s} {name:12s} {ex:12s} {time.time() - t0:6.0f}s", flush=True)
 
 if FC_CSV:
     FC = pd.read_csv(FC_CSV, parse_dates=["ds", "cutoff"]).drop(columns=["actual", "abnormal"], errors="ignore")
@@ -372,30 +396,33 @@ FC["actual"] = [Y.at[d, s] for d, s in zip(FC.ds, FC.unique_id)]
 FC["abnormal"] = [bool(ABN.at[d, s]) for d, s in zip(FC.ds, FC.unique_id)]
 FC.to_csv(OUT / "forecasts.csv", index=False, encoding="utf-8-sig")
 if TIMES:
-    pd.DataFrame(TIMES, columns=["split", "model", "seconds"]).to_csv(OUT / "run_times.csv", index=False)
-print(FC.groupby(["split", "model"]).size().unstack(0))
+    pd.DataFrame(TIMES, columns=["split", "model", "exog", "seconds"]).to_csv(OUT / "run_times.csv", index=False)
+print(FC.groupby(["split", "model", "exog"]).size().unstack(0))
 
 # %% [markdown]
 # ### Kiểm tra chống rò rỉ
-# Làm hỏng toàn bộ số vé **sau** ngày gốc *t* (cộng thêm một lượng lớn): nếu dự báo tại *t* không đổi
-# thì mô hình chắc chắn không nhìn thấy tương lai. Kiểm tra với mô hình neuralforecast cuối cùng và Chronos-2.
+# Làm hỏng toàn bộ số vé **sau** ngày gốc *t*: nếu dự báo tại *t* không đổi thì mô hình chắc chắn không nhìn
+# thấy tương lai. Kiểm tra với mô hình neuralforecast cuối cùng và với foundation model ở cấu hình đã chạy.
 
 # %%
 c = cut[len(cut) // 2]
-if RUN_NF and not FC_CSV:
+if LAST_NF and not FC_CSV:
+    nf, model = LAST_NF
     broken = hist.copy()
     broken.loc[broken.ds > c, "y"] += 5.0
     p1, p2 = rolling_nf(nf, model, hist, [c]), rolling_nf(nf, model, broken, [c])
     assert np.allclose(p1.yhat, p2.yhat), "RÒ RỈ: dự báo thay đổi khi sửa dữ liệu tương lai"
     print(f"OK: {type(model).__name__} không dùng dữ liệu sau ngày gốc {c.date()}")
-if "Chronos-2+exog" in RUN_FM and not FC_CSV:
-    q1 = chronos2(pd.DatetimeIndex([c]), True)
+for name, ex, fn, is_nf in JOBS[-1:]:
+    if is_nf or FC_CSV:
+        continue
+    q1 = fn(pd.DatetimeIndex([c]), EXOG_SETS[ex])
     _saved = Y_IN.copy()
     Y_IN.loc[Y_IN.index > c] *= 10
-    q2 = chronos2(pd.DatetimeIndex([c]), True)
+    q2 = fn(pd.DatetimeIndex([c]), EXOG_SETS[ex])
     Y_IN = _saved
-    assert np.allclose(q1.yhat, q2.yhat, rtol=1e-4), "RÒ RỈ ở Chronos-2"
-    print(f"OK: Chronos-2 không dùng dữ liệu sau ngày gốc {c.date()}")
+    assert np.allclose(q1.yhat, q2.yhat, rtol=1e-4), f"RÒ RỈ ở {name}"
+    print(f"OK: {name}[{ex}] không dùng dữ liệu sau ngày gốc {c.date()}")
 
 # %% [markdown]
 # ## Cell 11. Chỉ số đánh giá
@@ -407,6 +434,7 @@ if "Chronos-2+exog" in RUN_FM and not FC_CSV:
 # %%
 SCALE = {s: (Y[s] - Y[s].shift(7)).abs()[TR][~ABN[s][TR] & ~ABN[s].shift(7, fill_value=False)[TR]].mean()
          for s in SITES}
+KEYS = ["split", "model", "exog", "unique_id", "horizon"]
 
 
 def metrics(g):
@@ -414,73 +442,127 @@ def metrics(g):
     e = np.abs(y - p)
     den = np.abs(y) + np.abs(p)
     return pd.Series({"n": len(g), "MAE": e.mean(), "RMSE": np.sqrt((e ** 2).mean()),
-                      "MASE": e.mean() / SCALE[g.name[2]],
+                      "MASE": e.mean() / SCALE[g.name[3]],
                       "sMAPE": 100 * np.mean(np.where(den > 0, 2 * e / np.where(den > 0, den, 1), 0))})
 
 
 ok = FC[~FC.abnormal & FC.yhat.notna()]
-MET = ok.groupby(["split", "model", "unique_id", "horizon"]).apply(metrics).reset_index()
-MET = MET.rename(columns={"unique_id": "destination"})
+MET = ok.groupby(KEYS).apply(metrics).reset_index().rename(columns={"unique_id": "destination"})
 MET.to_csv(OUT / "metrics_by_site.csv", index=False, encoding="utf-8-sig")
-
-AVG = MET.groupby(["split", "model", "horizon"])[["MAE", "RMSE", "MASE", "sMAPE"]].mean().reset_index()
+AVG = MET.groupby(["split", "model", "exog", "horizon"])[["MAE", "RMSE", "MASE", "sMAPE"]].mean().reset_index()
 AVG.to_csv(OUT / "metrics_mean_4_sites.csv", index=False, encoding="utf-8-sig")
 
-for sp in [s for s in ("validation", "test") if s in set(AVG.split)]:
-    t = AVG[AVG.split == sp].pivot(index="model", columns="horizon", values="sMAPE").round(2)
-    t = t.sort_values(30)
-    t.to_csv(OUT / f"smape_{sp}.csv", encoding="utf-8-sig")
-    print(f"\nsMAPE (%) trung bình 4 di tích – {sp}")
-    print(t.to_string())
-
 # %% [markdown]
-# ## Cell 12. Bảng chi tiết từng di tích × chân trời (test)
+# ## Cell 12. Thực nghiệm 1 – so sánh mọi mô hình trên dữ liệu gốc
+# Mọi mô hình chỉ dùng chuỗi số vé (không biến ngoại sinh). Mô hình tốt nhất được chọn theo **validation**.
 
 # %%
-for m in ("sMAPE", "MASE"):
-    t = MET[MET.split == "test"].pivot_table(index="model", columns=["destination", "horizon"], values=m).round(2)
-    t.to_csv(OUT / f"{m.lower()}_test_by_site.csv", encoding="utf-8-sig")
-    print(f"\n{m} – test")
+G = AVG[AVG.exog == "goc"]
+for sp in [s for s in ("validation", "test") if s in set(G.split)]:
+    t = G[G.split == sp].pivot(index="model", columns="horizon", values="sMAPE").round(2).sort_values(HORIZONS[-1])
+    t.to_csv(OUT / f"tn1_smape_{sp}.csv", encoding="utf-8-sig")
+    print(f"\nThực nghiệm 1 – sMAPE (%) trung bình 4 di tích – {sp}")
     print(t.to_string())
 
 # %% [markdown]
-# ## Cell 13. Biểu đồ
-# 1. sMAPE test theo chân trời cho mọi mô hình.
-# 2. Thực tế và dự báo trên test: mỗi chân trời 1 hình, 4 di tích; vẽ Seasonal Naive-7 và mô hình
-#    **tốt nhất trên validation** ở chân trời đó (chọn theo validation, không nhìn test).
+# ## Cell 13. Thực nghiệm 2 – tác động của biến ngoại sinh
+# Với mỗi mô hình nhận được biến ngoại sinh: sMAPE ở 4 cấu hình, mức thay đổi so với dữ liệu gốc,
+# và kiểm định Diebold–Mariano (16 trường hợp = 4 di tích × 4 chân trời, p < 0,05) so với cấu hình gốc.
+
+# %%
+from core.metrics import dm_test  # noqa: E402
+
+E2 = AVG[AVG.model.isin(set(AVG[AVG.exog != "goc"].model))]   # chỉ các mô hình nhận được biến ngoại sinh
+for sp in [s for s in ("validation", "test") if s in set(E2.split)]:
+    t = (E2[E2.split == sp].pivot_table(index=["model", "horizon"], columns="exog", values="sMAPE")
+         .reindex(columns=[e for e in EXOG_SETS if e in set(E2.exog)]).round(2))
+    t.to_csv(OUT / f"tn2_smape_{sp}.csv", encoding="utf-8-sig")
+    print(f"\nThực nghiệm 2 – sMAPE (%) – {sp}")
+    print(t.to_string())
+
+rows = []
+T = ok[ok.split == "test"]
+for (m, ex), g in T[T.exog != "goc"].groupby(["model", "exog"]):
+    base = T[(T.model == m) & (T.exog == "goc")]
+    w = l = 0
+    for (s, h), gg in g.groupby(["unique_id", "horizon"]):
+        b = base[(base.unique_id == s) & (base.horizon == h)]
+        x = gg.merge(b[["ds", "yhat"]], on="ds", suffixes=("", "_goc"))
+        if len(x) == 0:
+            continue
+        st, p = dm_test(x.actual.values, x.yhat.values, x.yhat_goc.values, h)
+        w += int(st < 0 and p < .05)
+        l += int(st > 0 and p < .05)
+    rows.append((m, ex, w, l))
+DMX = pd.DataFrame(rows, columns=["model", "exog", "thang_goc", "thua_goc"])
+DMX.to_csv(OUT / "tn2_dm_vs_goc_test.csv", index=False, encoding="utf-8-sig")
+print("\nThực nghiệm 2 – số trường hợp thắng/thua cấu hình gốc có ý nghĩa (test, trên 16)")
+print(DMX.pivot(index="model", columns="exog", values=["thang_goc", "thua_goc"]).to_string())
+
+# %% [markdown]
+# ## Cell 14. Biểu đồ
+# 1. Thực nghiệm 1: sMAPE test theo chân trời cho mọi mô hình (dữ liệu gốc).
+# 2. Thực nghiệm 2: sMAPE test theo 4 cấu hình biến ngoại sinh, mỗi chân trời 1 ô.
+# 3. Thực tế và dự báo trên test cho cấu hình **tốt nhất trên validation** (chọn theo validation, không nhìn test).
 
 # %%
 PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "font.size": 9})
 
-t = AVG[AVG.split == "test"].pivot(index="model", columns="horizon", values="sMAPE").sort_values(30)
+t = G[G.split == "test"].pivot(index="model", columns="horizon", values="sMAPE").sort_values(HORIZONS[-1])
 fig, ax = plt.subplots(figsize=(9, 4.5), dpi=150)
 w = 0.2
 for j, k in enumerate(HORIZONS):
     ax.bar(np.arange(len(t)) + (j - 1.5) * w, t[k], width=w, color=PALETTE[j], edgecolor="white", label=f"h = {k}")
 ax.set_xticks(np.arange(len(t)), t.index, rotation=30, ha="right")
 ax.set_ylabel("sMAPE (%) – thấp hơn là tốt hơn")
-ax.set_title("sMAPE trên test, trung bình 4 di tích", loc="left")
+ax.set_title("Thực nghiệm 1: sMAPE trên test, dữ liệu gốc, trung bình 4 di tích", loc="left")
 ax.grid(axis="y", color="#e6e6e6")
 ax.set_axisbelow(True)
 ax.legend(frameon=False, ncol=4)
 fig.tight_layout()
-fig.savefig(OUT / "smape_test_bar.png")
+fig.savefig(OUT / "tn1_smape_test.png")
+plt.show()
+
+E2t = E2[E2.split == "test"]
+ms = [m for m in E2t.sort_values("sMAPE").model.unique()]
+exs = [e for e in EXOG_SETS if e in set(E2t.exog)]
+fig, axes = plt.subplots(2, 2, figsize=(11, 7), dpi=150)
+bw = 0.8 / max(len(exs), 1)   # max: tránh chia 0 khi chỉ chạy cấu hình gốc
+for ax, k in zip(axes.flat, HORIZONS):
+    for j, e in enumerate(exs):
+        v = E2t[(E2t.horizon == k) & (E2t.exog == e)].set_index("model").sMAPE.reindex(ms)
+        ax.bar(np.arange(len(ms)) + (j - (len(exs) - 1) / 2) * bw, v, width=bw, color=PALETTE[j],
+               edgecolor="white", label=EXOG_NAME[e])
+    ax.set_xticks(np.arange(len(ms)), ms, rotation=30, ha="right", fontsize=8)
+    ax.set_title(f"Chân trời {k} ngày", loc="left")
+    ax.grid(axis="y", color="#e6e6e6")
+    ax.set_axisbelow(True)
+axes[0, 0].set_ylabel("sMAPE (%)")
+axes[1, 0].set_ylabel("sMAPE (%)")
+h_, l_ = axes[0, 0].get_legend_handles_labels()
+fig.legend(h_, l_, ncol=len(exs), frameon=False, loc="upper left", bbox_to_anchor=(0.01, 0.955))
+fig.suptitle("Thực nghiệm 2: sMAPE trên test theo cấu hình biến ngoại sinh", x=0.01, ha="left", y=0.995)
+fig.tight_layout(rect=(0, 0, 1, 0.92))
+fig.savefig(OUT / "tn2_smape_test.png")
 plt.show()
 
 val = AVG[(AVG.split == "validation") & (AVG.model != "SeasonalNaive7")]
-BEST = val.loc[val.groupby("horizon").sMAPE.idxmin()].set_index("horizon").model
-print("Mô hình tốt nhất trên validation:", BEST.to_dict())
+BEST = val.loc[val.groupby("horizon").sMAPE.idxmin()].set_index("horizon")[["model", "exog"]]
+print("Cấu hình tốt nhất trên validation:\n", BEST.to_string())
 
 for k in HORIZONS:
+    if k not in BEST.index:
+        continue
+    bm, be = BEST.loc[k, "model"], BEST.loc[k, "exog"]
     fig, axes = plt.subplots(len(SITES), 1, figsize=(10, 2.3 * len(SITES)), dpi=130, sharex=True)
     for ax, s in zip(axes, SITES):
         g = FC[(FC.split == "test") & (FC.unique_id == s) & (FC.horizon == k)]
         a = g[g.model == "SeasonalNaive7"].sort_values("ds")
-        b = g[g.model == BEST[k]].sort_values("ds")
+        b = g[(g.model == bm) & (g.exog == be)].sort_values("ds")
         ax.plot(a.ds, a.actual, color="#191919", lw=1.4, label="Thực tế")
         ax.plot(a.ds, a.yhat, color="#9c9c9c", lw=1.0, label="Seasonal Naive-7")
-        ax.plot(b.ds, b.yhat, color=PALETTE[0], lw=1.3, label=BEST[k])
+        ax.plot(b.ds, b.yhat, color=PALETTE[0], lw=1.3, label=f"{bm} [{EXOG_NAME[be]}]")
         ax.set_title(s, loc="left", fontsize=9)
         ax.grid(axis="y", color="#e6e6e6")
     axes[0].legend(frameon=False, ncol=3, loc="upper left", bbox_to_anchor=(0, 1.45))
@@ -490,7 +572,7 @@ for k in HORIZONS:
     plt.show()
 
 # %% [markdown]
-# ## Cell 14. Tải kết quả về máy (Colab)
+# ## Cell 15. Tải kết quả về máy (Colab)
 
 # %%
 print("Các file kết quả:", sorted(p.name for p in OUT.iterdir()))
