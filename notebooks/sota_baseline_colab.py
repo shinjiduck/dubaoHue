@@ -428,9 +428,13 @@ for name, ex, fn, is_nf in JOBS[-1:]:
 
 # %% [markdown]
 # ## Cell 11. Chỉ số đánh giá
-# - **MAE**, **RMSE**: theo số vé.
+# Theo yêu cầu của GVHD: MAE, MSE, RMSE, MAPE, sMAPE, R²; giữ thêm MASE. (y = thực tế, ŷ = dự báo, n = số cặp)
+# - **MAE** = 1/n · Σ|y − ŷ| (vé/ngày). **MSE** = 1/n · Σ(y − ŷ)² (vé²). **RMSE** = √MSE (vé/ngày, phạt nặng sai lớn).
+# - **MAPE** = 100/n · Σ|y − ŷ| / y — phóng to sai số ở ngày ít khách, thiên vị dự báo thấp → chỉ tham khảo.
+# - **sMAPE** = 100/n · Σ 2|y − ŷ| / (|y| + |ŷ|) — **chỉ số xếp hạng chính**.
+# - **R²** = 1 − Σ(y − ŷ)² / Σ(y − ȳ)², tính riêng từng di tích rồi lấy trung bình 4 di tích (gộp sẽ bị thổi phồng
+#   vì Đại Nội đông hơn hẳn). R² < 0 = kém hơn đoán bằng ȳ của tập chấm (trên test SN7 có R² âm vì lặp đỉnh 30/4 trễ).
 # - **MASE** = MAE / MAE của Seasonal Naive-7 *trong mẫu* (trên train, ngày thường) — < 1 nghĩa là tốt hơn mốc mùa vụ.
-# - **sMAPE** = 100/n · Σ 2|y − ŷ| / (|y| + |ŷ|) — chỉ số xếp hạng chính.
 # Ngày bất thường không được tính.
 #
 # **Chân trời h** (1, 7, 14, 30) = dự báo h ngày tới: chỉ số tính gộp trên mọi dự báo ở **bước 1…h**
@@ -444,16 +448,22 @@ KEYS = ["split", "model", "exog", "unique_id", "horizon"]
 
 
 def metrics(g):
+    """Chỉ số của MỘT nhóm (tập × mô hình × cấu hình × di tích × chân trời). g gồm mọi cặp (ngày gốc, bước k) thuộc nhóm."""
     y, p = g.actual.to_numpy(), g.yhat.to_numpy()
     e = np.abs(y - p)
     den = np.abs(y) + np.abs(p)
-    return pd.Series({"n": len(g), "MAE": e.mean(), "RMSE": np.sqrt((e ** 2).mean()),
-                      "MASE": e.mean() / SCALE[g.name[3]],
-                      "sMAPE": 100 * np.mean(np.where(den > 0, 2 * e / np.where(den > 0, den, 1), 0))})
+    mse = (e ** 2).mean()
+    return pd.Series({"n": len(g), "MAE": e.mean(), "MSE": mse, "RMSE": np.sqrt(mse),
+                      # MAPE: ngày bất thường (0 vé) đã bị loại nên y > 0; vẫn chặn y = 0 cho an toàn
+                      "MAPE": 100 * np.mean(e[y > 0] / y[y > 0]),
+                      "sMAPE": 100 * np.mean(np.where(den > 0, 2 * e / np.where(den > 0, den, 1), 0)),
+                      # R² = 1 − SSE/SST, SST quanh trung bình thực tế CỦA CHÍNH DI TÍCH đó (không gộp 4 di tích)
+                      "R2": 1 - (e ** 2).sum() / ((y - y.mean()) ** 2).sum(),
+                      "MASE": e.mean() / SCALE[g.name[3]]})
 
 
 ok = FC[~FC.abnormal & FC.yhat.notna()].rename(columns={"horizon": "step"})   # step = bước k = 1…30
-COLS = ["MAE", "RMSE", "MASE", "sMAPE"]
+COLS = ["MAE", "MSE", "RMSE", "MAPE", "sMAPE", "R2", "MASE"]
 
 # chỉ số theo từng bước k (ngày thứ k)
 STEP = (ok.rename(columns={"step": "horizon"}).groupby(KEYS).apply(metrics).reset_index()
@@ -478,6 +488,9 @@ for sp in [s for s in ("validation", "test") if s in set(G.split)]:
     t.to_csv(OUT / f"tn1_smape_{sp}.csv", encoding="utf-8-sig")
     print(f"\nThực nghiệm 1 – sMAPE (%) trung bình 4 di tích – {sp}")
     print(t.to_string())
+    # đủ 7 chỉ số (GVHD yêu cầu), hàng = mô hình × chân trời
+    a = G[G.split == sp].set_index(["model", "horizon"])[COLS].round(4)
+    a.to_csv(OUT / f"tn1_all_metrics_{sp}.csv", encoding="utf-8-sig")
 
 # %% [markdown]
 # ## Cell 13. Thực nghiệm 2 – tác động của biến ngoại sinh

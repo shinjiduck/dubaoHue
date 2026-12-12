@@ -23,7 +23,7 @@ Trả lời người dùng bằng tiếng Việt. Người dùng muốn làm **�
 - Chấm validation: học trên train. Chấm test: chọn cấu hình trên validation, học lại trên train + validation.
 - Ngày mục tiêu cuối được học = ngày đầu tập chấm − h. Tham số giữ cố định khi chạy qua tập chấm, trạng thái cập nhật tới ngày gốc t.
 - Ngày bất thường = 0 khách hoặc < 15% trung vị 28 ngày trước đó. Không dùng làm mục tiêu huấn luyện, không tính vào chỉ số validation. `closed` không bao giờ là biến đầu vào của ngày cần dự báo.
-- Chỉ số trên thang số khách gốc; sMAPE là chỉ số xếp hạng chính. Mốc so sánh: Naive và Seasonal Naive-7.
+- Chỉ số trên thang số khách gốc (GVHD yêu cầu 12/12/2026): MAE, MSE, RMSE, MAPE, sMAPE, R² (riêng từng di tích rồi trung bình), giữ thêm MASE; sMAPE là chỉ số xếp hạng chính. Mốc so sánh: Naive và Seasonal Naive-7.
 - Mọi bước Bn báo cả mức thay đổi so với bước trước (cùng mô hình) lẫn so với nền, kèm kiểm định Diebold–Mariano.
 - Tối ưu (B4): mọi thuật toán cùng ngân sách 100–200 lần đánh giá × 5 seed.
 
