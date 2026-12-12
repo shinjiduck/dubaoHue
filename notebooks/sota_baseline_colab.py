@@ -162,21 +162,37 @@ for k, d in zip(("train", "validation", "test"), (TR, VA, TE)):
     print(f"{k:10s} {d.min().date()} → {d.max().date()}  {len(d)} ngày")
 
 LOG = np.log1p(Y_IN)
-MU = LOG.loc[TR].mean()           # chỉ fit trên train
-SD = LOG.loc[TR].std()
-Z = (LOG - MU) / SD
 
 
 def to_raw(site, z):
-    """Đảo chuẩn hoá: z → số vé."""
+    """Đảo chuẩn hoá: z → số vé (dùng MU, SD của lần chuẩn hoá gần nhất – xem make_long)."""
     return np.clip(np.expm1(np.asarray(z) * SD[site] + MU[site]), 0, None)
 
 
-LONG = (Z.rename_axis("ds").reset_index().melt("ds", var_name="unique_id", value_name="y")
-        .merge(ABN.rename_axis("ds").reset_index().melt("ds", var_name="unique_id", value_name="abn"))
-        .merge(EX, on=["unique_id", "ds"]))
-LONG["available_mask"] = (~LONG.pop("abn")).astype("float32")
-LONG = LONG.sort_values(["unique_id", "ds"], ignore_index=True)
+def make_long(fit_dates, log=None):
+    """Chuẩn hoá z-score với trung bình/độ lệch chuẩn tính CHỈ trên `fit_dates` (dữ liệu được học), rồi chuyển
+    sang dạng dài cho neuralforecast. Gọi lại mỗi khi đổi dữ liệu học (mỗi pha validation/test, mỗi fold BO)
+    → không bao giờ dùng thống kê của ngày mô hình chưa được học. Đặt luôn MU, SD toàn cục cho to_raw()."""
+    global MU, SD, Z
+    log = LOG if log is None else log
+    MU, SD = log.loc[fit_dates].mean(), log.loc[fit_dates].std()
+    Z = (log - MU) / SD
+    lg = (Z.rename_axis("ds").reset_index().melt("ds", var_name="unique_id", value_name="y")
+          .merge(ABN.rename_axis("ds").reset_index().melt("ds", var_name="unique_id", value_name="abn"))
+          .merge(EX, on=["unique_id", "ds"]))
+    lg["available_mask"] = (~lg.pop("abn")).astype("float32")
+    return lg.sort_values(["unique_id", "ds"], ignore_index=True)
+
+
+def learn_dates(known, eval_start, window=0):
+    """Giao thức đã chốt: ngày mục tiêu cuối được học = ngày đầu tập chấm − H (30 ngày).
+    Mọi ngày gốc dự báo (từ ngày đầu tập chấm − H trở đi) đều ≥ ngày cuối được học → trọng số mô hình không
+    chứa thông tin nào sau ngày gốc. window > 0: chỉ giữ `window` ngày gần nhất (cửa sổ trượt cố định)."""
+    d = known[known <= eval_start - pd.Timedelta(days=H)]
+    return d[-window:] if window else d
+
+
+LONG = make_long(learn_dates(TR, VA.min()))
 LONG.head()
 
 # %% [markdown]
@@ -232,7 +248,15 @@ def supports_exog(cls):
     return bool(cls.EXOGENOUS_FUTR or cls.EXOGENOUS_HIST)
 
 
-def build(cls, cols):
+# Siêu tham số đã tối ưu bằng BO (notebooks/bo_tuning.py): file JSON {"Mô hình|cấu hình": {tham số: giá trị}}.
+# Để trống = siêu tham số mặc định (Thực nghiệm 1/2).
+import json  # noqa: E402
+
+TUNED = json.loads(Path(os.environ["BO_PARAMS"]).read_text(encoding="utf-8")) if os.environ.get("BO_PARAMS") else {}
+
+
+def build(cls, cols, params=None, exog_name=None):
+    """params: siêu tham số ghi đè mặc định (BO truyền vào khi thử; nếu None thì lấy từ TUNED nếu có)."""
     kw = dict(h=H, input_size=INPUT_SIZE, random_seed=SEED, logger=False,
               enable_progress_bar=False, enable_model_summary=False)
     if cls.MULTIVARIATE:
@@ -241,6 +265,9 @@ def build(cls, cols):
         kw["futr_exog_list"] = cols
     elif cols and cls.EXOGENOUS_HIST:
         kw["hist_exog_list"] = cols
+    if params is None and exog_name is not None:
+        params = TUNED.get(f"{cls.__name__}|{exog_name}")
+    kw.update(params or {})
     if QUICK:
         kw["max_steps"] = 10
     return cls(**kw)
@@ -253,7 +280,7 @@ def rolling_nf(nf, model, hist, cutoffs):
     name, mv = type(model).__name__, model.MULTIVARIATE
     need_futr = bool(getattr(model, "futr_exog_list", None))
     groups = [[c] for c in cutoffs] if mv else [cutoffs[i:i + 64] for i in range(0, len(cutoffs), 64)]
-    ctx = pd.Timedelta(days=INPUT_SIZE + H)
+    ctx = pd.Timedelta(days=model.input_size + H)   # input_size có thể khác 60 khi đã tối ưu
     out = []
     for grp in groups:
         parts, futs = [], []
@@ -349,7 +376,15 @@ FOUNDATION = {"Chronos-2": chronos2, "TimesFM-3": timesfm3}
 # - **Thực nghiệm 2** = 4 cấu hình của mọi mô hình nhận được biến ngoại sinh.
 
 # %%
-PHASES = {"validation": (TR, VA), "test": (TR.union(VA), TE)}   # (dữ liệu huấn luyện, tập chấm)
+# Cửa sổ huấn luyện: TRAIN_WINDOW = 0 → mở rộng (học mọi dữ liệu tới ngày đầu tập chấm − 30, mặc định);
+# N > 0 → trượt cố định (chỉ học N ngày gần nhất, ví dụ 730 = 2 năm) – phải khớp với cách BO đã chọn tham số.
+TRAIN_WINDOW = int(os.environ.get("TRAIN_WINDOW", "0"))
+PHASES = {"validation": (learn_dates(TR, VA.min(), TRAIN_WINDOW), VA),            # (ngày được học, tập chấm)
+          "test": (learn_dates(TR.union(VA), TE.min(), TRAIN_WINDOW), TE)}
+for k, (f, e) in PHASES.items():   # kiểm tra cứng: học xong trước ngày gốc đầu tiên, không chạm tập chấm
+    assert f.max() <= e.min() - pd.Timedelta(days=H), "RÒ RỈ: học quá ngày đầu tập chấm − 30"
+    assert not f.isin(e).any() and not f.isin(TE).any(), "RÒ RỈ: dữ liệu học chứa ngày chấm/test"
+    print(f"{k:10s} học {f.min().date()} → {f.max().date()} ({len(f)} ngày) | chấm {e.min().date()} → {e.max().date()}")
 # Chỉ dùng khi chạy song song trên máy nhiều nhân: ONLY = mô hình, EXOGS = cấu hình, PHASE = tập chấm của
 # tiến trình này; FC_CSV = file dự báo đã gộp từ các tiến trình. Trên Colab để trống tất cả.
 ONLY = [m for m in os.environ.get("ONLY", "").split(",") if m]
@@ -371,6 +406,8 @@ print(len(JOBS), "cặp mô hình × cấu hình:", [f"{m}[{e}]" for m, e, *_ in
 FC, TIMES, LAST_NF = [], [], None
 for phase, (fit_dates, eval_dates) in PHASES.items():
     cut = cutoffs_for(eval_dates)
+    assert cut.min() >= fit_dates.max(), "RÒ RỈ: có ngày gốc trước ngày cuối được học"
+    LONG = make_long(fit_dates)                           # chuẩn hoá lại theo đúng dữ liệu học của pha này
     hist = LONG[LONG.ds <= eval_dates.max()]
     if FC_CSV:
         continue
@@ -379,7 +416,7 @@ for phase, (fit_dates, eval_dates) in PHASES.items():
         set_seed()
         t0 = time.time()
         if is_nf:
-            model = build(obj, EXOG_SETS[ex])
+            model = build(obj, EXOG_SETS[ex], exog_name=ex)
             nf = NeuralForecast(models=[model], freq="D")
             nf.fit(df=LONG[LONG.ds.isin(fit_dates)])      # chỉ dữ liệu trước tập chấm
             fc = rolling_nf(nf, model, hist, cut)

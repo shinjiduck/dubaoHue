@@ -1,0 +1,108 @@
+{
+ "iTransformer|goc": {
+  "input_size": 168,
+  "learning_rate": 0.0002260812521260588,
+  "max_steps": 300,
+  "batch_size": 16,
+  "scaler_type": "robust",
+  "hidden_size": 512,
+  "d_ff": 2048,
+  "n_heads": 8,
+  "e_layers": 3,
+  "dropout": 0.10009440208875588
+ },
+ "NBEATSx|goc": {
+  "input_size": 168,
+  "learning_rate": 0.00011626401696320848,
+  "max_steps": 300,
+  "batch_size": 16,
+  "scaler_type": "identity",
+  "mlp_units": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "n_blocks": [
+   2,
+   2,
+   2
+  ],
+  "dropout_prob_theta": 0.2775091459501431
+ },
+ "NHITS|goc": {
+  "input_size": 168,
+  "learning_rate": 0.0005157290455695682,
+  "max_steps": 300,
+  "batch_size": 16,
+  "scaler_type": "standard",
+  "mlp_units": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "n_pool_kernel_size": [
+   4,
+   2,
+   1
+  ],
+  "n_freq_downsample": [
+   4,
+   2,
+   1
+  ],
+  "dropout_prob_theta": 0.28337175000019027
+ },
+ "TimeMixer|goc": {
+  "input_size": 112,
+  "learning_rate": 0.0006681121797235614,
+  "max_steps": 500,
+  "batch_size": 16,
+  "scaler_type": "identity",
+  "d_model": 16,
+  "d_ff": 128,
+  "e_layers": 4,
+  "down_sampling_layers": 1,
+  "dropout": 0.3394541650005576
+ },
+ "TimeXer|goc": {
+  "input_size": 168,
+  "learning_rate": 0.00010760820425893175,
+  "max_steps": 2000,
+  "batch_size": 32,
+  "scaler_type": "standard",
+  "hidden_size": 256,
+  "d_ff": 256,
+  "n_heads": 8,
+  "e_layers": 2,
+  "patch_len": 14,
+  "dropout": 0.09617311671233843
+ },
+ "TSMixerx|goc": {
+  "input_size": 168,
+  "learning_rate": 0.00821856052576741,
+  "max_steps": 1000,
+  "batch_size": 16,
+  "scaler_type": "standard",
+  "n_block": 4,
+  "ff_dim": 64,
+  "dropout": 0.25533759849916027
+ }
+}

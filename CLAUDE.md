@@ -81,6 +81,12 @@ Thiết kế: TN1 = mọi mô hình trên dữ liệu gốc (không exog); TN2 =
 - Báo cáo bản mới: `docs/Bao_cao_thuc_nghiem_1_2_v2.docx` (bản cũ đang mở trong Word nên không ghi đè được).
 - Chạy: 60 tiến trình (mô hình × cấu hình × pha), `ONLY`/`EXOGS`/`PHASE`, gộp bằng `FC_CSV`. Máy 2 CPU = 2 processor group; luồng torch dồn vào nhóm 0 → phải ghim luồng (SetThreadGroupAffinity) để chia đều; người dùng muốn CPU ≤ ~80%.
 
+## Tối ưu siêu tham số (12/12/2026) — `notebooks/bo_tuning.py`, `gpu/` (chạy GPU thuê, xem `gpu/HUONG_DAN.md`)
+- BO (Optuna TPE, 50 lần thử, lần đầu = mặc định) chấm trên 1 tập validation: validation tốt lên (sMAPE ~30 → ~22) nhưng test KÉM hơn mặc định (validation là mùa thấp điểm, test có Tết/cao điểm). Kết quả này ở `results/bo/` (giao thức cũ, chỉ để tham khảo).
+- GVHD duyệt: kiểm định chéo theo thời gian, KHÔNG trộn năm (rò rỉ). 4 fold: Tết 2025 (11/2024–02/2025), 30/4–đầu hè (03–06/2025), hè (07–09/2025), lũ–đông (10/2025–01/2026); điểm = sMAPE trung bình 4 fold. `BO_CV=expanding` (mặc định) | `sliding` (730 ngày) | `val`. Kết quả → `results/bo_<chế độ>/`. GVHD chưa chốt mở rộng hay trượt.
+- **Sửa rò rỉ nhẹ (cách A, người dùng chọn):** trước đây notebook học tới sát ngày đầu tập chấm nhưng dự báo từ ngày gốc sớm hơn 30 ngày (trọng số đã thấy dữ liệu sau ngày gốc) và z-score lấy thống kê của cả train. Nay: học tới **ngày đầu tập chấm − 30** (`learn_dates`), chuẩn hoá lại theo đúng dữ liệu học của mỗi pha/fold (`make_long`), có assert + phép thử nhiễu (`leak_test` trong BO). Kết quả TN1/TN2 hiện có chạy theo cách cũ → cần chạy lại mặc định với giao thức mới để làm mốc (`gpu/run_eval.sh results/sota_gpu_macdinh`).
+- Chấm cuối với tham số chọn bằng cửa sổ trượt phải đặt `TRAIN_WINDOW=730` cho notebook.
+
 ## Việc tiếp theo
 1. ~~Chạy baseline bộ mới~~ (xong 10/12/2026 trên máy, xem trên). ~~Thực nghiệm 1/2~~ (xong 11/12/2026).
 2. Thêm kiểm định Diebold–Mariano so với Seasonal Naive-7 cho bộ mới; mô hình học sâu cần nhiều seed.

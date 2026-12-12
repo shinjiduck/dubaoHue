@@ -1,0 +1,18 @@
+{
+ "key": "iTransformer|goc",
+ "val_smape_subset": 21.929601989992648,
+ "trial": 51,
+ "default_val_smape_subset": 31.00419235735208,
+ "params": {
+  "input_size": 168,
+  "learning_rate": 0.0002260812521260588,
+  "max_steps": 300,
+  "batch_size": 16,
+  "scaler_type": "robust",
+  "hidden_size": 512,
+  "d_ff": 2048,
+  "n_heads": 8,
+  "e_layers": 3,
+  "dropout": 0.10009440208875588
+ }
+}

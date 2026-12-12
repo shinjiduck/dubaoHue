@@ -1,0 +1,33 @@
+{
+ "key": "NBEATSx|goc",
+ "val_smape_subset": 22.036272689661775,
+ "trial": 41,
+ "default_val_smape_subset": 28.649872770043622,
+ "params": {
+  "input_size": 168,
+  "learning_rate": 0.00011626401696320848,
+  "max_steps": 300,
+  "batch_size": 16,
+  "scaler_type": "identity",
+  "mlp_units": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "n_blocks": [
+   2,
+   2,
+   2
+  ],
+  "dropout_prob_theta": 0.2775091459501431
+ }
+}

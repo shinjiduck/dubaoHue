@@ -1,0 +1,20 @@
+{
+ "key": "PatchTST|goc",
+ "val_smape_subset": 22.353610277563675,
+ "trial": 59,
+ "default_val_smape_subset": 30.25851982835614,
+ "params": {
+  "input_size": 168,
+  "learning_rate": 0.005205096620894356,
+  "max_steps": 2000,
+  "batch_size": 16,
+  "scaler_type": "identity",
+  "hidden_size": 64,
+  "n_heads": 8,
+  "encoder_layers": 2,
+  "patch_len": 8,
+  "stride": 4,
+  "dropout": 0.32076657099853223,
+  "fc_dropout": 0.32076657099853223
+ }
+}

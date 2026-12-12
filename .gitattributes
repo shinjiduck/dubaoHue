@@ -1,0 +1,3 @@
+# script chạy trên Linux: luôn xuống dòng kiểu LF
+*.sh text eol=lf
+gpu/* text eol=lf

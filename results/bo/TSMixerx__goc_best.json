@@ -1,0 +1,16 @@
+{
+ "key": "TSMixerx|goc",
+ "val_smape_subset": 23.15820910403563,
+ "trial": 39,
+ "default_val_smape_subset": 29.456596151055507,
+ "params": {
+  "input_size": 168,
+  "learning_rate": 0.00821856052576741,
+  "max_steps": 1000,
+  "batch_size": 16,
+  "scaler_type": "standard",
+  "n_block": 4,
+  "ff_dim": 64,
+  "dropout": 0.25533759849916027
+ }
+}

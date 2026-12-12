@@ -7,3 +7,9 @@ __pycache__/
 results/parts/
 # bản sao trùng với data/
 /hue_*_daily_visitors_clean.csv
+# gói gửi lên / tải về từ máy GPU thuê (gpu/pack.sh, gpu/fetch.sh)
+/dubaoHue_gpu.tar.gz
+/ketqua_gpu.tar.gz
+
+# khoá file của Optuna JournalFileOpenLock
+*.journal.lock

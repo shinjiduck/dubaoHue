@@ -1,0 +1,38 @@
+{
+ "key": "NHITS|goc",
+ "val_smape_subset": 22.239672554704086,
+ "trial": 42,
+ "default_val_smape_subset": 27.677038816737674,
+ "params": {
+  "input_size": 168,
+  "learning_rate": 0.0005157290455695682,
+  "max_steps": 300,
+  "batch_size": 16,
+  "scaler_type": "standard",
+  "mlp_units": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "n_pool_kernel_size": [
+   4,
+   2,
+   1
+  ],
+  "n_freq_downsample": [
+   4,
+   2,
+   1
+  ],
+  "dropout_prob_theta": 0.28337175000019027
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "key": "TimeMixer|goc",
+ "val_smape_subset": 23.4987606618066,
+ "trial": 45,
+ "default_val_smape_subset": 30.184242707984048,
+ "params": {
+  "input_size": 112,
+  "learning_rate": 0.0006681121797235614,
+  "max_steps": 500,
+  "batch_size": 16,
+  "scaler_type": "identity",
+  "d_model": 16,
+  "d_ff": 128,
+  "e_layers": 4,
+  "down_sampling_layers": 1,
+  "dropout": 0.3394541650005576
+ }
+}
