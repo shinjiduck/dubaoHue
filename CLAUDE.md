@@ -19,7 +19,7 @@ Trả lời người dùng bằng tiếng Việt. Người dùng muốn làm **�
 
 ## Giao thức đã chốt (bất biến, có test)
 - Bỏ 01–09/11/2022 ở cả 4 di tích, nên train còn 966 ngày (trùng với repo).
-- Dự báo trực tiếp, mốc 1/7/14/30 ngày, chấm tại đúng t+h. Lag luôn ≥ h.
+- Dự báo trực tiếp, mốc 1/7/14/30 ngày. Notebook SOTA (từ 12/12/2026): chân trời h = gộp các ngày t+1…t+h; B1/B2 cũ chấm tại đúng t+h. Lag luôn ≥ h.
 - Chấm validation: học trên train. Chấm test: chọn cấu hình trên validation, học lại trên train + validation.
 - Ngày mục tiêu cuối được học = ngày đầu tập chấm − h. Tham số giữ cố định khi chạy qua tập chấm, trạng thái cập nhật tới ngày gốc t.
 - Ngày bất thường = 0 khách hoặc < 15% trung vị 28 ngày trước đó. Không dùng làm mục tiêu huấn luyện, không tính vào chỉ số validation. `closed` không bao giờ là biến đầu vào của ngày cần dự báo.
@@ -35,7 +35,7 @@ B1/B2 cũ (`backend/core/models/`, `results/B1_*`, `results/B2_*`, `Bao_cao_B1_B
 ## Kế hoạch thí nghiệm
 Giai đoạn hiện tại: tiền xử lý + baseline bộ mới, siêu tham số mặc định (`notebooks/sota_baseline_colab.ipynb`, chạy Colab T4, kết quả ra `results/sota/`). Sau đó: B3 + MSTL/VMD/CEEMDAN (cửa sổ trượt, tính một lần rồi lưu cache) → B4 GA/PSO/GWO so với Optuna và random search, trên bộ mô hình mới.
 
-Notebook SOTA: mỗi mô hình dự báo 30 bước một lần (chân trời k = bước k), rolling-origin từng ngày, không học lại ở mỗi cutoff; test học lại trên train + validation; log1p + z-score fit trên train; ngày bất thường thay bằng trung vị 28 ngày trước ở đầu vào, `available_mask = 0` khi học, loại khỏi chỉ số. Có cell kiểm tra rò rỉ (sửa dữ liệu sau t, dự báo không đổi). Chạy thử trên máy bằng `QUICK=1 DUBAOHUE_ROOT=... python notebooks/sota_baseline_colab.py`; sửa file `.py` rồi sinh lại `.ipynb` (dòng `# COLAB: ` thành lệnh `!` trong notebook).
+Notebook SOTA: mỗi mô hình dự báo 30 bước một lần (chân trời h = trung bình bước 1…h), rolling-origin từng ngày, không học lại ở mỗi cutoff; test học lại trên train + validation; log1p + z-score fit trên train; ngày bất thường thay bằng trung vị 28 ngày trước ở đầu vào, `available_mask = 0` khi học, loại khỏi chỉ số. Có cell kiểm tra rò rỉ (sửa dữ liệu sau t, dự báo không đổi). Chạy thử trên máy bằng `QUICK=1 DUBAOHUE_ROOT=... python notebooks/sota_baseline_colab.py`; sửa file `.py` rồi sinh lại `.ipynb` (dòng `# COLAB: ` thành lệnh `!` trong notebook).
 
 ## Code (`backend/`)
 - `core/data.py` đọc, kiểm tra, tạo Panel và đánh dấu ngày bất thường. `core/features.py` ma trận trễ. `core/calendar_vn.py` bảng Tết/Giỗ Tổ 2022–2027. `core/metrics.py` chỉ số và DM. `core/models/` gồm Naive, SeasonalNaive7, ETS, SARIMAX, Ridge, RF, XGBoost, GRU theo giao diện `fit(panel, h, train_end)` / `predict(panel, dates)`.
@@ -73,9 +73,12 @@ sMAPE test (h 1/7/14/30): TimesFM-3+exog 10,5/11,9/12,1/12,8 · Chronos-2+exog 1
 
 ## Thực nghiệm 1/2 (11/12/2026, góp ý GVHD: so sánh bình đẳng) — `results/sota_tn/`, `docs/Bao_cao_thuc_nghiem_1_2.docx`
 Thiết kế: TN1 = mọi mô hình trên dữ liệu gốc (không exog); TN2 = mọi mô hình nhận được exog × 4 cấu hình `goc`/`lich` (17 biến lịch)/`sukien` (3 cờ evt_)/`lich+sukien`, so với chính nó ở `goc` (DM). PatchTST, TimeMixer không nhận exog → chỉ TN1; TimeXer chỉ nhận exog quá khứ. Cùng giao thức, siêu tham số mặc định, seed 42. `results/sota/` là thiết kế cũ (chưa xoá, chờ người dùng).
-- TN1 test sMAPE (h 1/7/14/30): TimesFM-3 11,8/14,4/14,7/15,4 (tốt nhất validation 4/4, test 3/4) · Chronos-2 11,8/15,6/16,2/16,5 · neuralforecast tốt nhất mỗi h kém FM 2–9 điểm, ở h7/14 nhiều mô hình chỉ ngang SN7 · SN7 22,3/22,3/25,6/34,9. TimesFM thắng SN7 16/16.
-- TN2: exog giúp mọi mô hình; ô tốt nhất (28 ô) trên test: lich+sukien 21, lich 5, sukien 1, goc 1 (validation: 11/11/6/0). Đóng góp chính từ lịch (lich > sukien ở 7/7 mô hình); sukien thêm vào lịch giúp nhỏ (DM vs lich: thắng 0–4/16, không thua). DM lich+sukien vs goc: thắng 6–12/16. iTransformer chỉ sukien còn kém goc ở h dài.
-- Chọn theo validation mỗi h: TimesFM-3 [lich+sukien] h1/h14, [sukien] h7/h30 (hơn lich+sukien < 0,1 điểm); chọn một cấu hình chung → lich+sukien. TimesFM-3+lich+sukien test 10,5/11,9/12,1/12,8.
+- **Chân trời h = trung bình sai số các ngày 1…h** (người dùng chốt 12/12/2026; "dự báo 7 ngày là ngày 1…7, không phải ngày thứ 7"). Notebook giữ đủ 30 bước; `metrics_by_step.csv` cho từng ngày k; DM với chân trời h so chuỗi sai số trung bình 1…h theo ngày gốc. Kết quả chạy lại 12/12/2026 (bản 11/12 chấm tại đúng t+h đã bị thay).
+- TN1 test sMAPE (h 1/7/14/30): TimesFM-3 11,8/13,8/14,4/15,0 (tốt nhất validation 4/4, test 3/4) · Chronos-2 11,8/14,6/15,4/16,1 (ngang TimesFM, DM 0/0) · neuralforecast tốt nhất mỗi h kém FM 2–7 điểm, chỉ thắng SN7 5–8/16 (gần như chỉ h1) · SN7 22,3/22,3/23,9/28,1. TimesFM, Chronos thắng SN7 16/16.
+- TN2: exog giúp mọi mô hình; ô tốt nhất (28 ô) trên test: lich+sukien 20, lich 6, sukien 1, goc 1 (validation: 13/10/5/0). Lịch đóng góp chính (lich > sukien 7/7 mô hình). lich+sukien vs lich: thắng NHITS 10, TimesFM 6, NBEATSx 5/16; 0 ở Chronos/TSMixerx/TimeXer; iTransformer thua 2/16. lich+sukien vs goc: thắng 6–15/16. TimeXer (chỉ exog quá khứ) kém goc ở h1 với mọi cấu hình.
+- Chọn theo validation: TimesFM-3 [lich+sukien] cả 4 h → test 10,5/11,7/11,9/12,3 (Chronos-2 [lich+sukien] 10,4/11,6/12,1/12,8, DM 0/0).
+- Theo từng ngày: sai số tăng chủ yếu trong tuần đầu rồi chững (TimesFM gốc 11,8 → 14,4 ngày 7 → 15,4 ngày 30); exog giảm độ tăng; TSMixerx gốc vỡ ở cuối tháng (28,7% ngày 30).
+- Báo cáo bản mới: `docs/Bao_cao_thuc_nghiem_1_2_v2.docx` (bản cũ đang mở trong Word nên không ghi đè được).
 - Chạy: 60 tiến trình (mô hình × cấu hình × pha), `ONLY`/`EXOGS`/`PHASE`, gộp bằng `FC_CSV`. Máy 2 CPU = 2 processor group; luồng torch dồn vào nhóm 0 → phải ghim luồng (SetThreadGroupAffinity) để chia đều; người dùng muốn CPU ≤ ~80%.
 
 ## Việc tiếp theo

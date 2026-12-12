@@ -18,7 +18,7 @@
 # | Foundation model (zero-shot) | Chronos-2, TimesFM 3.0 | `chronos-forecasting` (Amazon), `timesfm` (Google) |
 # | Mốc so sánh | Seasonal Naive-7 | tự viết |
 #
-# **Chân trời:** 1, 7, 14, 30 ngày. **Đánh giá:** rolling-origin, MAE, RMSE, MASE, sMAPE cho từng di tích × chân trời.
+# **Chân trời:** 1, 7, 14, 30 ngày. **Đánh giá:** rolling-origin, MAE, RMSE, MASE, sMAPE cho từng di tích × chân trời; chân trời h = trung bình các ngày 1…h.
 #
 # Chạy trên Colab: *Runtime → Change runtime type → T4 GPU*, rồi *Run all*.
 
@@ -58,7 +58,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 SEED = 42
 HORIZONS = [1, 7, 14, 30]
-H = max(HORIZONS)          # mỗi mô hình dự báo 1 lần 30 bước; chân trời k = bước thứ k
+H = max(HORIZONS)          # mỗi mô hình dự báo 1 lần 30 bước; lưu đủ 30 bước, chân trời h = các bước 1…h
 INPUT_SIZE = 2 * H         # độ dài cửa sổ quá khứ = 60 ngày (bắt buộc khai báo trong neuralforecast; 2·h là giá trị hay dùng trong tài liệu Nixtla)
 QUICK = os.environ.get("QUICK") == "1"   # chỉ để chạy thử nhanh trên CPU; trên Colab để False
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
@@ -182,8 +182,9 @@ LONG.head()
 # %% [markdown]
 # ## Cell 7. Rolling-origin
 # Với mỗi ngày gốc *t* (cutoff), mô hình chỉ thấy dữ liệu ≤ *t* và dự báo *t+1 … t+30*.
-# Dự báo cho ngày *s* ở chân trời *k* lấy từ cutoff *t = s − k*. Cutoff trượt từng ngày qua cả tập chấm,
-# tham số mô hình giữ cố định (không huấn luyện lại ở mỗi cutoff).
+# Dự báo cho ngày *s* ở bước *k* lấy từ cutoff *t = s − k*. Cutoff trượt từng ngày qua cả tập chấm,
+# tham số mô hình giữ cố định (không huấn luyện lại ở mỗi cutoff). Lưu **đủ 30 bước**: kết quả "dự báo h ngày"
+# là sai số trung bình trên **các ngày 1, 2, …, h** (không chỉ riêng ngày thứ h) – xem Cell 11.
 
 # %%
 def cutoffs_for(eval_dates):
@@ -192,15 +193,16 @@ def cutoffs_for(eval_dates):
 
 
 def keep_eval(fc, eval_dates):
-    """Giữ các dự báo có ngày đích nằm trong tập chấm và bước thuộc HORIZONS."""
+    """Giữ các dự báo có ngày đích nằm trong tập chấm, ĐỦ cả 30 bước (cột `horizon` = bước k = 1…30).
+    Chỉ số "chân trời h" tính sau trên các bước 1…h (Cell 11), nên phải giữ mọi bước."""
     fc["horizon"] = (fc.ds - fc.cutoff).dt.days
-    return fc[fc.horizon.isin(HORIZONS) & fc.ds.isin(eval_dates)].reset_index(drop=True)
+    return fc[fc.horizon.between(1, H) & fc.ds.isin(eval_dates)].reset_index(drop=True)
 
 
 def seasonal_naive7(eval_dates):
     """ŷ(t+k) = giá trị cùng thứ gần nhất đã biết tại t = y(t+k − 7·⌈k/7⌉)."""
     rows = []
-    for k in HORIZONS:
+    for k in range(1, H + 1):
         lag = 7 * int(np.ceil(k / 7))
         for s in SITES:
             p = Y_IN[s].shift(lag).reindex(eval_dates)
@@ -394,7 +396,7 @@ else:
     FC = pd.concat(FC, ignore_index=True)
 FC["actual"] = [Y.at[d, s] for d, s in zip(FC.ds, FC.unique_id)]
 FC["abnormal"] = [bool(ABN.at[d, s]) for d, s in zip(FC.ds, FC.unique_id)]
-FC.to_csv(OUT / "forecasts.csv", index=False, encoding="utf-8-sig")
+FC.to_csv(OUT / "forecasts.csv.gz", index=False, encoding="utf-8-sig")   # nén: đủ 30 bước nên file lớn
 if TIMES:
     pd.DataFrame(TIMES, columns=["split", "model", "exog", "seconds"]).to_csv(OUT / "run_times.csv", index=False)
 print(FC.groupby(["split", "model", "exog"]).size().unstack(0))
@@ -430,6 +432,10 @@ for name, ex, fn, is_nf in JOBS[-1:]:
 # - **MASE** = MAE / MAE của Seasonal Naive-7 *trong mẫu* (trên train, ngày thường) — < 1 nghĩa là tốt hơn mốc mùa vụ.
 # - **sMAPE** = 100/n · Σ 2|y − ŷ| / (|y| + |ŷ|) — chỉ số xếp hạng chính.
 # Ngày bất thường không được tính.
+#
+# **Chân trời h** (1, 7, 14, 30) = dự báo h ngày tới: chỉ số tính gộp trên mọi dự báo ở **bước 1…h**
+# (ví dụ h = 7: các ngày 1, 2, …, 7). Với MAE, sMAPE, MASE, đây đúng bằng trung bình của chỉ số từng bước 1…h.
+# Ngoài ra lưu chỉ số **theo từng bước k = 1…30** (`metrics_by_step.csv`) để xem sai số tăng dần theo ngày.
 
 # %%
 SCALE = {s: (Y[s] - Y[s].shift(7)).abs()[TR][~ABN[s][TR] & ~ABN[s].shift(7, fill_value=False)[TR]].mean()
@@ -446,10 +452,19 @@ def metrics(g):
                       "sMAPE": 100 * np.mean(np.where(den > 0, 2 * e / np.where(den > 0, den, 1), 0))})
 
 
-ok = FC[~FC.abnormal & FC.yhat.notna()]
-MET = ok.groupby(KEYS).apply(metrics).reset_index().rename(columns={"unique_id": "destination"})
+ok = FC[~FC.abnormal & FC.yhat.notna()].rename(columns={"horizon": "step"})   # step = bước k = 1…30
+COLS = ["MAE", "RMSE", "MASE", "sMAPE"]
+
+# chỉ số theo từng bước k (ngày thứ k)
+STEP = (ok.rename(columns={"step": "horizon"}).groupby(KEYS).apply(metrics).reset_index()
+        .groupby(["split", "model", "exog", "horizon"])[COLS].mean().reset_index().rename(columns={"horizon": "step"}))
+STEP.to_csv(OUT / "metrics_by_step.csv", index=False, encoding="utf-8-sig")
+
+# chân trời h = gộp các bước 1…h
+WIN = pd.concat([ok[ok.step <= h].assign(horizon=h) for h in HORIZONS], ignore_index=True)
+MET = WIN.groupby(KEYS).apply(metrics).reset_index().rename(columns={"unique_id": "destination"})
 MET.to_csv(OUT / "metrics_by_site.csv", index=False, encoding="utf-8-sig")
-AVG = MET.groupby(["split", "model", "exog", "horizon"])[["MAE", "RMSE", "MASE", "sMAPE"]].mean().reset_index()
+AVG = MET.groupby(["split", "model", "exog", "horizon"])[COLS].mean().reset_index()
 AVG.to_csv(OUT / "metrics_mean_4_sites.csv", index=False, encoding="utf-8-sig")
 
 # %% [markdown]
@@ -480,19 +495,31 @@ for sp in [s for s in ("validation", "test") if s in set(E2.split)]:
     print(f"\nThực nghiệm 2 – sMAPE (%) – {sp}")
     print(t.to_string())
 
+def window_loss(g, h):
+    """Sai số tuyệt đối trung bình các bước 1…h của mỗi ngày gốc t (chỉ những t có đủ h ngày trong tập chấm)."""
+    x = g[g.step <= h].assign(e=lambda d: (d.actual - d.yhat).abs())
+    agg = x.groupby("cutoff").e.agg(["mean", "size"])
+    return agg.loc[agg["size"] == h, "mean"]
+
+
+def dm_window(g1, g2, h):
+    """DM cho chân trời h: so chuỗi sai số trung bình 1…h theo ngày gốc. Truyền y = 0 và 'dự báo' = sai số
+    trung bình vào dm_test, vì |0 − a| = a ⇒ dm_test tính đúng hiệu sai số d_t = L1_t − L2_t (độ trễ h)."""
+    a, b = window_loss(g1, h), window_loss(g2, h)
+    a, b = a.align(b, join="inner")
+    return dm_test(np.zeros(len(a)), a.values, b.values, h)
+
+
 rows = []
 T = ok[ok.split == "test"]
 for (m, ex), g in T[T.exog != "goc"].groupby(["model", "exog"]):
     base = T[(T.model == m) & (T.exog == "goc")]
     w = l = 0
-    for (s, h), gg in g.groupby(["unique_id", "horizon"]):
-        b = base[(base.unique_id == s) & (base.horizon == h)]
-        x = gg.merge(b[["ds", "yhat"]], on="ds", suffixes=("", "_goc"))
-        if len(x) == 0:
-            continue
-        st, p = dm_test(x.actual.values, x.yhat.values, x.yhat_goc.values, h)
-        w += int(st < 0 and p < .05)
-        l += int(st > 0 and p < .05)
+    for s in SITES:
+        for h in HORIZONS:
+            st, p = dm_window(g[g.unique_id == s], base[base.unique_id == s], h)
+            w += int(st < 0 and p < .05)
+            l += int(st > 0 and p < .05)
     rows.append((m, ex, w, l))
 DMX = pd.DataFrame(rows, columns=["model", "exog", "thang_goc", "thua_goc"])
 DMX.to_csv(OUT / "tn2_dm_vs_goc_test.csv", index=False, encoding="utf-8-sig")
@@ -503,7 +530,8 @@ print(DMX.pivot(index="model", columns="exog", values=["thang_goc", "thua_goc"])
 # ## Cell 14. Biểu đồ
 # 1. Thực nghiệm 1: sMAPE test theo chân trời cho mọi mô hình (dữ liệu gốc).
 # 2. Thực nghiệm 2: sMAPE test theo 4 cấu hình biến ngoại sinh, mỗi chân trời 1 ô.
-# 3. Thực tế và dự báo trên test cho cấu hình **tốt nhất trên validation** (chọn theo validation, không nhìn test).
+# 3. sMAPE test theo từng ngày k = 1…30 (dữ liệu gốc, và 4 cấu hình của mô hình tốt nhất).
+# 4. Thực tế và dự báo trên test cho cấu hình **tốt nhất trên validation** (chọn theo validation, không nhìn test).
 
 # %%
 PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
@@ -547,6 +575,32 @@ fig.tight_layout(rect=(0, 0, 1, 0.92))
 fig.savefig(OUT / "tn2_smape_test.png")
 plt.show()
 
+# sMAPE theo từng bước k: sai số tăng dần khi dự báo xa hơn
+St = STEP[STEP.split == "test"]
+fig, axes = plt.subplots(1, 2, figsize=(12, 4.2), dpi=150)
+g0 = St[St.exog == "goc"]
+order = g0[g0.step == H].sort_values("sMAPE").model.tolist()
+for j, m in enumerate(order):
+    v = g0[g0.model == m].sort_values("step")
+    axes[0].plot(v.step, v.sMAPE, lw=2 if j < 2 else 1.2, color=PALETTE[j % len(PALETTE)] if m != "SeasonalNaive7"
+                 else "#9c9c9c", ls="--" if m == "SeasonalNaive7" else "-", label=m)
+axes[0].set_title("Thực nghiệm 1 – dữ liệu gốc", loc="left")
+axes[0].legend(frameon=False, fontsize=7, ncol=2)
+bm = order[0] if order[0] != "SeasonalNaive7" else order[1]
+for j, e in enumerate([e for e in EXOG_SETS if e in set(St[St.model == bm].exog)]):
+    v = St[(St.model == bm) & (St.exog == e)].sort_values("step")
+    axes[1].plot(v.step, v.sMAPE, lw=1.8, color=PALETTE[j], label=EXOG_NAME[e])
+axes[1].set_title(f"Thực nghiệm 2 – {bm} theo cấu hình", loc="left")
+axes[1].legend(frameon=False, fontsize=8)
+for ax in axes:
+    ax.set_xlabel("Ngày thứ k sau ngày gốc")
+    ax.grid(color="#e6e6e6")
+    ax.set_axisbelow(True)
+axes[0].set_ylabel("sMAPE (%) trên test")
+fig.tight_layout()
+fig.savefig(OUT / "smape_by_step_test.png")
+plt.show()
+
 val = AVG[(AVG.split == "validation") & (AVG.model != "SeasonalNaive7")]
 BEST = val.loc[val.groupby("horizon").sMAPE.idxmin()].set_index("horizon")[["model", "exog"]]
 print("Cấu hình tốt nhất trên validation:\n", BEST.to_string())
@@ -566,7 +620,7 @@ for k in HORIZONS:
         ax.set_title(s, loc="left", fontsize=9)
         ax.grid(axis="y", color="#e6e6e6")
     axes[0].legend(frameon=False, ncol=3, loc="upper left", bbox_to_anchor=(0, 1.45))
-    fig.suptitle(f"Test – chân trời {k} ngày", x=0.01, ha="left")
+    fig.suptitle(f"Test – dự báo trước {k} ngày (ngày thứ {k}); mô hình chọn theo chân trời {k} ngày", x=0.01, ha="left")
     fig.tight_layout()
     fig.savefig(OUT / f"actual_vs_forecast_h{k}.png")
     plt.show()
