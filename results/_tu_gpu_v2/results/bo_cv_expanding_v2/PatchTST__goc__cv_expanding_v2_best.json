@@ -1,0 +1,41 @@
+{
+ "key": "PatchTST|goc",
+ "mode": "cv_expanding_v2",
+ "window": null,
+ "fold_smape": [
+  22.908,
+  21.304,
+  19.735,
+  26.872
+ ],
+ "r2": 0.2318,
+ "default_r2": -0.0182,
+ "default_fold_smape": [
+  32.15,
+  24.494,
+  26.778,
+  31.828
+ ],
+ "val_smape_subset": 22.704542612152963,
+ "trial": 42,
+ "default_val_smape_subset": 28.81227791980747,
+ "params": {
+  "input_size": 224,
+  "learning_rate": 0.002071040361539784,
+  "max_steps": 3000,
+  "windows_batch_size": 1024,
+  "num_lr_decays": -1,
+  "loss": "MAE",
+  "scaler_type": "standard",
+  "hidden_size": 64,
+  "n_heads": 8,
+  "encoder_layers": 3,
+  "linear_hidden_size": 128,
+  "attn_dropout": 0.1972659944391107,
+  "revin": true,
+  "patch_len": 24,
+  "stride": 12,
+  "dropout": 0.2784043054019001,
+  "fc_dropout": 0.2784043054019001
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "key": "TimeMixer|goc",
+ "mode": "cv_expanding",
+ "window": null,
+ "fold_smape": [
+  21.868,
+  21.445,
+  20.807,
+  28.973
+ ],
+ "default_fold_smape": [
+  28.295,
+  34.532,
+  29.23,
+  33.943
+ ],
+ "val_smape_subset": 23.273203623043855,
+ "trial": 40,
+ "default_val_smape_subset": 31.50014549514431,
+ "params": {
+  "input_size": 112,
+  "learning_rate": 0.002635031983202017,
+  "max_steps": 300,
+  "batch_size": 16,
+  "scaler_type": "robust",
+  "d_model": 32,
+  "d_ff": 32,
+  "e_layers": 3,
+  "down_sampling_layers": 1,
+  "dropout": 0.3456787433250673
+ }
+}

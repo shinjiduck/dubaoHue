@@ -1,0 +1,63 @@
+{
+ "key": "NHITS|sukien",
+ "mode": "cv_expanding_v2",
+ "window": null,
+ "fold_smape": [
+  23.205,
+  19.268,
+  17.975,
+  25.973
+ ],
+ "r2": 0.3261,
+ "default_r2": 0.1165,
+ "default_fold_smape": [
+  28.404,
+  24.698,
+  18.482,
+  33.032
+ ],
+ "val_smape_subset": 21.605350033843067,
+ "trial": 30,
+ "default_val_smape_subset": 26.154198197461014,
+ "params": {
+  "input_size": 112,
+  "learning_rate": 0.00033594571531903473,
+  "max_steps": 2000,
+  "windows_batch_size": 256,
+  "num_lr_decays": -1,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "mlp_units": [
+   [
+    256,
+    256
+   ],
+   [
+    256,
+    256
+   ],
+   [
+    256,
+    256
+   ]
+  ],
+  "n_blocks": [
+   1,
+   1,
+   1
+  ],
+  "n_pool_kernel_size": [
+   8,
+   4,
+   1
+  ],
+  "n_freq_downsample": [
+   4,
+   2,
+   1
+  ],
+  "pooling_mode": "MaxPool1d",
+  "interpolation_mode": "nearest",
+  "dropout_prob_theta": 0.2831269221490782
+ }
+}

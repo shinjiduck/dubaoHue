@@ -1,0 +1,26 @@
+{
+ "key": "Chronos-2|lich",
+ "mode": "fm_cv_expanding",
+ "fold_smape": [
+  21.198,
+  16.012,
+  17.359,
+  26.135
+ ],
+ "r2": 0.3834,
+ "default_r2": 0.3814,
+ "default_fold_smape": [
+  22.064,
+  15.984,
+  16.904,
+  26.205
+ ],
+ "val_smape_subset": 20.17606170391759,
+ "default_val_smape_subset": 20.289179001957287,
+ "trial": 6,
+ "params": {
+  "log": true,
+  "ctx": 0,
+  "cross": false
+ }
+}

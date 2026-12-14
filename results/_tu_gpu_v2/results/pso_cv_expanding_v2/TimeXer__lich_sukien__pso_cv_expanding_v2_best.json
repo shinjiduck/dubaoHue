@@ -1,0 +1,42 @@
+{
+ "key": "TimeXer|lich+sukien",
+ "mode": "pso_cv_expanding_v2",
+ "algo": "PSO",
+ "swarm": 10,
+ "evals": 60,
+ "pso_seed": 42,
+ "window": null,
+ "fold_smape": [
+  19.6,
+  21.232,
+  18.953,
+  23.644
+ ],
+ "r2": 0.361,
+ "default_r2": 0.1823,
+ "default_fold_smape": [
+  23.093,
+  21.735,
+  20.28,
+  35.388
+ ],
+ "val_smape_subset": 20.85710441519072,
+ "trial": 54,
+ "default_val_smape_subset": 25.124086148719353,
+ "params": {
+  "input_size": 112,
+  "learning_rate": 0.0004913293530370671,
+  "max_steps": 300,
+  "windows_batch_size": 32,
+  "num_lr_decays": 3,
+  "loss": "HuberLoss",
+  "scaler_type": "standard",
+  "hidden_size": 256,
+  "d_ff": 1024,
+  "n_heads": 8,
+  "e_layers": 3,
+  "patch_len": 14,
+  "use_norm": true,
+  "dropout": 0.1451036152500036
+ }
+}

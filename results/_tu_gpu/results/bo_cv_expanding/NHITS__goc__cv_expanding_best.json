@@ -1,0 +1,52 @@
+{
+ "key": "NHITS|goc",
+ "mode": "cv_expanding",
+ "window": null,
+ "fold_smape": [
+  23.365,
+  23.783,
+  19.127,
+  25.805
+ ],
+ "default_fold_smape": [
+  27.806,
+  28.56,
+  22.752,
+  31.864
+ ],
+ "val_smape_subset": 23.02007225760579,
+ "trial": 47,
+ "default_val_smape_subset": 27.745219613321012,
+ "params": {
+  "input_size": 168,
+  "learning_rate": 0.00025329946381163327,
+  "max_steps": 300,
+  "batch_size": 16,
+  "scaler_type": "standard",
+  "mlp_units": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "n_pool_kernel_size": [
+   2,
+   2,
+   1
+  ],
+  "n_freq_downsample": [
+   8,
+   4,
+   1
+  ],
+  "dropout_prob_theta": 0.18656593656998052
+ }
+}

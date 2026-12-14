@@ -1,0 +1,26 @@
+{
+ "key": "Chronos-2|goc",
+ "mode": "fm_cv_expanding",
+ "fold_smape": [
+  22.912,
+  16.263,
+  17.29,
+  26.098
+ ],
+ "r2": 0.3059,
+ "default_r2": 0.3014,
+ "default_fold_smape": [
+  23.477,
+  16.665,
+  17.235,
+  26.048
+ ],
+ "val_smape_subset": 20.64039811135068,
+ "default_val_smape_subset": 20.856533711167465,
+ "trial": 6,
+ "params": {
+  "log": true,
+  "ctx": 0,
+  "cross": false
+ }
+}

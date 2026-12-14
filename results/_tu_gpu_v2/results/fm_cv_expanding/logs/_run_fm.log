@@ -1,0 +1,28 @@
+01:19 bắt đầu TimesFM-3__goc
+01:31 xong TimesFM-3__goc (exit 0)
+01:31 bắt đầu TimesFM-3__lich
+01:57 xong TimesFM-3__lich (exit 0)
+01:57 bắt đầu TimesFM-3__sukien
+02:09 xong TimesFM-3__sukien (exit 0)
+02:09 bắt đầu TimesFM-3__lich_sukien
+02:34 xong TimesFM-3__lich_sukien (exit 0)
+02:34 bắt đầu Chronos-2__goc
+02:36 xong Chronos-2__goc (exit 0)
+02:36 bắt đầu Chronos-2__lich
+02:40 xong Chronos-2__lich (exit 0)
+02:40 bắt đầu Chronos-2__sukien
+02:42 xong Chronos-2__sukien (exit 0)
+02:42 bắt đầu Chronos-2__lich_sukien
+02:47 xong Chronos-2__lich_sukien (exit 0)
+Số bài qua kiểm tra rò rỉ: 8 / 8
+bài                           mặc định      BO
+Chronos-2|goc                    20.86   20.64
+Chronos-2|lich                   20.29   20.18
+Chronos-2|lich+sukien            19.97   19.69
+Chronos-2|sukien                  20.3   20.30
+TimesFM-3|goc                    19.12   19.02
+TimesFM-3|lich                   18.54   18.36
+TimesFM-3|lich+sukien            17.62   17.45
+TimesFM-3|sukien                 18.15   18.02
+→ results/fm_cv_expanding/params.json (8 bài)
+02:47 FM XONG HẾT

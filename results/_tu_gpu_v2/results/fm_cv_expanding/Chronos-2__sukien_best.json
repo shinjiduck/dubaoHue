@@ -1,0 +1,26 @@
+{
+ "key": "Chronos-2|sukien",
+ "mode": "fm_cv_expanding",
+ "fold_smape": [
+  23.331,
+  17.195,
+  16.633,
+  24.036
+ ],
+ "r2": 0.4534,
+ "default_r2": 0.4375,
+ "default_fold_smape": [
+  22.651,
+  16.913,
+  16.808,
+  24.84
+ ],
+ "val_smape_subset": 20.298695919167894,
+ "default_val_smape_subset": 20.30312409369877,
+ "trial": 7,
+ "params": {
+  "log": true,
+  "ctx": 0,
+  "cross": true
+ }
+}

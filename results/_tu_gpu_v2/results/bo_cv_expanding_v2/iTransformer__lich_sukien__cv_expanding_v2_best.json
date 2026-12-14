@@ -1,0 +1,37 @@
+{
+ "key": "iTransformer|lich+sukien",
+ "mode": "cv_expanding_v2",
+ "window": null,
+ "fold_smape": [
+  18.751,
+  19.546,
+  19.678,
+  23.59
+ ],
+ "r2": 0.3823,
+ "default_r2": 0.2281,
+ "default_fold_smape": [
+  23.393,
+  20.578,
+  18.482,
+  30.519
+ ],
+ "val_smape_subset": 20.39136641285193,
+ "trial": 55,
+ "default_val_smape_subset": 23.242742776795282,
+ "params": {
+  "input_size": 112,
+  "learning_rate": 0.00013104079379883235,
+  "max_steps": 1000,
+  "windows_batch_size": 64,
+  "num_lr_decays": -1,
+  "loss": "HuberLoss",
+  "scaler_type": "robust",
+  "hidden_size": 64,
+  "d_ff": 256,
+  "n_heads": 4,
+  "e_layers": 3,
+  "use_norm": true,
+  "dropout": 0.13086138302532552
+ }
+}

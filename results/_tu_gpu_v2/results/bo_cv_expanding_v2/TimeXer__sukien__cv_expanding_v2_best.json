@@ -1,0 +1,38 @@
+{
+ "key": "TimeXer|sukien",
+ "mode": "cv_expanding_v2",
+ "window": null,
+ "fold_smape": [
+  23.751,
+  22.096,
+  18.495,
+  26.089
+ ],
+ "r2": 0.2602,
+ "default_r2": -0.0038,
+ "default_fold_smape": [
+  32.755,
+  25.174,
+  23.885,
+  33.993
+ ],
+ "val_smape_subset": 22.607540519733387,
+ "trial": 56,
+ "default_val_smape_subset": 28.951860899111125,
+ "params": {
+  "input_size": 112,
+  "learning_rate": 0.00010516280204965524,
+  "max_steps": 500,
+  "windows_batch_size": 16,
+  "num_lr_decays": 3,
+  "loss": "MAE",
+  "scaler_type": "robust",
+  "hidden_size": 512,
+  "d_ff": 2048,
+  "n_heads": 8,
+  "e_layers": 3,
+  "patch_len": 16,
+  "use_norm": false,
+  "dropout": 0.1557468850194937
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "key": "NBEATSx|lich+sukien",
+ "mode": "pso_cv_expanding_v2",
+ "algo": "PSO",
+ "swarm": 10,
+ "evals": 60,
+ "pso_seed": 42,
+ "window": null,
+ "fold_smape": [
+  19.014,
+  18.252,
+  15.876,
+  24.906
+ ],
+ "r2": 0.4469,
+ "default_r2": 0.3,
+ "default_fold_smape": [
+  22.839,
+  20.568,
+  17.956,
+  27.879
+ ],
+ "val_smape_subset": 19.511916125942886,
+ "trial": 52,
+ "default_val_smape_subset": 22.310637728291518,
+ "params": {
+  "input_size": 56,
+  "learning_rate": 0.00011662285387926011,
+  "max_steps": 1000,
+  "windows_batch_size": 1024,
+  "num_lr_decays": 3,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "stack_types": [
+   "identity",
+   "trend",
+   "seasonality"
+  ],
+  "mlp_units": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "n_blocks": [
+   1,
+   1,
+   1
+  ],
+  "n_harmonics": 1,
+  "n_polynomials": 1,
+  "dropout_prob_theta": 0.14436931728202926
+ }
+}

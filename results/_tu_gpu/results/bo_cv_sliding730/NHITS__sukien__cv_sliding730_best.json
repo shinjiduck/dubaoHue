@@ -1,0 +1,52 @@
+{
+ "key": "NHITS|sukien",
+ "mode": "cv_sliding730",
+ "window": 730,
+ "fold_smape": [
+  23.418,
+  20.25,
+  18.233,
+  26.246
+ ],
+ "default_fold_smape": [
+  28.251,
+  25.853,
+  19.235,
+  32.65
+ ],
+ "val_smape_subset": 22.03666103548477,
+ "trial": 48,
+ "default_val_smape_subset": 26.496992377484425,
+ "params": {
+  "input_size": 112,
+  "learning_rate": 0.0004077262269025592,
+  "max_steps": 2000,
+  "batch_size": 64,
+  "scaler_type": "identity",
+  "mlp_units": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "n_pool_kernel_size": [
+   8,
+   4,
+   1
+  ],
+  "n_freq_downsample": [
+   8,
+   4,
+   1
+  ],
+  "dropout_prob_theta": 0.3712812451627237
+ }
+}

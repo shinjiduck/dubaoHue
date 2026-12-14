@@ -1,0 +1,47 @@
+{
+ "key": "NBEATSx|sukien",
+ "mode": "cv_expanding",
+ "window": null,
+ "fold_smape": [
+  23.21,
+  20.857,
+  18.112,
+  24.8
+ ],
+ "default_fold_smape": [
+  28.775,
+  24.829,
+  18.64,
+  33.031
+ ],
+ "val_smape_subset": 21.744713654156083,
+ "trial": 41,
+ "default_val_smape_subset": 26.318799598774167,
+ "params": {
+  "input_size": 112,
+  "learning_rate": 0.00019859367260033798,
+  "max_steps": 500,
+  "batch_size": 16,
+  "scaler_type": "identity",
+  "mlp_units": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "n_blocks": [
+   2,
+   2,
+   2
+  ],
+  "dropout_prob_theta": 0.3936904563707919
+ }
+}

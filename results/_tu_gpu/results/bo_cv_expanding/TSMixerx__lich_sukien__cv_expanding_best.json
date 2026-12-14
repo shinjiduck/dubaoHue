@@ -1,0 +1,30 @@
+{
+ "key": "TSMixerx|lich+sukien",
+ "mode": "cv_expanding",
+ "window": null,
+ "fold_smape": [
+  16.142,
+  17.107,
+  16.588,
+  23.622
+ ],
+ "default_fold_smape": [
+  17.876,
+  18.481,
+  17.026,
+  28.765
+ ],
+ "val_smape_subset": 18.364925475470805,
+ "trial": 50,
+ "default_val_smape_subset": 20.536974840706907,
+ "params": {
+  "input_size": 112,
+  "learning_rate": 0.0002841289915832502,
+  "max_steps": 1000,
+  "batch_size": 16,
+  "scaler_type": "identity",
+  "n_block": 4,
+  "ff_dim": 32,
+  "dropout": 0.11211590499848431
+ }
+}

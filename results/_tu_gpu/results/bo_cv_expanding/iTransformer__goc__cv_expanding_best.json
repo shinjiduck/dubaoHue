@@ -1,0 +1,32 @@
+{
+ "key": "iTransformer|goc",
+ "mode": "cv_expanding",
+ "window": null,
+ "fold_smape": [
+  23.884,
+  24.65,
+  18.787,
+  24.963
+ ],
+ "default_fold_smape": [
+  36.962,
+  28.202,
+  24.854,
+  32.437
+ ],
+ "val_smape_subset": 23.07097766201586,
+ "trial": 21,
+ "default_val_smape_subset": 30.61371168847174,
+ "params": {
+  "input_size": 168,
+  "learning_rate": 0.0035633721393915443,
+  "max_steps": 1000,
+  "batch_size": 32,
+  "scaler_type": "standard",
+  "hidden_size": 128,
+  "d_ff": 256,
+  "n_heads": 8,
+  "e_layers": 2,
+  "dropout": 0.26741985457728873
+ }
+}

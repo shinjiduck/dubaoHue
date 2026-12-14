@@ -1,0 +1,41 @@
+{
+ "key": "iTransformer|goc",
+ "mode": "pso_cv_expanding_v2",
+ "algo": "PSO",
+ "swarm": 10,
+ "evals": 60,
+ "pso_seed": 42,
+ "window": null,
+ "fold_smape": [
+  21.994,
+  26.68,
+  18.078,
+  24.964
+ ],
+ "r2": 0.2281,
+ "default_r2": -0.0412,
+ "default_fold_smape": [
+  31.244,
+  27.091,
+  25.504,
+  32.69
+ ],
+ "val_smape_subset": 22.92922932288836,
+ "trial": 47,
+ "default_val_smape_subset": 29.132114898619655,
+ "params": {
+  "input_size": 168,
+  "learning_rate": 0.0019970290992171896,
+  "max_steps": 1000,
+  "windows_batch_size": 32,
+  "num_lr_decays": 3,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "hidden_size": 64,
+  "d_ff": 1024,
+  "n_heads": 8,
+  "e_layers": 2,
+  "use_norm": true,
+  "dropout": 0.3216997364741341
+ }
+}

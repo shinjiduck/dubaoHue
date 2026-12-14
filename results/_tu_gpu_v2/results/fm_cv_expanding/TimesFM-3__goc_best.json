@@ -1,0 +1,29 @@
+{
+ "key": "TimesFM-3|goc",
+ "mode": "fm_cv_expanding",
+ "fold_smape": [
+  19.024,
+  16.615,
+  16.203,
+  24.246
+ ],
+ "r2": 0.4009,
+ "default_r2": 0.3927,
+ "default_fold_smape": [
+  19.605,
+  16.584,
+  16.359,
+  23.942
+ ],
+ "val_smape_subset": 19.021980641510893,
+ "default_val_smape_subset": 19.12251334304932,
+ "trial": 1,
+ "params": {
+  "log": true,
+  "ctx": 0,
+  "sym": false,
+  "znorm": false,
+  "detrend": true,
+  "revin": true
+ }
+}

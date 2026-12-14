@@ -1,0 +1,47 @@
+{
+ "key": "NBEATSx|lich",
+ "mode": "cv_sliding730",
+ "window": 730,
+ "fold_smape": [
+  17.812,
+  20.978,
+  18.272,
+  24.18
+ ],
+ "default_fold_smape": [
+  22.995,
+  23.634,
+  21.003,
+  29.639
+ ],
+ "val_smape_subset": 20.310432925990973,
+ "trial": 42,
+ "default_val_smape_subset": 24.317647703697336,
+ "params": {
+  "input_size": 84,
+  "learning_rate": 0.00017466685869746806,
+  "max_steps": 300,
+  "batch_size": 32,
+  "scaler_type": "identity",
+  "mlp_units": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "n_blocks": [
+   1,
+   1,
+   1
+  ],
+  "dropout_prob_theta": 0.3074976571231982
+ }
+}

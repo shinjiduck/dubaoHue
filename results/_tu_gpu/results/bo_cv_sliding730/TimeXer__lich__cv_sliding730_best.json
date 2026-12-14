@@ -1,0 +1,33 @@
+{
+ "key": "TimeXer|lich",
+ "mode": "cv_sliding730",
+ "window": 730,
+ "fold_smape": [
+  20.963,
+  21.923,
+  19.853,
+  25.668
+ ],
+ "default_fold_smape": [
+  23.318,
+  23.996,
+  22.18,
+  33.62
+ ],
+ "val_smape_subset": 22.101728896174627,
+ "trial": 11,
+ "default_val_smape_subset": 25.778243830261324,
+ "params": {
+  "input_size": 112,
+  "learning_rate": 0.0001045906324201795,
+  "max_steps": 2000,
+  "batch_size": 16,
+  "scaler_type": "robust",
+  "hidden_size": 256,
+  "d_ff": 512,
+  "n_heads": 8,
+  "e_layers": 1,
+  "patch_len": 16,
+  "dropout": 0.22054111557058068
+ }
+}

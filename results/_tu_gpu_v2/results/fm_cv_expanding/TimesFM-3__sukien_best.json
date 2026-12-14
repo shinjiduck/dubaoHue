@@ -1,0 +1,29 @@
+{
+ "key": "TimesFM-3|sukien",
+ "mode": "fm_cv_expanding",
+ "fold_smape": [
+  18.622,
+  13.844,
+  15.83,
+  23.786
+ ],
+ "r2": 0.5408,
+ "default_r2": 0.5401,
+ "default_fold_smape": [
+  19.205,
+  14.24,
+  15.948,
+  23.198
+ ],
+ "val_smape_subset": 18.020806925981574,
+ "default_val_smape_subset": 18.14766228658411,
+ "trial": 1,
+ "params": {
+  "log": true,
+  "ctx": 0,
+  "sym": false,
+  "znorm": false,
+  "detrend": true,
+  "revin": true
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "key": "TSMixerx|goc",
+ "mode": "cv_sliding730",
+ "window": 730,
+ "fold_smape": [
+  23.839,
+  24.436,
+  25.698,
+  27.625
+ ],
+ "default_fold_smape": [
+  26.57,
+  32.556,
+  22.512,
+  35.374
+ ],
+ "val_smape_subset": 25.399596915693714,
+ "trial": 35,
+ "default_val_smape_subset": 29.253049574633714,
+ "params": {
+  "input_size": 112,
+  "learning_rate": 0.003557436299480538,
+  "max_steps": 1000,
+  "batch_size": 32,
+  "scaler_type": "identity",
+  "n_block": 6,
+  "ff_dim": 32,
+  "dropout": 0.05094993394672109
+ }
+}

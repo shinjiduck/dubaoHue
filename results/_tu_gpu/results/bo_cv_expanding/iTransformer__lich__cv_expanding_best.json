@@ -1,0 +1,32 @@
+{
+ "key": "iTransformer|lich",
+ "mode": "cv_expanding",
+ "window": null,
+ "fold_smape": [
+  18.969,
+  19.1,
+  18.683,
+  24.321
+ ],
+ "default_fold_smape": [
+  23.242,
+  20.32,
+  18.91,
+  31.557
+ ],
+ "val_smape_subset": 20.26812508621863,
+ "trial": 25,
+ "default_val_smape_subset": 23.50719723561854,
+ "params": {
+  "input_size": 84,
+  "learning_rate": 0.00024421118753428393,
+  "max_steps": 300,
+  "batch_size": 32,
+  "scaler_type": "identity",
+  "hidden_size": 256,
+  "d_ff": 256,
+  "n_heads": 4,
+  "e_layers": 3,
+  "dropout": 0.08306246556707392
+ }
+}

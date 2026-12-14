@@ -1,0 +1,39 @@
+{
+ "key": "TSMixerx|goc",
+ "mode": "pso_cv_expanding_v2",
+ "algo": "PSO",
+ "swarm": 10,
+ "evals": 60,
+ "pso_seed": 42,
+ "window": null,
+ "fold_smape": [
+  23.738,
+  25.862,
+  21.213,
+  28.066
+ ],
+ "r2": 0.1606,
+ "default_r2": -0.0138,
+ "default_fold_smape": [
+  26.101,
+  33.588,
+  25.47,
+  29.411
+ ],
+ "val_smape_subset": 24.71978355594045,
+ "trial": 29,
+ "default_val_smape_subset": 28.642560878669258,
+ "params": {
+  "input_size": 168,
+  "learning_rate": 0.0011850271028324005,
+  "max_steps": 1000,
+  "windows_batch_size": 16,
+  "num_lr_decays": 1,
+  "loss": "HuberLoss",
+  "scaler_type": "standard",
+  "n_block": 1,
+  "ff_dim": 256,
+  "revin": false,
+  "dropout": 0.2283095271221171
+ }
+}

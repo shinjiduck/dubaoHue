@@ -1,0 +1,33 @@
+{
+ "key": "TimeXer|goc",
+ "mode": "cv_sliding730",
+ "window": 730,
+ "fold_smape": [
+  22.925,
+  26.823,
+  20.589,
+  26.854
+ ],
+ "default_fold_smape": [
+  26.978,
+  29.016,
+  23.056,
+  32.376
+ ],
+ "val_smape_subset": 24.297936524165735,
+ "trial": 39,
+ "default_val_smape_subset": 27.856663752652352,
+ "params": {
+  "input_size": 168,
+  "learning_rate": 0.0006238834404868657,
+  "max_steps": 500,
+  "batch_size": 32,
+  "scaler_type": "robust",
+  "hidden_size": 128,
+  "d_ff": 256,
+  "n_heads": 8,
+  "e_layers": 3,
+  "patch_len": 14,
+  "dropout": 0.16328750723656393
+ }
+}

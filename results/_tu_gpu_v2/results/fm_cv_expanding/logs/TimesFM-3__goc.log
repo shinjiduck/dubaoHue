@@ -1,0 +1,54 @@
+Thiết bị: cuda | QUICK = False
+Lỗi: không có | Cảnh báo: không có
+Khải Định  2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Minh Mạng  2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Tự Đức     2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Đại Nội    2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+(1384, 4) 2022-11-10 → 2026-08-24
+Số ngày bất thường: {'Đại Nội': 5, 'Tự Đức': 5, 'Minh Mạng': 10, 'Khải Định': 7}
+  Đại Nội: 15/11/23, 28/10/25, 29/10/25, 30/10/25, 03/11/25
+  Tự Đức: 15/11/23, 28/10/25, 29/10/25, 30/10/25, 03/11/25
+  Minh Mạng: 15/11/23, 27/10/24, 02/09/25, 27/10/25, 28/10/25, 29/10/25, 30/10/25, 31/10/25, 01/11/25, 03/11/25
+  Khải Định: 15/11/23, 27/10/24, 28/10/25, 29/10/25, 30/10/25, 31/10/25, 03/11/25
+17 biến lịch: ['hol_0101', 'hol_3004', 'hol_0105', 'hol_0209', 'hol_gioto', 'tet_pre', 'tet_day', 'tet_post', 'tet_post_far', 'year_end', 'early_june', 'post_quockhanh', 'weekend', 'dow_sin', 'dow_cos', 'month_sin', 'month_cos']
+3 biến sự kiện: ['evt_holiday_break', 'evt_free_entry', 'evt_festival']
+train      2022-11-10 → 2025-07-02  966 ngày
+validation 2025-07-03 → 2026-01-26  208 ngày
+test       2026-01-27 → 2026-08-24  210 ngày
+Tết 2025       chấm 2024-11-01 → 2025-02-28 (50 ngày gốc)
+30/4, đầu hè   chấm 2025-03-01 → 2025-06-30 (51 ngày gốc)
+hè             chấm 2025-07-01 → 2025-09-30 (41 ngày gốc)
+lũ, mùa đông   chấm 2025-10-01 → 2026-01-26 (49 ngày gốc)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+KIỂM TRA RÒ RỈ OK: TimesFM-3[goc] – sửa dữ liệu sau 2024-12-16 → dự báo giữ nguyên; sửa trước → đổi
+[TimesFM-3|goc] #0 sMAPE 19.123 R² 0.393 [19.605, 16.584, 16.359, 23.942] {'log': False, 'ctx': 0, 'sym': False, 'znorm': False, 'detrend': True, 'revin': True} 18s
+[TimesFM-3|goc] #1 sMAPE 19.022 R² 0.401 [19.024, 16.615, 16.203, 24.246] {'log': True, 'ctx': 0, 'sym': False, 'znorm': False, 'detrend': True, 'revin': True} 18s
+[TimesFM-3|goc] #2 sMAPE 26.534 R² 0.130 [26.897, 22.791, 28.003, 28.445] {'log': False, 'ctx': 365, 'sym': False, 'znorm': False, 'detrend': False, 'revin': False} 14s
+[TimesFM-3|goc] #3 sMAPE 26.166 R² 0.153 [25.909, 21.816, 28.195, 28.744] {'log': True, 'ctx': 365, 'sym': False, 'znorm': True, 'detrend': True, 'revin': False} 18s
+[TimesFM-3|goc] #4 sMAPE 26.590 R² 0.132 [26.959, 22.81, 27.807, 28.785] {'log': False, 'ctx': 365, 'sym': True, 'znorm': True, 'detrend': True, 'revin': True} 24s
+[TimesFM-3|goc] #5 sMAPE 20.171 R² 0.329 [21.176, 17.58, 17.729, 24.199] {'log': False, 'ctx': 730, 'sym': False, 'znorm': True, 'detrend': False, 'revin': True} 21s
+[TimesFM-3|goc] #6 sMAPE 26.534 R² 0.130 [26.897, 22.791, 28.003, 28.445] {'log': False, 'ctx': 365, 'sym': False, 'znorm': True, 'detrend': False, 'revin': True} 14s
+[TimesFM-3|goc] #7 sMAPE 19.063 R² 0.395 [19.44, 16.278, 16.43, 24.102] {'log': False, 'ctx': 0, 'sym': True, 'znorm': True, 'detrend': False, 'revin': True} 34s
+[TimesFM-3|goc] #8 sMAPE 20.134 R² 0.335 [20.541, 17.845, 17.604, 24.544] {'log': True, 'ctx': 730, 'sym': False, 'znorm': True, 'detrend': False, 'revin': False} 17s
+[TimesFM-3|goc] #9 sMAPE 20.175 R² 0.327 [21.127, 17.24, 17.816, 24.517] {'log': False, 'ctx': 730, 'sym': True, 'znorm': True, 'detrend': True, 'revin': True} 30s
+[TimesFM-3|goc] #10 sMAPE 19.022 R² 0.401 [19.024, 16.615, 16.203, 24.246] {'log': True, 'ctx': 0, 'sym': False, 'znorm': False, 'detrend': False, 'revin': True} 18s
+[TimesFM-3|goc] #13 sMAPE 26.099 R² 0.160 [26.08, 21.953, 27.905, 28.459] {'log': True, 'ctx': 365, 'sym': True, 'znorm': False, 'detrend': False, 'revin': True} 24s
+[TimesFM-3|goc] #14 sMAPE 19.022 R² 0.401 [19.024, 16.615, 16.203, 24.246] {'log': True, 'ctx': 0, 'sym': False, 'znorm': False, 'detrend': True, 'revin': False} 18s
+[TimesFM-3|goc] #15 sMAPE 19.022 R² 0.401 [19.024, 16.615, 16.203, 24.246] {'log': True, 'ctx': 0, 'sym': False, 'znorm': True, 'detrend': True, 'revin': True} 18s
+[TimesFM-3|goc] #16 sMAPE 20.134 R² 0.335 [20.541, 17.845, 17.604, 24.544] {'log': True, 'ctx': 730, 'sym': False, 'znorm': False, 'detrend': False, 'revin': True} 16s
+[TimesFM-3|goc] #17 sMAPE 19.044 R² 0.397 [19.336, 16.14, 16.265, 24.434] {'log': True, 'ctx': 0, 'sym': True, 'znorm': False, 'detrend': True, 'revin': True} 34s
+[TimesFM-3|goc] #18 sMAPE 19.044 R² 0.397 [19.336, 16.14, 16.265, 24.434] {'log': True, 'ctx': 0, 'sym': True, 'znorm': True, 'detrend': False, 'revin': False} 34s
+[TimesFM-3|goc] #19 sMAPE 20.171 R² 0.329 [21.176, 17.58, 17.729, 24.199] {'log': False, 'ctx': 730, 'sym': False, 'znorm': False, 'detrend': True, 'revin': True} 17s
+[TimesFM-3|goc] #20 sMAPE 19.123 R² 0.393 [19.605, 16.584, 16.359, 23.942] {'log': False, 'ctx': 0, 'sym': False, 'znorm': False, 'detrend': False, 'revin': True} 18s
+[TimesFM-3|goc] #22 sMAPE 19.022 R² 0.401 [19.024, 16.615, 16.203, 24.246] {'log': True, 'ctx': 0, 'sym': False, 'znorm': False, 'detrend': False, 'revin': False} 18s
+[TimesFM-3|goc] #23 sMAPE 20.134 R² 0.335 [20.541, 17.845, 17.604, 24.544] {'log': True, 'ctx': 730, 'sym': False, 'znorm': False, 'detrend': True, 'revin': False} 17s
+[TimesFM-3|goc] #24 sMAPE 26.166 R² 0.153 [25.909, 21.816, 28.195, 28.744] {'log': True, 'ctx': 365, 'sym': False, 'znorm': False, 'detrend': True, 'revin': True} 13s
+[TimesFM-3|goc] #25 sMAPE 19.123 R² 0.393 [19.605, 16.584, 16.359, 23.942] {'log': False, 'ctx': 0, 'sym': False, 'znorm': False, 'detrend': True, 'revin': False} 18s
+[TimesFM-3|goc] #26 sMAPE 20.175 R² 0.327 [21.127, 17.24, 17.816, 24.517] {'log': False, 'ctx': 730, 'sym': True, 'znorm': False, 'detrend': True, 'revin': False} 30s
+[TimesFM-3|goc] #27 sMAPE 26.099 R² 0.160 [26.08, 21.953, 27.905, 28.459] {'log': True, 'ctx': 365, 'sym': True, 'znorm': False, 'detrend': True, 'revin': False} 24s
+[TimesFM-3|goc] #28 sMAPE 19.022 R² 0.401 [19.024, 16.615, 16.203, 24.246] {'log': True, 'ctx': 0, 'sym': False, 'znorm': True, 'detrend': False, 'revin': True} 18s
+[TimesFM-3|goc] #29 sMAPE 19.022 R² 0.401 [19.024, 16.615, 16.203, 24.246] {'log': True, 'ctx': 0, 'sym': False, 'znorm': True, 'detrend': True, 'revin': False} 18s
+[TimesFM-3|goc] #30 sMAPE 20.073 R² 0.333 [20.702, 17.277, 17.568, 24.745] {'log': True, 'ctx': 730, 'sym': True, 'znorm': False, 'detrend': False, 'revin': False} 30s
+[TimesFM-3|goc] #32 sMAPE 26.166 R² 0.153 [25.909, 21.816, 28.195, 28.744] {'log': True, 'ctx': 365, 'sym': False, 'znorm': False, 'detrend': False, 'revin': False} 14s
+[TimesFM-3|goc] #33 sMAPE 19.044 R² 0.397 [19.336, 16.14, 16.265, 24.434] {'log': True, 'ctx': 0, 'sym': True, 'znorm': False, 'detrend': False, 'revin': True} 34s
+XONG TimesFM-3 goc mặc định 19.123 → tốt nhất 19.022 {'log': True, 'ctx': 0, 'sym': False, 'znorm': False, 'detrend': True, 'revin': True}

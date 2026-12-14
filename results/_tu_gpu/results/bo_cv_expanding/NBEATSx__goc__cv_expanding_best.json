@@ -1,0 +1,47 @@
+{
+ "key": "NBEATSx|goc",
+ "mode": "cv_expanding",
+ "window": null,
+ "fold_smape": [
+  23.934,
+  24.852,
+  19.474,
+  24.955
+ ],
+ "default_fold_smape": [
+  27.083,
+  30.607,
+  23.702,
+  32.534
+ ],
+ "val_smape_subset": 23.303740257138706,
+ "trial": 49,
+ "default_val_smape_subset": 28.481551485660642,
+ "params": {
+  "input_size": 168,
+  "learning_rate": 0.00010208945744637488,
+  "max_steps": 300,
+  "batch_size": 32,
+  "scaler_type": "robust",
+  "mlp_units": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "n_blocks": [
+   2,
+   2,
+   2
+  ],
+  "dropout_prob_theta": 0.22284891331405657
+ }
+}

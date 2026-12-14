@@ -1,0 +1,52 @@
+{
+ "key": "NHITS|lich+sukien",
+ "mode": "cv_sliding730",
+ "window": 730,
+ "fold_smape": [
+  17.981,
+  20.013,
+  17.783,
+  24.546
+ ],
+ "default_fold_smape": [
+  22.328,
+  20.573,
+  20.602,
+  29.885
+ ],
+ "val_smape_subset": 20.080855162879793,
+ "trial": 36,
+ "default_val_smape_subset": 23.34702241067285,
+ "params": {
+  "input_size": 84,
+  "learning_rate": 0.00011583384779654368,
+  "max_steps": 500,
+  "batch_size": 32,
+  "scaler_type": "identity",
+  "mlp_units": [
+   [
+    1024,
+    1024
+   ],
+   [
+    1024,
+    1024
+   ],
+   [
+    1024,
+    1024
+   ]
+  ],
+  "n_pool_kernel_size": [
+   2,
+   2,
+   1
+  ],
+  "n_freq_downsample": [
+   4,
+   2,
+   1
+  ],
+  "dropout_prob_theta": 0.3999172575761014
+ }
+}

@@ -13,3 +13,9 @@ results/parts/
 
 # khoá file của Optuna JournalFileOpenLock
 *.journal.lock
+/ketqua_v2.tar.gz
+# file cá nhân, không thuộc dự án
+/Downloads/
+# kết quả từng phần trên GPU (đã gộp) và bản gộp trùng với forecasts.csv.gz
+results/_tu_gpu*/**/_parts/
+results/_tu_gpu*/**/forecasts_merged.csv.gz

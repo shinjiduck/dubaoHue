@@ -1,0 +1,34 @@
+{
+ "key": "PatchTST|goc",
+ "mode": "cv_expanding",
+ "window": null,
+ "fold_smape": [
+  25.393,
+  21.31,
+  18.971,
+  25.114
+ ],
+ "default_fold_smape": [
+  31.961,
+  24.366,
+  27.139,
+  32.149
+ ],
+ "val_smape_subset": 22.69691697765952,
+ "trial": 39,
+ "default_val_smape_subset": 28.90373003548546,
+ "params": {
+  "input_size": 168,
+  "learning_rate": 0.005340380781642671,
+  "max_steps": 500,
+  "batch_size": 32,
+  "scaler_type": "standard",
+  "hidden_size": 64,
+  "n_heads": 4,
+  "encoder_layers": 3,
+  "patch_len": 24,
+  "stride": 12,
+  "dropout": 0.3216300578449658,
+  "fc_dropout": 0.3216300578449658
+ }
+}

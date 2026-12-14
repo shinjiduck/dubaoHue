@@ -255,9 +255,10 @@ import json  # noqa: E402
 TUNED = json.loads(Path(os.environ["BO_PARAMS"]).read_text(encoding="utf-8")) if os.environ.get("BO_PARAMS") else {}
 
 
-def build(cls, cols, params=None, exog_name=None):
-    """params: siêu tham số ghi đè mặc định (BO truyền vào khi thử; nếu None thì lấy từ TUNED nếu có)."""
-    kw = dict(h=H, input_size=INPUT_SIZE, random_seed=SEED, logger=False,
+def build(cls, cols, params=None, exog_name=None, seed=SEED):
+    """params: siêu tham số ghi đè mặc định (BO truyền vào khi thử; nếu None thì lấy từ TUNED nếu có).
+    Hàm mất mát lưu trong JSON dạng chữ ("MAE", "HuberLoss", "MSE") → đổi thành đối tượng của neuralforecast."""
+    kw = dict(h=H, input_size=INPUT_SIZE, random_seed=seed, logger=False,
               enable_progress_bar=False, enable_model_summary=False)
     if cls.MULTIVARIATE:
         kw["n_series"] = len(SITES)
@@ -268,6 +269,9 @@ def build(cls, cols, params=None, exog_name=None):
     if params is None and exog_name is not None:
         params = TUNED.get(f"{cls.__name__}|{exog_name}")
     kw.update(params or {})
+    if isinstance(kw.get("loss"), str):
+        from neuralforecast.losses import pytorch as nf_losses
+        kw["loss"] = getattr(nf_losses, kw["loss"])()
     if QUICK:
         kw["max_steps"] = 10
     return cls(**kw)
@@ -311,38 +315,66 @@ def rolling_nf(nf, model, hist, cutoffs):
 # với cấu hình có biến, đưa thêm biến ngoại sinh từ đầu chuỗi đến *t + 30* (đều là biến biết trước).
 # Lưu ý: trọng số TimesFM 3.0 chỉ dùng cho mục đích phi thương mại (nghiên cứu, khoá luận: được phép).
 
+#
+# **Tuỳ chọn khi dự báo** (không phải trọng số – mô hình vẫn zero-shot; chọn bằng kiểm định chéo 4 fold trong
+# `notebooks/fm_tuning.py`, đọc qua biến môi trường FM_PARAMS = file JSON {"Mô hình|cấu hình": {tuỳ chọn}}):
+# - `log`: đưa log1p(số vé) vào rồi đổi ngược bằng expm1 (đỉnh Tết/30-4 bớt lấn át).
+# - `ctx`: chỉ đưa `ctx` ngày lịch sử gần nhất (0 = toàn bộ từ 11/2022).
+# - Chronos-2 `cross`: dự báo chung 4 di tích của CÙNG một ngày gốc (cross-learning – mô hình nhìn các di tích
+#   khác để dự báo một di tích). Chỉ gộp cùng ngày gốc → không ngày gốc nào thấy dữ liệu sau nó.
+# - TimesFM-3 `sym` (trung bình đối xứng x và −x), `znorm` (chuẩn hoá z trước khi đưa vào), `detrend` (khử xu
+#   hướng tuyến tính, mặc định bật), `revin` (tinh chỉnh RevIN lặp, mặc định bật).
+FM_DEFAULT = {"Chronos-2": dict(log=False, ctx=0, cross=False),
+              "TimesFM-3": dict(log=False, ctx=0, sym=False, znorm=False, detrend=True, revin=True)}
+FM_TUNED = json.loads(Path(os.environ["FM_PARAMS"]).read_text(encoding="utf-8")) if os.environ.get("FM_PARAMS") else {}
+
+
+def fm_opts(name, cols, opts=None):
+    """Tuỳ chọn của mô hình nền tảng: opts truyền vào (fm_tuning) > FM_TUNED theo cấu hình biến > mặc định."""
+    if opts is None:
+        ex = next((k for k, v in EXOG_SETS.items() if v == cols), "goc")
+        opts = FM_TUNED.get(f"{name}|{ex}", {})
+    return FM_DEFAULT[name] | opts
+
+
 # %%
-def contexts(cutoffs):
-    """Danh sách (di tích, cutoff, chuỗi lịch sử ≤ t, biến ngoại sinh từ đầu chuỗi đến t+H)."""
+def contexts(cutoffs, ctx=0):
+    """Danh sách (di tích, cutoff, chuỗi lịch sử ≤ t, biến ngoại sinh từ đầu chuỗi đến t+H).
+    ctx > 0: chỉ giữ ctx ngày lịch sử gần nhất (biến ngoại sinh cắt theo cho khớp)."""
     items = []
     for c in cutoffs:
         for s in SITES:
             hist = Y_IN[s].loc[:c]
+            hist = hist.iloc[-ctx:] if ctx else hist
             ex = EX[(EX.unique_id == s) & (EX.ds >= hist.index[0]) & (EX.ds <= c + pd.Timedelta(days=H))]
             items.append((s, c, hist, ex))
     return items
 
 
-def to_frame(items, preds):
+def to_frame(items, preds, log=False):
     rows = []
     for (s, c, _, _), p in zip(items, preds):
+        p = np.asarray(p, dtype=float)[:H]
+        p = np.expm1(p) if log else p                 # đưa vào log1p thì đổi ngược về số vé
         rows.append(pd.DataFrame({"unique_id": s, "cutoff": c,
                                   "ds": pd.date_range(c + pd.Timedelta(days=1), periods=H),
-                                  "yhat": np.clip(np.asarray(p, dtype=float)[:H], 0, None)}))
+                                  "yhat": np.clip(p, 0, None)}))
     return pd.concat(rows, ignore_index=True)
 
 
 _FM = {}
 
 
-def chronos2(cutoffs, cols):
+def chronos2(cutoffs, cols, opts=None):
     from chronos import Chronos2Pipeline
+    o = fm_opts("Chronos-2", cols, opts)
     if "chronos" not in _FM:
         _FM["chronos"] = Chronos2Pipeline.from_pretrained("amazon/chronos-2", device_map=DEVICE)
-    items = contexts(cutoffs)
+    items = contexts(cutoffs, o["ctx"])
     df, fut = [], []
     for i, (s, c, hist, ex) in enumerate(items):
-        d = pd.DataFrame({"item_id": i, "timestamp": hist.index, "target": hist.values})
+        y = np.log1p(hist.values) if o["log"] else hist.values
+        d = pd.DataFrame({"item_id": i, "timestamp": hist.index, "target": y})
         f = pd.DataFrame({"item_id": i, "timestamp": pd.date_range(c + pd.Timedelta(days=1), periods=H)})
         if cols:
             e = ex.set_index("ds")[cols]
@@ -350,22 +382,38 @@ def chronos2(cutoffs, cols):
             f = f.join(e, on="timestamp")
         df.append(d)
         fut.append(f)
-    p = _FM["chronos"].predict_df(pd.concat(df), future_df=pd.concat(fut) if cols else None,
-                                  prediction_length=H, quantile_levels=[0.5])
-    p = p.sort_values(["item_id", "timestamp"])
-    preds = [g["predictions"].to_numpy() for _, g in p.groupby("item_id", sort=True)]
-    return to_frame(items, preds)
+
+    def run(idx, **kw):
+        p = _FM["chronos"].predict_df(pd.concat([df[i] for i in idx]),
+                                      future_df=pd.concat([fut[i] for i in idx]) if cols else None,
+                                      prediction_length=H, quantile_levels=[0.5], **kw)
+        return {k: g.sort_values("timestamp")["predictions"].to_numpy() for k, g in p.groupby("item_id")}
+
+    if o["cross"]:
+        # cross-learning: mỗi lần gọi CHỈ gồm 4 di tích của cùng 1 ngày gốc (items xếp theo ngày gốc, mỗi ngày 4 dòng)
+        # batch_size đủ lớn để 4 chuỗi (+ biến ngoại sinh) nằm chung 1 lô → mô hình nhìn chéo giữa các di tích.
+        res, n = {}, len(SITES)
+        for j in range(0, len(items), n):
+            res |= run(range(j, j + n), cross_learning=True, batch_size=n * (1 + len(cols)))
+    else:
+        res = run(range(len(items)))
+    return to_frame(items, [res[i] for i in range(len(items))], o["log"])
 
 
-def timesfm3(cutoffs, cols):
+def timesfm3(cutoffs, cols, opts=None):
     from timesfm import TimesFM3Forecaster
-    if "timesfm" not in _FM:
-        _FM["timesfm"] = TimesFM3Forecaster.from_pretrained("google/timesfm-3.0-pytorch", device=DEVICE)
-    items = contexts(cutoffs)
-    ctx = [h.to_numpy(dtype=np.float32) for _, _, h, _ in items]
+    o = fm_opts("TimesFM-3", cols, opts)
+    key = ("timesfm", o["detrend"], o["revin"])     # 2 tuỳ chọn này nằm trong cấu hình mô hình → nạp lại khi đổi
+    if key not in _FM:
+        _FM[key] = TimesFM3Forecaster.from_pretrained("google/timesfm-3.0-pytorch", device=DEVICE,
+                                                      use_linear_detrending=o["detrend"],
+                                                      use_iterative_cpm_revin=o["revin"])
+    items = contexts(cutoffs, o["ctx"])
+    ctx = [(np.log1p(h.to_numpy()) if o["log"] else h.to_numpy()).astype(np.float32) for _, _, h, _ in items]
     cov = [ex[cols].to_numpy(dtype=np.float32).T for *_, ex in items] if cols else None
-    out = _FM["timesfm"].predict_batch(contexts=ctx, horizon=H, past_future_covariates=cov)
-    return to_frame(items, [o.forecast for o in out])
+    out = _FM[key].predict_batch(contexts=ctx, horizon=H, past_future_covariates=cov,
+                                 use_symmetric_averaging=o["sym"], use_znorm=o["znorm"])
+    return to_frame(items, [o_.forecast for o_ in out], o["log"])
 
 
 FOUNDATION = {"Chronos-2": chronos2, "TimesFM-3": timesfm3}
@@ -387,6 +435,8 @@ for k, (f, e) in PHASES.items():   # kiểm tra cứng: học xong trước ngà
     print(f"{k:10s} học {f.min().date()} → {f.max().date()} ({len(f)} ngày) | chấm {e.min().date()} → {e.max().date()}")
 # Chỉ dùng khi chạy song song trên máy nhiều nhân: ONLY = mô hình, EXOGS = cấu hình, PHASE = tập chấm của
 # tiến trình này; FC_CSV = file dự báo đã gộp từ các tiến trình. Trên Colab để trống tất cả.
+SEEDS = [int(s) for s in os.environ.get("SEEDS", str(SEED)).split(",") if s]   # seed cho mô hình neuralforecast
+print("Seed neuralforecast:", SEEDS)
 ONLY = [m for m in os.environ.get("ONLY", "").split(",") if m]
 EXOGS = [m for m in os.environ.get("EXOGS", "").split(",") if m] or list(EXOG_SETS)
 FC_CSV = os.environ.get("FC_CSV")
@@ -416,10 +466,17 @@ for phase, (fit_dates, eval_dates) in PHASES.items():
         set_seed()
         t0 = time.time()
         if is_nf:
-            model = build(obj, EXOG_SETS[ex], exog_name=ex)
-            nf = NeuralForecast(models=[model], freq="D")
-            nf.fit(df=LONG[LONG.ds.isin(fit_dates)])      # chỉ dữ liệu trước tập chấm
-            fc = rolling_nf(nf, model, hist, cut)
+            # Nhiều seed (SEEDS="42,43,44,45,46"): học lại với từng seed rồi lấy TRUNG BÌNH dự báo (ensemble seed)
+            # → giảm dao động do khởi tạo ngẫu nhiên của mạng (1 seed lệch tới ~1 điểm sMAPE).
+            fcs = []
+            for sd in SEEDS:
+                set_seed(sd)
+                model = build(obj, EXOG_SETS[ex], exog_name=ex, seed=sd)
+                nf = NeuralForecast(models=[model], freq="D")
+                nf.fit(df=LONG[LONG.ds.isin(fit_dates)])      # chỉ dữ liệu trước tập chấm
+                fcs.append(rolling_nf(nf, model, hist, cut))
+            fc = fcs[0] if len(fcs) == 1 else \
+                pd.concat(fcs).groupby(["unique_id", "ds", "cutoff"], as_index=False)["yhat"].mean()
             LAST_NF = (nf, model)
         else:
             fc = obj(cut, EXOG_SETS[ex])
@@ -584,6 +641,9 @@ print(DMX.pivot(index="model", columns="exog", values=["thang_goc", "thua_goc"])
 # 4. Thực tế và dự báo trên test cho cấu hình **tốt nhất trên validation** (chọn theo validation, không nhìn test).
 
 # %%
+if "test" not in set(G.split):                    # chạy riêng pha validation (vd. từng phần trên GPU): biểu đồ cần test
+    print("Chỉ có validation → bỏ qua biểu đồ (vẽ khi gộp cả test).")
+    raise SystemExit(0)
 PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "font.size": 9})
 

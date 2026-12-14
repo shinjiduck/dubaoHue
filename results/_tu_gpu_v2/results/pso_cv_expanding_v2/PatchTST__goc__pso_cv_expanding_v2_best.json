@@ -1,0 +1,45 @@
+{
+ "key": "PatchTST|goc",
+ "mode": "pso_cv_expanding_v2",
+ "algo": "PSO",
+ "swarm": 10,
+ "evals": 60,
+ "pso_seed": 42,
+ "window": null,
+ "fold_smape": [
+  23.68,
+  23.3,
+  21.03,
+  25.542
+ ],
+ "r2": 0.2296,
+ "default_r2": -0.0182,
+ "default_fold_smape": [
+  32.15,
+  24.494,
+  26.778,
+  31.828
+ ],
+ "val_smape_subset": 23.387932441429996,
+ "trial": 54,
+ "default_val_smape_subset": 28.81227791980747,
+ "params": {
+  "input_size": 224,
+  "learning_rate": 0.0004700576679311496,
+  "max_steps": 500,
+  "windows_batch_size": 512,
+  "num_lr_decays": -1,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "hidden_size": 128,
+  "n_heads": 16,
+  "encoder_layers": 3,
+  "linear_hidden_size": 256,
+  "attn_dropout": 0.0,
+  "revin": true,
+  "patch_len": 24,
+  "stride": 12,
+  "dropout": 0.2513364389374005,
+  "fc_dropout": 0.2513364389374005
+ }
+}

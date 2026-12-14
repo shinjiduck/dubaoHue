@@ -1,0 +1,38 @@
+{
+ "key": "TimeXer|goc",
+ "mode": "cv_expanding_v2",
+ "window": null,
+ "fold_smape": [
+  23.545,
+  22.557,
+  19.393,
+  26.611
+ ],
+ "r2": 0.229,
+ "default_r2": 0.0363,
+ "default_fold_smape": [
+  25.69,
+  26.699,
+  26.142,
+  33.933
+ ],
+ "val_smape_subset": 23.026333043480854,
+ "trial": 54,
+ "default_val_smape_subset": 28.11591990087126,
+ "params": {
+  "input_size": 168,
+  "learning_rate": 0.0019146643994829217,
+  "max_steps": 3000,
+  "windows_batch_size": 16,
+  "num_lr_decays": 1,
+  "loss": "HuberLoss",
+  "scaler_type": "identity",
+  "hidden_size": 128,
+  "d_ff": 2048,
+  "n_heads": 8,
+  "e_layers": 2,
+  "patch_len": 16,
+  "use_norm": true,
+  "dropout": 0.03807772511398981
+ }
+}

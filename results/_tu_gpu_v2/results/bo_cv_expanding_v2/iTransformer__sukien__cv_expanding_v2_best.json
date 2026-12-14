@@ -1,0 +1,37 @@
+{
+ "key": "iTransformer|sukien",
+ "mode": "cv_expanding_v2",
+ "window": null,
+ "fold_smape": [
+  21.059,
+  27.0,
+  19.167,
+  23.801
+ ],
+ "r2": 0.2597,
+ "default_r2": 0.0165,
+ "default_fold_smape": [
+  31.623,
+  26.139,
+  19.73,
+  36.562
+ ],
+ "val_smape_subset": 22.756655610250768,
+ "trial": 19,
+ "default_val_smape_subset": 28.51348917460869,
+ "params": {
+  "input_size": 168,
+  "learning_rate": 0.0005582491499246527,
+  "max_steps": 300,
+  "windows_batch_size": 64,
+  "num_lr_decays": 3,
+  "loss": "HuberLoss",
+  "scaler_type": "robust",
+  "hidden_size": 128,
+  "d_ff": 256,
+  "n_heads": 4,
+  "e_layers": 3,
+  "use_norm": false,
+  "dropout": 0.21966234230539405
+ }
+}

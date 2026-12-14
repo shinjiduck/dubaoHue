@@ -30,6 +30,7 @@ Biến môi trường:
   BO_CV          expanding | sliding | val                      BO_WINDOW  số ngày cửa sổ trượt (730)
   BO_MODEL       tên mô hình         BO_EXOG cấu hình biến (goc, lich, sukien, lich+sukien)
   BO_TRIALS      số lần thử hoàn thành cần có (mặc định 50)   BO_WORKER  số thứ tự tiến trình (seed)
+  BO_SPACE       v1 (mặc định, như lần chạy 12/12) | v2 (không gian mở rộng, kết quả ra results/bo_<chế độ>_v2)
 """
 import json
 import os
@@ -49,7 +50,9 @@ WORKER = int(os.environ.get("BO_WORKER", "0"))
 CV = os.environ.get("BO_CV", "expanding")
 assert CV in ("val", "expanding", "sliding"), "BO_CV phải là val, expanding hoặc sliding"
 WINDOW = int(os.environ.get("BO_WINDOW", "730"))
-MODE = {"val": "val", "expanding": "cv_expanding", "sliding": f"cv_sliding{WINDOW}"}[CV]
+SPACE = os.environ.get("BO_SPACE", "v1")          # v1 = không gian của lần chạy 12/12 | v2 = mở rộng (xem space_v2)
+assert SPACE in ("v1", "v2"), "BO_SPACE phải là v1 hoặc v2"
+MODE = {"val": "val", "expanding": "cv_expanding", "sliding": f"cv_sliding{WINDOW}"}[CV] + ("_v2" if SPACE == "v2" else "")
 BO_OUT = Path(os.environ.get("BO_OUT", ROOT / "results" / f"bo_{MODE}"))
 BO_OUT.mkdir(parents=True, exist_ok=True)
 CLS = {c.__name__: c for c in MODEL_CLASSES}[MODEL]
@@ -149,6 +152,94 @@ def space(t):
     return p
 
 
+# ------------------------------------------------------------------ không gian v2 (BO_SPACE=v2)
+# Rút kinh nghiệm từ lần chạy v1:
+#  1. input_size: BO chọn đúng trần 168 ở nhiều mô hình → trần quá thấp; mở tới 364 ngày (thấy được cùng kỳ năm trước).
+#  2. batch_size của neuralforecast = SỐ CHUỖI mỗi lô. Ta chỉ có 4 chuỗi → 16/32/64 cho kết quả như nhau (tham số
+#     vô ích). Tham số thật quyết định số mẫu mỗi bước là windows_batch_size (số cửa sổ lấy mẫu) → tìm cái này.
+#  3. Thêm: lịch giảm learning rate (num_lr_decays), hàm mất mát (loss) và các tham số kiến trúc riêng của từng
+#     mô hình mà v1 còn để mặc định (khối xu hướng/mùa vụ của NBEATSx, cách gộp/nội suy của NHITS, RevIN...).
+# Bộ mặc định của thư viện vẫn nằm trong không gian và là lần thử đầu tiên (DEFAULT_V2).
+STACKS = {"I-T-S": ["identity", "trend", "seasonality"],            # mặc định NBEATSx: tự do + xu hướng + mùa vụ
+          "I-I-I": ["identity", "identity", "identity"],            # hoàn toàn tự do (như N-BEATS-G)
+          "T-S": ["trend", "seasonality"],                          # diễn giải được (như N-BEATS-I)
+          "I-T-S-X": ["identity", "trend", "seasonality", "exogenous"]}   # + khối riêng cho biến ngoại sinh
+
+
+def space_v2(t):
+    mv = CLS.MULTIVARIATE                          # mô hình đa biến: 1 cửa sổ chứa cả 4 di tích → cần ít cửa sổ hơn
+    p = {
+        "input_size": t.suggest_categorical("input_size", [28, 56, 60, 84, 112, 168, 224, 280, 364]),
+        "learning_rate": t.suggest_float("learning_rate", 1e-4, 1e-2, log=True),
+        "max_steps": t.suggest_categorical("max_steps", [300, 500, 1000, 2000, 3000]),
+        "windows_batch_size": t.suggest_categorical(
+            "windows_batch_size", [16, 32, 64, 128, 256] if mv else [128, 256, 512, 1024]),
+        "num_lr_decays": t.suggest_categorical("num_lr_decays", [-1, 1, 3]),   # -1 = không giảm learning rate
+        # MAE trên thang log ≈ sai số tương đối (gần sMAPE); Huber bớt nhạy ngày đột biến; MSE phạt nặng sai lớn
+        "loss": t.suggest_categorical("loss", ["MAE", "HuberLoss", "MSE"]),
+        "scaler_type": t.suggest_categorical("scaler_type", ["identity", "standard", "robust"]),
+    }
+    if MODEL == "PatchTST":
+        pl = t.suggest_categorical("patch_len", [8, 16, 24])
+        d = t.suggest_float("dropout", 0.0, 0.4)
+        p.update(hidden_size=t.suggest_categorical("hidden_size", [64, 128, 256]),
+                 n_heads=t.suggest_categorical("n_heads", [4, 8, 16]),
+                 encoder_layers=t.suggest_categorical("encoder_layers", [2, 3, 4]),
+                 linear_hidden_size=t.suggest_categorical("linear_hidden_size", [128, 256, 512]),
+                 attn_dropout=t.suggest_float("attn_dropout", 0.0, 0.3),
+                 revin=t.suggest_categorical("revin", [True, False]),
+                 patch_len=pl, stride=pl // 2, dropout=d, fc_dropout=d)
+    elif MODEL == "iTransformer":
+        p.update(hidden_size=t.suggest_categorical("hidden_size", [64, 128, 256, 512]),
+                 d_ff=t.suggest_categorical("d_ff", [256, 512, 1024, 2048]),
+                 n_heads=t.suggest_categorical("n_heads", [4, 8]),
+                 e_layers=t.suggest_categorical("e_layers", [1, 2, 3]),
+                 use_norm=t.suggest_categorical("use_norm", [True, False]),
+                 dropout=t.suggest_float("dropout", 0.0, 0.4))
+    elif MODEL == "TimeMixer":
+        p.update(d_model=t.suggest_categorical("d_model", [16, 32, 64]),
+                 d_ff=t.suggest_categorical("d_ff", [32, 64, 128]),
+                 e_layers=t.suggest_categorical("e_layers", [1, 2, 3, 4]),
+                 down_sampling_layers=t.suggest_categorical("down_sampling_layers", [1, 2]),
+                 decomp_method=t.suggest_categorical("decomp_method", ["moving_avg", "dft_decomp"]),
+                 moving_avg=t.suggest_categorical("moving_avg", [7, 25]),      # 7 = trung bình 1 tuần
+                 top_k=t.suggest_categorical("top_k", [3, 5]),
+                 use_norm=t.suggest_categorical("use_norm", [True, False]),
+                 dropout=t.suggest_float("dropout", 0.0, 0.4))
+    elif MODEL == "TimeXer":
+        p.update(hidden_size=t.suggest_categorical("hidden_size", [128, 256, 512]),
+                 d_ff=t.suggest_categorical("d_ff", [256, 512, 1024, 2048]),
+                 n_heads=t.suggest_categorical("n_heads", [4, 8]),
+                 e_layers=t.suggest_categorical("e_layers", [1, 2, 3]),
+                 patch_len=t.suggest_categorical("patch_len", [7, 14, 16]),
+                 use_norm=t.suggest_categorical("use_norm", [True, False]),
+                 dropout=t.suggest_float("dropout", 0.0, 0.4))
+    elif MODEL == "TSMixerx":
+        p.update(n_block=t.suggest_categorical("n_block", [1, 2, 4, 6]),
+                 ff_dim=t.suggest_categorical("ff_dim", [32, 64, 128, 256]),
+                 revin=t.suggest_categorical("revin", [True, False]),
+                 dropout=t.suggest_float("dropout", 0.0, 0.5))
+    elif MODEL == "NHITS":
+        w = WIDTH[t.suggest_categorical("mlp_width", list(WIDTH))]
+        nb = t.suggest_categorical("n_blocks_each", [1, 2, 3])
+        p.update(mlp_units=[[w, w]] * 3, n_blocks=[nb] * 3,
+                 n_pool_kernel_size=POOL[t.suggest_categorical("n_pool_kernel_size", list(POOL))],
+                 n_freq_downsample=FREQ[t.suggest_categorical("n_freq_downsample", list(FREQ))],
+                 pooling_mode=t.suggest_categorical("pooling_mode", ["MaxPool1d", "AvgPool1d"]),
+                 interpolation_mode=t.suggest_categorical("interpolation_mode", ["linear", "nearest"]),
+                 dropout_prob_theta=t.suggest_float("dropout_prob_theta", 0.0, 0.4))
+    elif MODEL == "NBEATSx":
+        # khối "exogenous" chỉ có nghĩa khi có biến ngoại sinh → cấu hình goc không có lựa chọn này
+        st = STACKS[t.suggest_categorical("stacks", [k for k in STACKS if COLS or not k.endswith("-X")])]
+        w = WIDTH[t.suggest_categorical("mlp_width", list(WIDTH))]
+        nb = t.suggest_categorical("n_blocks_each", [1, 2, 3])
+        p.update(stack_types=st, mlp_units=[[w, w]] * len(st), n_blocks=[nb] * len(st),
+                 n_harmonics=t.suggest_categorical("n_harmonics", [1, 2, 4]),      # số sóng sin/cos của khối mùa vụ
+                 n_polynomials=t.suggest_categorical("n_polynomials", [1, 2, 3]),  # bậc đa thức của khối xu hướng
+                 dropout_prob_theta=t.suggest_float("dropout_prob_theta", 0.0, 0.4))
+    return p
+
+
 DEFAULT = {  # bộ mặc định của thư viện, viết theo tên tham số của không gian tìm kiếm (lần thử đầu tiên)
     "input_size": 60, "learning_rate": 1e-3, "max_steps": 1000, "batch_size": 32, "scaler_type": "identity",
 }
@@ -163,14 +254,34 @@ DEFAULT.update({
     "NBEATSx": dict(mlp_width="512", n_blocks="1", dropout_prob_theta=0.0),
 }[MODEL])
 
+if SPACE == "v2":   # bộ mặc định của thư viện viết theo tên tham số của space_v2 (đã đối chiếu chữ ký neuralforecast 3.x)
+    DEFAULT = {k: v for k, v in DEFAULT.items() if k not in ("batch_size", "n_blocks")}
+    DEFAULT.update(windows_batch_size=32 if CLS.MULTIVARIATE else 1024, loss="MAE",
+                   num_lr_decays=3 if MODEL in ("NBEATSx", "NHITS") else -1)
+    DEFAULT.update({
+        "PatchTST": dict(linear_hidden_size=256, attn_dropout=0.0, revin=True),
+        "iTransformer": dict(use_norm=True), "TimeXer": dict(use_norm=True),
+        "TimeMixer": dict(decomp_method="moving_avg", moving_avg=25, top_k=5, use_norm=True),
+        "TSMixerx": dict(revin=True),
+        "NHITS": dict(n_blocks_each=1, pooling_mode="MaxPool1d", interpolation_mode="linear"),
+        "NBEATSx": dict(stacks="I-T-S", n_blocks_each=1, n_harmonics=2, n_polynomials=2),
+    }[MODEL])
+    space = space_v2   # noqa: F811 – từ đây mọi chỗ gọi space() dùng không gian v2
 
-def smape_val(fc, ev):
-    """sMAPE (%) trung bình 4 di tích trên mọi dự báo bước 1…30 có ngày đích trong tập chấm `ev` (bỏ ngày bất thường)."""
+
+def score_fc(fc, ev):
+    """(sMAPE %, R²) trung bình 4 di tích trên mọi dự báo bước 1…30 có ngày đích trong `ev` (bỏ ngày bất thường).
+    sMAPE dùng để CHỌN tham số; R² (riêng từng di tích rồi trung bình, như notebook) chỉ để theo dõi/vẽ hình."""
     fc = keep_eval(fc, ev)
     fc["y"] = [Y.at[d, s] for d, s in zip(fc.ds, fc.unique_id)]
     fc = fc[[not ABN.at[d, s] for d, s in zip(fc.ds, fc.unique_id)]]
     e = 200 * (fc.y - fc.yhat).abs() / (fc.y.abs() + fc.yhat.abs()).where(lambda x: x > 0)
-    return float(e.fillna(0).groupby(fc.unique_id).mean().mean())
+    r2 = fc.groupby("unique_id").apply(lambda g: 1 - ((g.y - g.yhat) ** 2).sum() / ((g.y - g.y.mean()) ** 2).sum())
+    return float(e.fillna(0).groupby(fc.unique_id).mean().mean()), float(r2.mean())
+
+
+def smape_val(fc, ev):
+    return score_fc(fc, ev)[0]
 
 
 def fit_predict(f, params, cutoffs):
@@ -186,13 +297,16 @@ def fit_predict(f, params, cutoffs):
 
 def cv_score(t, params):
     """Điểm = trung bình sMAPE các fold (lưu cả từng fold để xem độ ổn định giữa các mùa)."""
-    scores = []
+    scores, r2s = [], []
     for f in FOLDS:
-        sc = smape_val(fit_predict(f, params, f["cut"]), f["ev"])
+        sc, r2 = score_fc(fit_predict(f, params, f["cut"]), f["ev"])
         if not np.isfinite(sc):
             raise ValueError(f"sMAPE không hữu hạn ở fold {f['name']}")
         scores.append(sc)
+        r2s.append(r2)
     t.set_user_attr("fold_smape", [round(x, 3) for x in scores])
+    t.set_user_attr("fold_r2", [round(x, 4) for x in r2s])
+    t.set_user_attr("r2", round(float(np.mean(r2s)), 4))       # chỉ theo dõi, không dùng để chọn
     t.set_user_attr("fold_std", round(float(np.std(scores)), 3))
     return float(np.mean(scores))
 
@@ -267,7 +381,8 @@ df.to_csv(BO_OUT / f"{tag}_trials.csv", index=False, encoding="utf-8-sig")
 best = study.best_trial
 (BO_OUT / f"{tag}_best.json").write_text(json.dumps(
     {"key": KEY, "mode": MODE, "window": WINDOW if CV == "sliding" else None,
-     "fold_smape": best.user_attrs.get("fold_smape"),
+     "fold_smape": best.user_attrs.get("fold_smape"), "r2": best.user_attrs.get("r2"),
+     "default_r2": study.trials[0].user_attrs.get("r2") if study.trials else None,
      "default_fold_smape": study.trials[0].user_attrs.get("fold_smape") if study.trials else None,
      "val_smape_subset": best.value, "trial": best.number, "default_val_smape_subset":
      study.trials[0].value if study.trials and study.trials[0].state.name == "COMPLETE" else None,

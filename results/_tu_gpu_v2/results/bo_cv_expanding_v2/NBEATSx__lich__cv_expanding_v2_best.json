@@ -1,0 +1,64 @@
+{
+ "key": "NBEATSx|lich",
+ "mode": "cv_expanding_v2",
+ "window": null,
+ "fold_smape": [
+  18.51,
+  19.232,
+  16.707,
+  24.235
+ ],
+ "r2": 0.4147,
+ "default_r2": 0.2521,
+ "default_fold_smape": [
+  22.891,
+  22.335,
+  19.808,
+  28.177
+ ],
+ "val_smape_subset": 19.670913295417485,
+ "trial": 58,
+ "default_val_smape_subset": 23.302922672202506,
+ "params": {
+  "input_size": 60,
+  "learning_rate": 0.0025573173018768485,
+  "max_steps": 3000,
+  "windows_batch_size": 256,
+  "num_lr_decays": 3,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "stack_types": [
+   "identity",
+   "trend",
+   "seasonality",
+   "exogenous"
+  ],
+  "mlp_units": [
+   [
+    256,
+    256
+   ],
+   [
+    256,
+    256
+   ],
+   [
+    256,
+    256
+   ],
+   [
+    256,
+    256
+   ]
+  ],
+  "n_blocks": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "n_harmonics": 4,
+  "n_polynomials": 3,
+  "dropout_prob_theta": 0.2621356160569384
+ }
+}

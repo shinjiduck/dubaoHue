@@ -1,0 +1,181 @@
+15:26 [cv_expanding] 66 tiến trình, chạy cùng lúc 12, 2 luồng/tiến trình, cấu hình: goc lich sukien lich+sukien
+15:26 bắt đầu PatchTST__goc__w0
+15:26 bắt đầu TimeXer__goc__w0
+15:26 bắt đầu NBEATSx__goc__w0
+15:26 bắt đầu NHITS__goc__w0
+15:26 bắt đầu TSMixerx__goc__w0
+15:26 bắt đầu iTransformer__goc__w0
+15:26 bắt đầu TimeMixer__goc__w0
+15:26 bắt đầu TimeXer__lich__w0
+15:26 bắt đầu NBEATSx__lich__w0
+15:26 bắt đầu NHITS__lich__w0
+15:26 bắt đầu TSMixerx__lich__w0
+15:26 bắt đầu iTransformer__lich__w0
+16:55 xong NHITS__goc__w0 (exit 0)
+16:55 bắt đầu TimeXer__sukien__w0
+17:00 xong iTransformer__lich__w0 (exit 0)
+17:00 bắt đầu NBEATSx__sukien__w0
+17:16 xong NBEATSx__goc__w0 (exit 0)
+17:16 bắt đầu NHITS__sukien__w0
+17:17 xong TimeXer__goc__w0 (exit 0)
+17:17 bắt đầu TSMixerx__sukien__w0
+17:21 xong NHITS__lich__w0 (exit 0)
+17:21 bắt đầu iTransformer__sukien__w0
+17:33 xong PatchTST__goc__w0 (exit 0)
+17:33 bắt đầu TimeXer__lich_sukien__w0
+17:33 xong iTransformer__goc__w0 (exit 0)
+17:33 bắt đầu NBEATSx__lich_sukien__w0
+17:43 xong NBEATSx__lich__w0 (exit 0)
+17:43 bắt đầu NHITS__lich_sukien__w0
+17:57 xong TSMixerx__lich__w0 (exit 0)
+17:57 bắt đầu TSMixerx__lich_sukien__w0
+18:03 xong TimeXer__lich__w0 (exit 0)
+18:03 bắt đầu iTransformer__lich_sukien__w0
+18:04 xong TSMixerx__goc__w0 (exit 0)
+18:05 bắt đầu PatchTST__goc__w1
+18:05 xong PatchTST__goc__w1 (exit 0)
+18:07 bắt đầu TimeXer__goc__w1
+18:07 xong TimeXer__goc__w1 (exit 0)
+18:09 bắt đầu NBEATSx__goc__w1
+18:09 xong NBEATSx__goc__w1 (exit 0)
+18:10 bắt đầu NHITS__goc__w1
+18:10 xong NHITS__goc__w1 (exit 0)
+18:11 xong TimeMixer__goc__w0 (exit 0)
+18:12 bắt đầu TSMixerx__goc__w1
+18:12 xong TSMixerx__goc__w1 (exit 0)
+18:12 bắt đầu iTransformer__goc__w1
+18:12 xong iTransformer__goc__w1 (exit 0)
+18:13 bắt đầu TimeMixer__goc__w1
+18:14 xong TimeMixer__goc__w1 (exit 0)
+18:14 bắt đầu TimeXer__lich__w1
+18:14 xong TimeXer__lich__w1 (exit 0)
+18:15 bắt đầu NBEATSx__lich__w1
+18:15 xong NBEATSx__lich__w1 (exit 0)
+18:16 bắt đầu NHITS__lich__w1
+18:16 xong NHITS__lich__w1 (exit 0)
+18:17 bắt đầu TSMixerx__lich__w1
+18:17 xong TSMixerx__lich__w1 (exit 0)
+18:17 bắt đầu iTransformer__lich__w1
+18:17 xong iTransformer__lich__w1 (exit 0)
+18:18 bắt đầu TimeXer__sukien__w1
+18:19 bắt đầu NBEATSx__sukien__w1
+18:38 xong TimeXer__sukien__w1 (exit 0)
+18:38 xong TimeXer__sukien__w0 (exit 0)
+18:39 bắt đầu NHITS__sukien__w1
+18:40 bắt đầu TSMixerx__sukien__w1
+18:43 xong NHITS__sukien__w1 (exit 0)
+18:43 xong NBEATSx__sukien__w1 (exit 0)
+18:43 xong NBEATSx__sukien__w0 (exit 0)
+18:44 xong NHITS__sukien__w0 (exit 0)
+18:44 bắt đầu iTransformer__sukien__w1
+18:45 bắt đầu TimeXer__lich_sukien__w1
+18:45 bắt đầu NBEATSx__lich_sukien__w1
+18:45 bắt đầu NHITS__lich_sukien__w1
+18:52 xong iTransformer__sukien__w1 (exit 0)
+18:53 xong iTransformer__sukien__w0 (exit 0)
+18:54 bắt đầu TSMixerx__lich_sukien__w1
+18:55 bắt đầu iTransformer__lich_sukien__w1
+18:59 xong NHITS__lich_sukien__w1 (exit 0)
+18:59 xong NHITS__lich_sukien__w0 (exit 0)
+19:01 bắt đầu PatchTST__goc__w2
+19:01 bắt đầu TimeXer__goc__w2
+19:01 xong PatchTST__goc__w2 (exit 0)
+19:01 xong TimeXer__goc__w2 (exit 0)
+19:02 bắt đầu NBEATSx__goc__w2
+19:02 bắt đầu NHITS__goc__w2
+19:03 xong NBEATSx__goc__w2 (exit 0)
+19:03 xong NHITS__goc__w2 (exit 0)
+19:04 bắt đầu TSMixerx__goc__w2
+19:04 bắt đầu iTransformer__goc__w2
+19:04 xong TSMixerx__goc__w2 (exit 0)
+19:04 xong iTransformer__goc__w2 (exit 0)
+19:06 bắt đầu TimeMixer__goc__w2
+19:06 bắt đầu TimeXer__lich__w2
+19:06 xong TimeMixer__goc__w2 (exit 0)
+19:06 xong TimeXer__lich__w2 (exit 0)
+19:07 xong NBEATSx__lich_sukien__w0 (exit 0)
+19:07 bắt đầu NBEATSx__lich__w2
+19:07 bắt đầu NHITS__lich__w2
+19:07 xong NBEATSx__lich__w2 (exit 0)
+19:07 xong NHITS__lich__w2 (exit 0)
+19:08 xong NBEATSx__lich_sukien__w1 (exit 0)
+19:09 bắt đầu TSMixerx__lich__w2
+19:09 xong TSMixerx__lich__w2 (exit 0)
+19:09 bắt đầu iTransformer__lich__w2
+19:09 bắt đầu TimeXer__sukien__w2
+19:09 xong iTransformer__lich__w2 (exit 0)
+19:09 xong TimeXer__sukien__w2 (exit 0)
+19:09 bắt đầu NBEATSx__sukien__w2
+19:09 xong NBEATSx__sukien__w2 (exit 0)
+19:10 bắt đầu NHITS__sukien__w2
+19:11 xong NHITS__sukien__w2 (exit 0)
+19:11 bắt đầu TSMixerx__sukien__w2
+19:11 bắt đầu iTransformer__sukien__w2
+19:11 xong iTransformer__sukien__w2 (exit 0)
+19:11 bắt đầu TimeXer__lich_sukien__w2
+19:11 xong TSMixerx__sukien__w1 (exit 0)
+19:12 xong TSMixerx__sukien__w0 (exit 0)
+19:12 bắt đầu NBEATSx__lich_sukien__w2
+19:12 xong NBEATSx__lich_sukien__w2 (exit 0)
+19:12 bắt đầu NHITS__lich_sukien__w2
+19:12 bắt đầu TSMixerx__lich_sukien__w2
+19:12 xong NHITS__lich_sukien__w2 (exit 0)
+19:13 xong TSMixerx__sukien__w2 (exit 0)
+19:13 xong iTransformer__lich_sukien__w0 (exit 0)
+19:13 xong iTransformer__lich_sukien__w1 (exit 0)
+19:14 bắt đầu iTransformer__lich_sukien__w2
+19:14 xong iTransformer__lich_sukien__w2 (exit 0)
+19:20 xong TimeXer__lich_sukien__w2 (exit 0)
+19:21 xong TimeXer__lich_sukien__w0 (exit 0)
+19:22 xong TimeXer__lich_sukien__w1 (exit 0)
+19:25 xong TSMixerx__lich_sukien__w1 (exit 0)
+19:25 xong TSMixerx__lich_sukien__w0 (exit 0)
+19:25 xong TSMixerx__lich_sukien__w2 (exit 0)
+results/bo_cv_expanding/logs/NBEATSx__goc__w0.log
+results/bo_cv_expanding/logs/NBEATSx__lich__w0.log
+results/bo_cv_expanding/logs/NBEATSx__lich_sukien__w0.log
+results/bo_cv_expanding/logs/NBEATSx__sukien__w0.log
+results/bo_cv_expanding/logs/NHITS__goc__w0.log
+results/bo_cv_expanding/logs/NHITS__lich__w0.log
+results/bo_cv_expanding/logs/NHITS__lich_sukien__w0.log
+results/bo_cv_expanding/logs/NHITS__sukien__w0.log
+results/bo_cv_expanding/logs/PatchTST__goc__w0.log
+results/bo_cv_expanding/logs/TSMixerx__goc__w0.log
+results/bo_cv_expanding/logs/TSMixerx__lich__w0.log
+results/bo_cv_expanding/logs/TSMixerx__lich_sukien__w0.log
+results/bo_cv_expanding/logs/TSMixerx__sukien__w0.log
+results/bo_cv_expanding/logs/TimeMixer__goc__w0.log
+results/bo_cv_expanding/logs/TimeXer__goc__w0.log
+results/bo_cv_expanding/logs/TimeXer__lich__w0.log
+results/bo_cv_expanding/logs/TimeXer__lich_sukien__w0.log
+results/bo_cv_expanding/logs/TimeXer__sukien__w0.log
+results/bo_cv_expanding/logs/iTransformer__goc__w0.log
+results/bo_cv_expanding/logs/iTransformer__lich__w0.log
+results/bo_cv_expanding/logs/iTransformer__lich_sukien__w0.log
+results/bo_cv_expanding/logs/iTransformer__sukien__w0.log
+!!! CÓ LỖI RÒ RỈ – xem log trên
+bài                           mặc định      BO
+NBEATSx|goc                      28.48   23.30
+NBEATSx|lich                     23.46   19.78
+NBEATSx|lich+sukien               22.4   19.41
+NBEATSx|sukien                   26.32   21.74
+NHITS|goc                        27.75   23.02
+NHITS|lich                       23.72   19.69
+NHITS|lich+sukien                22.73   19.99
+NHITS|sukien                     26.14   21.33
+PatchTST|goc                      28.9   22.70
+TSMixerx|goc                     28.77   23.98
+TSMixerx|lich                    20.13   19.40
+TSMixerx|lich+sukien             20.54   18.36
+TSMixerx|sukien                  28.76   21.76
+TimeMixer|goc                     31.5   23.27
+TimeXer|goc                      28.79   22.95
+TimeXer|lich                     25.77   20.76
+TimeXer|lich+sukien              25.14   20.95
+TimeXer|sukien                   29.73   22.73
+iTransformer|goc                 30.61   23.07
+iTransformer|lich                23.51   20.27
+iTransformer|lich+sukien         23.08   20.55
+iTransformer|sukien              29.29   21.82
+→ results/bo_cv_expanding/params.json (22 bài)
+19:25 BO XONG HẾT (cv_expanding)

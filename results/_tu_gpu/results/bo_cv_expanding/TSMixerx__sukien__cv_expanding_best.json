@@ -1,0 +1,30 @@
+{
+ "key": "TSMixerx|sukien",
+ "mode": "cv_expanding",
+ "window": null,
+ "fold_smape": [
+  22.756,
+  22.758,
+  17.685,
+  23.859
+ ],
+ "default_fold_smape": [
+  27.436,
+  25.951,
+  22.297,
+  39.362
+ ],
+ "val_smape_subset": 21.76458498618971,
+ "trial": 39,
+ "default_val_smape_subset": 28.76143117785618,
+ "params": {
+  "input_size": 168,
+  "learning_rate": 0.005799879758290986,
+  "max_steps": 1000,
+  "batch_size": 32,
+  "scaler_type": "identity",
+  "n_block": 2,
+  "ff_dim": 64,
+  "dropout": 0.16661236125305434
+ }
+}

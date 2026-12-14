@@ -1,0 +1,54 @@
+{
+ "Chronos-2|goc": {
+  "log": true,
+  "ctx": 0,
+  "cross": false
+ },
+ "Chronos-2|lich": {
+  "log": true,
+  "ctx": 0,
+  "cross": false
+ },
+ "Chronos-2|lich+sukien": {
+  "log": true,
+  "ctx": 0,
+  "cross": false
+ },
+ "Chronos-2|sukien": {
+  "log": true,
+  "ctx": 0,
+  "cross": true
+ },
+ "TimesFM-3|goc": {
+  "log": true,
+  "ctx": 0,
+  "sym": false,
+  "znorm": false,
+  "detrend": true,
+  "revin": true
+ },
+ "TimesFM-3|lich": {
+  "log": true,
+  "ctx": 0,
+  "sym": true,
+  "znorm": true,
+  "detrend": true,
+  "revin": true
+ },
+ "TimesFM-3|lich+sukien": {
+  "log": true,
+  "ctx": 0,
+  "sym": false,
+  "znorm": false,
+  "detrend": true,
+  "revin": true
+ },
+ "TimesFM-3|sukien": {
+  "log": true,
+  "ctx": 0,
+  "sym": false,
+  "znorm": false,
+  "detrend": true,
+  "revin": true
+ }
+}

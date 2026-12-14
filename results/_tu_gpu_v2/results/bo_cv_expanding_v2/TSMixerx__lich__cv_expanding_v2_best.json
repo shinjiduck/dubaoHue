@@ -1,0 +1,35 @@
+{
+ "key": "TSMixerx|lich",
+ "mode": "cv_expanding_v2",
+ "window": null,
+ "fold_smape": [
+  18.778,
+  16.561,
+  17.838,
+  23.664
+ ],
+ "r2": 0.4191,
+ "default_r2": 0.3452,
+ "default_fold_smape": [
+  18.925,
+  16.863,
+  16.412,
+  28.011
+ ],
+ "val_smape_subset": 19.21027759944212,
+ "trial": 47,
+ "default_val_smape_subset": 20.052749402021988,
+ "params": {
+  "input_size": 112,
+  "learning_rate": 0.0005832624540678788,
+  "max_steps": 2000,
+  "windows_batch_size": 16,
+  "num_lr_decays": 3,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "n_block": 4,
+  "ff_dim": 64,
+  "revin": true,
+  "dropout": 0.2710694061239781
+ }
+}

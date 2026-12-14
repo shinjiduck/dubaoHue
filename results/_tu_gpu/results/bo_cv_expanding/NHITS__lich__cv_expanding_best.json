@@ -1,0 +1,52 @@
+{
+ "key": "NHITS|lich",
+ "mode": "cv_expanding",
+ "window": null,
+ "fold_smape": [
+  17.877,
+  19.114,
+  17.424,
+  24.345
+ ],
+ "default_fold_smape": [
+  23.31,
+  22.711,
+  20.051,
+  28.826
+ ],
+ "val_smape_subset": 19.689978285511895,
+ "trial": 42,
+ "default_val_smape_subset": 23.724628260011634,
+ "params": {
+  "input_size": 84,
+  "learning_rate": 0.0001607130620257171,
+  "max_steps": 500,
+  "batch_size": 16,
+  "scaler_type": "identity",
+  "mlp_units": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "n_pool_kernel_size": [
+   4,
+   2,
+   1
+  ],
+  "n_freq_downsample": [
+   4,
+   2,
+   1
+  ],
+  "dropout_prob_theta": 0.3870237764432109
+ }
+}

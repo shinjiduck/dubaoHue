@@ -1,0 +1,67 @@
+{
+ "key": "NHITS|lich+sukien",
+ "mode": "pso_cv_expanding_v2",
+ "algo": "PSO",
+ "swarm": 10,
+ "evals": 60,
+ "pso_seed": 42,
+ "window": null,
+ "fold_smape": [
+  20.476,
+  17.609,
+  16.39,
+  25.088
+ ],
+ "r2": 0.4287,
+ "default_r2": 0.276,
+ "default_fold_smape": [
+  22.278,
+  20.664,
+  17.681,
+  29.363
+ ],
+ "val_smape_subset": 19.890790819954365,
+ "trial": 40,
+ "default_val_smape_subset": 22.49654324100534,
+ "params": {
+  "input_size": 56,
+  "learning_rate": 0.00012990778203036214,
+  "max_steps": 2000,
+  "windows_batch_size": 128,
+  "num_lr_decays": -1,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "mlp_units": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "n_blocks": [
+   2,
+   2,
+   2
+  ],
+  "n_pool_kernel_size": [
+   4,
+   2,
+   1
+  ],
+  "n_freq_downsample": [
+   8,
+   4,
+   1
+  ],
+  "pooling_mode": "AvgPool1d",
+  "interpolation_mode": "nearest",
+  "dropout_prob_theta": 0.09292879684784146
+ }
+}

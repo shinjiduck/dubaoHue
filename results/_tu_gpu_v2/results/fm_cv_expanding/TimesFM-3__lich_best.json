@@ -1,0 +1,29 @@
+{
+ "key": "TimesFM-3|lich",
+ "mode": "fm_cv_expanding",
+ "fold_smape": [
+  17.804,
+  15.433,
+  16.093,
+  24.118
+ ],
+ "r2": 0.4592,
+ "default_r2": 0.4828,
+ "default_fold_smape": [
+  18.417,
+  15.524,
+  16.463,
+  23.746
+ ],
+ "val_smape_subset": 18.361893864459105,
+ "default_val_smape_subset": 18.537775122971922,
+ "trial": 14,
+ "params": {
+  "log": true,
+  "ctx": 0,
+  "sym": true,
+  "znorm": true,
+  "detrend": true,
+  "revin": true
+ }
+}

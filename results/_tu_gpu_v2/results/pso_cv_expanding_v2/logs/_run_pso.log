@@ -1,0 +1,41 @@
+12:40 [PSO] 12 bài, chạy cùng lúc 6, 2 luồng/tiến trình, cấu hình: goc lich+sukien
+12:40 bắt đầu PatchTST__goc
+12:40 bắt đầu TimeXer__goc
+12:40 bắt đầu NBEATSx__goc
+12:40 bắt đầu NHITS__goc
+12:40 bắt đầu TSMixerx__goc
+12:40 bắt đầu iTransformer__goc
+14:08 xong PatchTST__goc (exit 0)
+14:08 bắt đầu TimeMixer__goc
+14:36 xong iTransformer__goc (exit 0)
+14:36 bắt đầu TimeXer__lich_sukien
+14:54 xong NHITS__goc (exit 0)
+14:54 bắt đầu NBEATSx__lich_sukien
+14:55 xong TSMixerx__goc (exit 0)
+14:55 bắt đầu NHITS__lich_sukien
+15:06 xong TimeXer__goc (exit 0)
+15:06 bắt đầu TSMixerx__lich_sukien
+15:32 xong NBEATSx__goc (exit 0)
+15:32 bắt đầu iTransformer__lich_sukien
+16:09 xong TimeMixer__goc (exit 0)
+16:22 xong TSMixerx__lich_sukien (exit 0)
+16:37 xong NBEATSx__lich_sukien (exit 0)
+16:42 xong iTransformer__lich_sukien (exit 0)
+16:52 xong TimeXer__lich_sukien (exit 0)
+17:19 xong NHITS__lich_sukien (exit 0)
+Số bài qua kiểm tra rò rỉ: 12
+bài                           mặc định      BO
+NBEATSx|goc                       28.5   22.76
+NBEATSx|lich+sukien              22.31   19.51
+NHITS|goc                        27.65   22.81
+NHITS|lich+sukien                 22.5   19.89
+PatchTST|goc                     28.81   23.39
+TSMixerx|goc                     28.64   24.72
+TSMixerx|lich+sukien             20.41   18.38
+TimeMixer|goc                    31.53   24.42
+TimeXer|goc                      28.12   22.99
+TimeXer|lich+sukien              25.12   20.86
+iTransformer|goc                 29.13   22.93
+iTransformer|lich+sukien         23.24   21.14
+→ results/pso_cv_expanding_v2/params.json (12 bài)
+17:19 PSO XONG HẾT
