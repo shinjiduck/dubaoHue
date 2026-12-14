@@ -102,3 +102,17 @@ FM_PARAMS=$PWD/results/fm_cv_expanding_a1_ndqt/params.json EVAL_EXOGS="goc lich+
   bash gpu/run_eval.sh results/sota_gpu_v3_ndqt
 ```
 (đổi `ndqt` → `tong` và bỏ `_ndqt` ở tên thư mục BO nếu bước A1 chọn tổng). Ổn rồi mới chạy lại với `SEEDS=42,43,44,45,46`.
+
+---
+# Bước A2/A3 (14/12/2026): biến lịch mở rộng có giúp không?
+Biến mới (cấu hình `lich2`, `lich2+sukien`; `core/calendar_vn.calendar_ext`, âm lịch VN ở `core/lunar_vn.py`):
+mùng 1, rằm, rằm lớn (Giêng, Phật đản, Vu Lan, Trung thu), vị trí trong tháng âm (sin/cos), nghỉ hè (01/06–20/08),
+ngày cầu nối, cuối tuần dài. Tất cả tính từ lịch → biết trước, không rò rỉ.
+```bash
+git -C ~/dubaoHue pull        # hoặc pack.sh lại từ máy nhà
+bash gpu/run_a2.sh            # ~1–2 giờ, chạy nền; theo dõi: tail -f results/a2_run.log
+cat results/A2_so_sanh.txt    # khi thấy "A2 XONG HẾT" → chụp gửi Claude
+```
+- So lich+sukien với lich2+sukien trong CÙNG lần chạy: 5 mô hình neuralforecast mặc định (1 seed) + TimesFM-3,
+  Chronos-2 (mặc định + tuỳ chọn tốt nhất). Thư mục riêng `results/bo_a2`, `results/fm_a2`.
+- Nếu lịch mở rộng thắng → BO v3 tiếp theo dùng `"goc lich2+sukien"` thay cho `"goc lich+sukien"`.

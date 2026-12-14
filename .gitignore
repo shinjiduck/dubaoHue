@@ -19,3 +19,7 @@ results/parts/
 # kết quả từng phần trên GPU (đã gộp) và bản gộp trùng với forecasts.csv.gz
 results/_tu_gpu*/**/_parts/
 results/_tu_gpu*/**/forecasts_merged.csv.gz
+
+# cache tải GFS (từng ngày gốc) – đã gộp vào data/gfs_hue_du_bao.csv
+data/_gfs_cache/
+data/_gfs_tai.log

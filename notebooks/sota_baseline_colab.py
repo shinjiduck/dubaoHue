@@ -185,24 +185,32 @@ print("Chế độ chuỗi:", SPLIT, "|", len(SER), "chuỗi mô hình:", SER)
 #   miễn phí vé (`free_entry`). Loại không biết trước (bão, đóng cửa) **không** dùng làm biến.
 #
 # 4 cấu hình biến ngoại sinh: `goc` (không biến – dữ liệu gốc), `lich`, `sukien`, `lich+sukien`.
+# A2/A3 (14/12/2026) thêm `lich2` = lịch + âm lịch (mùng 1, rằm, rằm lớn, vị trí trong tháng âm) + nghỉ hè, ngày cầu
+# nối, cuối tuần dài; và `lich2+sukien`. Hai cấu hình này chỉ chạy khi gọi tên qua EXOGS (mặc định vẫn 4 cấu hình cũ).
 
 # %%
-from core.calendar_vn import calendar  # noqa: E402
+from core.calendar_vn import calendar, calendar_ext  # noqa: E402
 from core.events import event_features_known  # noqa: E402
 
 ALL_DATES = pd.date_range(Y.index.min(), Y.index.max() + pd.Timedelta(days=H))   # +H ngày để có biến cho cửa sổ cuối
 cal = calendar(ALL_DATES).drop(columns=["dow", "month"])    # chỉ giữ dạng sin/cos của thứ và tháng
+cal2 = calendar_ext(ALL_DATES)                               # A2/A3: biến lịch bổ sung (đều biết trước)
 EX = []
 for k in SER:   # mỗi chuỗi mô hình nhận biến lịch + sự kiện của di tích nó thuộc về
     e = event_features_known(ALL_DATES, site_of(k), panel.events)
-    EX.append(cal.join(e).assign(unique_id=k).rename_axis("ds").reset_index())
+    EX.append(cal.join(cal2).join(e).assign(unique_id=k).rename_axis("ds").reset_index())
 EX = pd.concat(EX, ignore_index=True)
 CAL_COLS = list(cal.columns)
+CAL2_COLS = list(cal2.columns)
 EVT_COLS = [c for c in EX.columns if c.startswith("evt_")]
-EX[CAL_COLS + EVT_COLS] = EX[CAL_COLS + EVT_COLS].astype("float32")
-EXOG_SETS = {"goc": [], "lich": CAL_COLS, "sukien": EVT_COLS, "lich+sukien": CAL_COLS + EVT_COLS}
-EXOG_NAME = {"goc": "Không (dữ liệu gốc)", "lich": "Lịch", "sukien": "Sự kiện", "lich+sukien": "Lịch + sự kiện"}
+EX[CAL_COLS + CAL2_COLS + EVT_COLS] = EX[CAL_COLS + CAL2_COLS + EVT_COLS].astype("float32")
+EXOG_SETS = {"goc": [], "lich": CAL_COLS, "sukien": EVT_COLS, "lich+sukien": CAL_COLS + EVT_COLS,
+             "lich2": CAL_COLS + CAL2_COLS, "lich2+sukien": CAL_COLS + CAL2_COLS + EVT_COLS}
+EXOG_NAME = {"goc": "Không (dữ liệu gốc)", "lich": "Lịch", "sukien": "Sự kiện", "lich+sukien": "Lịch + sự kiện",
+             "lich2": "Lịch mở rộng (A2/A3)", "lich2+sukien": "Lịch mở rộng + sự kiện"}
+EXOG_DEFAULT = ["goc", "lich", "sukien", "lich+sukien"]     # cấu hình chạy khi không đặt EXOGS
 print(len(CAL_COLS), "biến lịch:", CAL_COLS)
+print(len(CAL2_COLS), "biến lịch bổ sung A2/A3 (cấu hình lich2):", CAL2_COLS)
 print(len(EVT_COLS), "biến sự kiện:", EVT_COLS)
 
 # %% [markdown]
@@ -494,7 +502,7 @@ for k, (f, e) in PHASES.items():   # kiểm tra cứng: học xong trước ngà
 SEEDS = [int(s) for s in os.environ.get("SEEDS", str(SEED)).split(",") if s]   # seed cho mô hình neuralforecast
 print("Seed neuralforecast:", SEEDS)
 ONLY = [m for m in os.environ.get("ONLY", "").split(",") if m]
-EXOGS = [m for m in os.environ.get("EXOGS", "").split(",") if m] or list(EXOG_SETS)
+EXOGS = [m for m in os.environ.get("EXOGS", "").split(",") if m] or EXOG_DEFAULT
 FC_CSV = os.environ.get("FC_CSV")
 if os.environ.get("PHASE"):
     PHASES = {os.environ["PHASE"]: PHASES[os.environ["PHASE"]]}

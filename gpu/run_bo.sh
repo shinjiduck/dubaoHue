@@ -22,7 +22,7 @@ case $BO_CV in val) MODE=val;; expanding) MODE=cv_expanding;; sliding) MODE=cv_s
 BO_SPACE=${BO_SPACE:-v1}; [ "$BO_SPACE" != v1 ] && MODE=${MODE}_$BO_SPACE
 SPLIT=${SPLIT:-tong}; [ "$SPLIT" = ndqt ] && MODE=${MODE}_ndqt     # phải khớp cách bo_tuning.py đặt tên thư mục
 BAI=${BAI:-tat_ca}
-OUT=results/bo_$MODE; mkdir -p $OUT/logs
+OUT=${BO_OUTDIR:-results/bo_$MODE}; mkdir -p $OUT/logs     # BO_OUTDIR: đặt thư mục riêng (vd. bước A2)
 if [ -z "${_BO_DETACHED:-}" ]; then           # tự tách ra chạy nền
   _BO_DETACHED=1 nohup bash "$0" "$@" > $OUT/logs/_run_bo.log 2>&1 &
   echo "Đã chạy nền (pid $!), kết quả ở $OUT. Theo dõi:  bash gpu/status.sh   hoặc  tail -f $OUT/logs/_run_bo.log"
@@ -42,7 +42,8 @@ for w in $(seq 0 $((NW - 1))); do
     for m in PatchTST TimeXer NBEATSx NHITS TSMixerx iTransformer TimeMixer; do
       if [ "$ex" != "goc" ] && { [ "$m" = PatchTST ] || [ "$m" = TimeMixer ]; }; then continue; fi
       if [ "$BAI" = chinh ]; then        # chỉ giữ cấu hình tốt nhất của mỗi mô hình
-        case $m in PatchTST|TimeMixer) [ "$ex" = goc ] || continue;; *) [ "$ex" = "lich+sukien" ] || continue;; esac
+        case $m in PatchTST|TimeMixer) [ "$ex" = goc ] || continue;;
+                   *) [ "$ex" = "lich+sukien" ] || [ "$ex" = "lich2+sukien" ] || continue;; esac
       fi
       jobs+=("$m|$ex|$w")
     done

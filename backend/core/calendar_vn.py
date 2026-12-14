@@ -46,3 +46,53 @@ def calendar(dates: pd.DatetimeIndex) -> pd.DataFrame:
     for nm, v, p in (("dow", dow, 7), ("month", mon - 1, 12)):
         c[f"{nm}_sin"], c[f"{nm}_cos"] = np.sin(2 * np.pi * v / p), np.cos(2 * np.pi * v / p)
     return c
+
+
+# ---------------------------------------------------------------- A2/A3 (14/12/2026): biến lịch bổ sung
+# Tất cả tính thuần từ lịch (âm lịch Việt Nam + quy tắc ngày nghỉ) → biết trước, dùng được cho ngày tương lai.
+LUNAR_COLS = ["am_mung1", "am_ram", "am_ram_lon", "am_ngay_sin", "am_ngay_cos"]
+EXTRA_COLS = ["nghi_he", "cau_noi", "cuoi_tuan_dai"]
+
+
+def lunar(dates: pd.DatetimeIndex) -> pd.DataFrame:
+    """A2 – âm lịch: mùng 1, rằm, rằm lớn (rằm tháng Giêng, Phật đản 15/4, Vu Lan 15/7, Trung thu 15/8)
+    và vị trí trong tháng âm (sin/cos, chu kỳ 30 ngày) – người Việt hay đi chùa/viếng lăng vào các ngày này."""
+    from .lunar_vn import solar_to_lunar
+    lu = [solar_to_lunar(d.day, d.month, d.year) for d in dates]
+    ld = np.array([x[0] for x in lu])
+    lm = np.array([x[1] for x in lu])
+    leap = np.array([x[3] for x in lu])
+    return pd.DataFrame({
+        "am_mung1": ld == 1,
+        "am_ram": ld == 15,
+        "am_ram_lon": (ld == 15) & np.isin(lm, [1, 4, 7, 8]) & ~leap,
+        "am_ngay_sin": np.sin(2 * np.pi * (ld - 1) / 30),
+        "am_ngay_cos": np.cos(2 * np.pi * (ld - 1) / 30),
+    }, index=dates).astype(float)
+
+
+def extra(dates: pd.DatetimeIndex) -> pd.DataFrame:
+    """A3 – nghỉ hè của học sinh (01/06–20/08, theo khung năm học của Bộ GD&ĐT), ngày cầu nối (ngày thường
+    kẹp giữa ngày lễ và cuối tuần – nhiều người xin nghỉ thêm) và cuối tuần dài (cuối tuần sát ngày lễ/cầu nối)."""
+    pad = pd.date_range(dates.min() - pd.Timedelta(days=3), dates.max() + pd.Timedelta(days=3))
+    md = pad.strftime("%m-%d")
+    hol = pd.Series(np.isin(md, ["01-01", "04-30", "05-01", "09-02"]) | pad.isin(GIO_TO), index=pad)
+    wk = pd.Series(pad.dayofweek >= 5, index=pad)
+    prev_h, next_h = hol.shift(1, fill_value=False), hol.shift(-1, fill_value=False)
+    prev_w, next_w = wk.shift(1, fill_value=False), wk.shift(-1, fill_value=False)
+    bridge = ~wk & ~hol & ((next_h & prev_w) | (prev_h & next_w))
+    off = hol | bridge
+    near = off.shift(1, fill_value=False) | off.shift(-1, fill_value=False) | \
+        off.shift(2, fill_value=False) | off.shift(-2, fill_value=False)
+    long_we = wk & near
+    m, d = dates.month.to_numpy(), dates.day.to_numpy()
+    return pd.DataFrame({
+        "nghi_he": (m == 6) | (m == 7) | ((m == 8) & (d <= 20)),
+        "cau_noi": bridge.reindex(dates).to_numpy(),
+        "cuoi_tuan_dai": long_we.reindex(dates).to_numpy(),
+    }, index=dates).astype(float)
+
+
+def calendar_ext(dates: pd.DatetimeIndex) -> pd.DataFrame:
+    """Biến lịch bổ sung A2 + A3 (dùng thêm vào `calendar`, cấu hình `lich2`)."""
+    return lunar(dates).join(extra(dates))
