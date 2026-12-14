@@ -6,6 +6,10 @@
 # Biến tuỳ chọn:
 #   BO_CV   expanding (mặc định) | sliding | val (1 tập validation, cách cũ)
 #   BO_SPACE v1 (mặc định, như lần chạy 12/12) | v2 (không gian mở rộng riêng từng mô hình) → results/bo_<chế độ>_v2
+#            | v3 (rộng hơn nữa, góp ý GVHD 14/12/2026) → results/bo_<chế độ>_v3
+#   SPLIT   tong (mặc định) | ndqt (A1: tách nội địa/quốc tế) → thư mục thêm "_ndqt"
+#   BAI     tat_ca (mặc định: mọi mô hình × các cấu hình EXOGS) | chinh (7 bài: lich+sukien cho 5 mô hình nhận biến
+#           ngoại sinh – cấu hình tốt nhất ở TN2 – và goc cho PatchTST, TimeMixer vốn không nhận biến)
 #   NW      số tiến trình cho mỗi bài (mô hình × cấu hình), mặc định 3 – Optuna tự chia lần thử giữa chúng
 #   P       số tiến trình chạy CÙNG LÚC trên cả máy, mặc định = số nhân CPU / THREADS (tối đa 12)
 #   THREADS luồng CPU mỗi tiến trình, mặc định 2;   BO_TRIALS số lần thử mỗi bài, mặc định 50
@@ -15,7 +19,9 @@ set -uo pipefail
 cd "$(dirname "$0")/.." && mkdir -p results
 BO_CV=${BO_CV:-expanding}; BO_WINDOW=${BO_WINDOW:-730}
 case $BO_CV in val) MODE=val;; expanding) MODE=cv_expanding;; sliding) MODE=cv_sliding$BO_WINDOW;; *) echo "BO_CV sai"; exit 1;; esac
-BO_SPACE=${BO_SPACE:-v1}; [ "$BO_SPACE" = v2 ] && MODE=${MODE}_v2
+BO_SPACE=${BO_SPACE:-v1}; [ "$BO_SPACE" != v1 ] && MODE=${MODE}_$BO_SPACE
+SPLIT=${SPLIT:-tong}; [ "$SPLIT" = ndqt ] && MODE=${MODE}_ndqt     # phải khớp cách bo_tuning.py đặt tên thư mục
+BAI=${BAI:-tat_ca}
 OUT=results/bo_$MODE; mkdir -p $OUT/logs
 if [ -z "${_BO_DETACHED:-}" ]; then           # tự tách ra chạy nền
   _BO_DETACHED=1 nohup bash "$0" "$@" > $OUT/logs/_run_bo.log 2>&1 &
@@ -23,6 +29,7 @@ if [ -z "${_BO_DETACHED:-}" ]; then           # tự tách ra chạy nền
   exit 0
 fi
 
+rm -f $OUT/_ALL_DONE                           # dấu "xong" cũ (vd. của bước A1) không được tính cho lần chạy này
 EXOGS=${1:-"goc lich sukien lich+sukien"}
 NW=${NW:-3}; THREADS=${THREADS:-2}
 P=${P:-$(( $(nproc) / THREADS ))}; [ "$P" -gt 12 ] && P=12; [ "$P" -lt 1 ] && P=1
@@ -34,6 +41,9 @@ for w in $(seq 0 $((NW - 1))); do
   for ex in $EXOGS; do
     for m in PatchTST TimeXer NBEATSx NHITS TSMixerx iTransformer TimeMixer; do
       if [ "$ex" != "goc" ] && { [ "$m" = PatchTST ] || [ "$m" = TimeMixer ]; }; then continue; fi
+      if [ "$BAI" = chinh ]; then        # chỉ giữ cấu hình tốt nhất của mỗi mô hình
+        case $m in PatchTST|TimeMixer) [ "$ex" = goc ] || continue;; *) [ "$ex" = "lich+sukien" ] || continue;; esac
+      fi
       jobs+=("$m|$ex|$w")
     done
   done
@@ -44,12 +54,12 @@ run_one() {
   tag="${m}__${ex//+/_}__w${w}"
   [ "$w" != 0 ] && sleep 90                    # chờ worker 0 nạp lần thử mặc định
   echo "$(date +%H:%M) bắt đầu $tag"
-  DUBAOHUE_ROOT=$PWD BO_OUT=$PWD/$OUT BO_CV=$BO_CV BO_WINDOW=$BO_WINDOW BO_SPACE=$BO_SPACE BO_MODEL=$m BO_EXOG=$ex BO_TRIALS=$BO_TRIALS BO_WORKER=$w \
+  DUBAOHUE_ROOT=$PWD BO_OUT=$PWD/$OUT BO_CV=$BO_CV BO_WINDOW=$BO_WINDOW BO_SPACE=$BO_SPACE SPLIT=$SPLIT BO_MODEL=$m BO_EXOG=$ex BO_TRIALS=$BO_TRIALS BO_WORKER=$w \
   OMP_NUM_THREADS=$THREADS MKL_NUM_THREADS=$THREADS MPLBACKEND=Agg PYTHONIOENCODING=utf-8 \
     python notebooks/bo_tuning.py >> "$OUT/logs/${tag}.log" 2>&1
   echo "$(date +%H:%M) xong $tag (exit $?)"
 }
-export -f run_one; export THREADS OUT BO_CV BO_WINDOW BO_SPACE BO_TRIALS=${BO_TRIALS:-50}
+export -f run_one; export THREADS OUT BO_CV BO_WINDOW BO_SPACE SPLIT BO_TRIALS=${BO_TRIALS:-50}
 echo "$(date +%H:%M) [$MODE] ${#jobs[@]} tiến trình, chạy cùng lúc $P, $THREADS luồng/tiến trình, cấu hình: $EXOGS"
 printf "%s\n" "${jobs[@]}" | xargs -P "$P" -I{} bash -c 'run_one "$@"' _ {}
 # Chỉ bắt thông báo LỖI ("RÒ RỈ:" của assert, có dấu hai chấm) – không bắt dòng "KIỂM TRA RÒ RỈ OK" khi qua kiểm tra

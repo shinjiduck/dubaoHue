@@ -31,6 +31,8 @@ Biến môi trường:
   BO_MODEL       tên mô hình         BO_EXOG cấu hình biến (goc, lich, sukien, lich+sukien)
   BO_TRIALS      số lần thử hoàn thành cần có (mặc định 50)   BO_WORKER  số thứ tự tiến trình (seed)
   BO_SPACE       v1 (mặc định, như lần chạy 12/12) | v2 (không gian mở rộng, kết quả ra results/bo_<chế độ>_v2)
+                 | v3 (rộng hơn nữa theo góp ý GVHD 14/12/2026: tránh kẹt cực trị cục bộ; 20 lần thử ngẫu nhiên đầu)
+  SPLIT          tong (mặc định) | ndqt (A1: tách nội địa/quốc tế, xem Cell 4b của notebook) → thư mục thêm "_ndqt"
 """
 import json
 import os
@@ -51,8 +53,10 @@ CV = os.environ.get("BO_CV", "expanding")
 assert CV in ("val", "expanding", "sliding"), "BO_CV phải là val, expanding hoặc sliding"
 WINDOW = int(os.environ.get("BO_WINDOW", "730"))
 SPACE = os.environ.get("BO_SPACE", "v1")          # v1 = không gian của lần chạy 12/12 | v2 = mở rộng (xem space_v2)
-assert SPACE in ("v1", "v2"), "BO_SPACE phải là v1 hoặc v2"
-MODE = {"val": "val", "expanding": "cv_expanding", "sliding": f"cv_sliding{WINDOW}"}[CV] + ("_v2" if SPACE == "v2" else "")
+assert SPACE in ("v1", "v2", "v3"), "BO_SPACE phải là v1, v2 hoặc v3"
+MODE = {"val": "val", "expanding": "cv_expanding", "sliding": f"cv_sliding{WINDOW}"}[CV] \
+    + ("" if SPACE == "v1" else f"_{SPACE}") + ("_ndqt" if SPLIT == "ndqt" else "")
+NSTART = 20 if SPACE == "v3" else 10              # số lần thử ngẫu nhiên trước khi TPE bắt đầu tập trung
 BO_OUT = Path(os.environ.get("BO_OUT", ROOT / "results" / f"bo_{MODE}"))
 BO_OUT.mkdir(parents=True, exist_ok=True)
 CLS = {c.__name__: c for c in MODEL_CLASSES}[MODEL]
@@ -254,7 +258,7 @@ DEFAULT.update({
     "NBEATSx": dict(mlp_width="512", n_blocks="1", dropout_prob_theta=0.0),
 }[MODEL])
 
-if SPACE == "v2":   # bộ mặc định của thư viện viết theo tên tham số của space_v2 (đã đối chiếu chữ ký neuralforecast 3.x)
+if SPACE in ("v2", "v3"):   # bộ mặc định của thư viện viết theo tên tham số của space_v2 (đã đối chiếu chữ ký neuralforecast 3.x)
     DEFAULT = {k: v for k, v in DEFAULT.items() if k not in ("batch_size", "n_blocks")}
     DEFAULT.update(windows_batch_size=32 if CLS.MULTIVARIATE else 1024, loss="MAE",
                    num_lr_decays=3 if MODEL in ("NBEATSx", "NHITS") else -1)
@@ -267,6 +271,104 @@ if SPACE == "v2":   # bộ mặc định của thư viện viết theo tên tham
         "NBEATSx": dict(stacks="I-T-S", n_blocks_each=1, n_harmonics=2, n_polynomials=2),
     }[MODEL])
     space = space_v2   # noqa: F811 – từ đây mọi chỗ gọi space() dùng không gian v2
+
+# ------------------------------------------------------------------ không gian v3 (BO_SPACE=v3)
+# Góp ý GVHD 14/12/2026: không gian nhỏ quá → dễ kẹt cực trị cục bộ. v3 mở rộng MỌI chiều của v2 (v2 nằm trọn trong v3):
+#  - input_size tới 448 ngày (fold 1 có ~690 ngày học → vẫn đủ cửa sổ), thêm 14
+#  - learning_rate 1e-5…3e-2, max_steps tới 5000, windows_batch_size rộng hơn, thêm lịch giảm lr 5 lần
+#  - scaler_type thêm minmax, invariant; dropout tới 0,5; kiến trúc: thêm lựa chọn nhỏ hơn và lớn hơn ở mọi tham số;
+#    NHITS/NBEATSx thêm độ sâu MLP (1–3 lớp ẩn mỗi khối, mặc định thư viện là 2)
+#  - 20 lần thử ngẫu nhiên đầu (v2: 10) để TPE khảo sát rộng trước khi tập trung
+# Tổ hợp không hợp lệ (vd. patch_len > input_size) → bỏ qua (TrialPruned), không tính vào số lần thử.
+WIDTH3 = {"128": 128, "256": 256, "512": 512, "1024": 1024, "2048": 2048}
+POOL3 = POOL | {"1-1-1": [1, 1, 1], "16-8-1": [16, 8, 1]}
+FREQ3 = FREQ | {"1-1-1": [1, 1, 1], "24-12-1": [24, 12, 1]}
+
+
+def space_v3(t):
+    mv = CLS.MULTIVARIATE
+    p = {
+        "input_size": t.suggest_categorical("input_size", [14, 28, 56, 60, 84, 112, 168, 224, 280, 364, 448]),
+        "learning_rate": t.suggest_float("learning_rate", 1e-5, 3e-2, log=True),
+        "max_steps": t.suggest_categorical("max_steps", [200, 500, 1000, 2000, 3000, 5000]),
+        "windows_batch_size": t.suggest_categorical(
+            "windows_batch_size", [8, 16, 32, 64, 128, 256, 512] if mv else [64, 128, 256, 512, 1024, 2048]),
+        "num_lr_decays": t.suggest_categorical("num_lr_decays", [-1, 1, 3, 5]),
+        "loss": t.suggest_categorical("loss", ["MAE", "HuberLoss", "MSE"]),
+        "scaler_type": t.suggest_categorical("scaler_type", ["identity", "standard", "robust", "minmax", "invariant"]),
+    }
+    if MODEL == "PatchTST":
+        pl = t.suggest_categorical("patch_len", [4, 7, 8, 14, 16, 24, 28])
+        d = t.suggest_float("dropout", 0.0, 0.5)
+        p.update(hidden_size=t.suggest_categorical("hidden_size", [32, 64, 128, 256, 512]),
+                 n_heads=t.suggest_categorical("n_heads", [2, 4, 8, 16]),
+                 encoder_layers=t.suggest_categorical("encoder_layers", [1, 2, 3, 4, 6]),
+                 linear_hidden_size=t.suggest_categorical("linear_hidden_size", [64, 128, 256, 512, 1024]),
+                 attn_dropout=t.suggest_float("attn_dropout", 0.0, 0.4),
+                 revin=t.suggest_categorical("revin", [True, False]),
+                 patch_len=pl, stride=max(1, pl // 2), dropout=d, fc_dropout=d)
+        if pl > p["input_size"] or p["hidden_size"] % p["n_heads"]:
+            raise optuna.TrialPruned()
+    elif MODEL == "iTransformer":
+        p.update(hidden_size=t.suggest_categorical("hidden_size", [32, 64, 128, 256, 512, 1024]),
+                 d_ff=t.suggest_categorical("d_ff", [64, 128, 256, 512, 1024, 2048, 4096]),
+                 n_heads=t.suggest_categorical("n_heads", [2, 4, 8, 16]),
+                 e_layers=t.suggest_categorical("e_layers", [1, 2, 3, 4]),
+                 use_norm=t.suggest_categorical("use_norm", [True, False]),
+                 dropout=t.suggest_float("dropout", 0.0, 0.5))
+        if p["hidden_size"] % p["n_heads"]:
+            raise optuna.TrialPruned()
+    elif MODEL == "TimeMixer":
+        p.update(d_model=t.suggest_categorical("d_model", [8, 16, 32, 64, 128]),
+                 d_ff=t.suggest_categorical("d_ff", [16, 32, 64, 128, 256]),
+                 e_layers=t.suggest_categorical("e_layers", [1, 2, 3, 4, 6]),
+                 down_sampling_layers=t.suggest_categorical("down_sampling_layers", [1, 2, 3]),
+                 decomp_method=t.suggest_categorical("decomp_method", ["moving_avg", "dft_decomp"]),
+                 moving_avg=t.suggest_categorical("moving_avg", [7, 15, 25]),   # số lẻ: trung bình trượt đối xứng
+                 top_k=t.suggest_categorical("top_k", [2, 3, 5, 7]),
+                 use_norm=t.suggest_categorical("use_norm", [True, False]),
+                 dropout=t.suggest_float("dropout", 0.0, 0.5))
+    elif MODEL == "TimeXer":
+        p.update(hidden_size=t.suggest_categorical("hidden_size", [64, 128, 256, 512, 1024]),
+                 d_ff=t.suggest_categorical("d_ff", [128, 256, 512, 1024, 2048, 4096]),
+                 n_heads=t.suggest_categorical("n_heads", [2, 4, 8, 16]),
+                 e_layers=t.suggest_categorical("e_layers", [1, 2, 3, 4]),
+                 patch_len=t.suggest_categorical("patch_len", [4, 7, 14, 16, 28]),
+                 use_norm=t.suggest_categorical("use_norm", [True, False]),
+                 dropout=t.suggest_float("dropout", 0.0, 0.5))
+        if p["patch_len"] > p["input_size"] or p["hidden_size"] % p["n_heads"]:
+            raise optuna.TrialPruned()
+    elif MODEL == "TSMixerx":
+        p.update(n_block=t.suggest_categorical("n_block", [1, 2, 3, 4, 6, 8]),
+                 ff_dim=t.suggest_categorical("ff_dim", [16, 32, 64, 128, 256, 512]),
+                 revin=t.suggest_categorical("revin", [True, False]),
+                 dropout=t.suggest_float("dropout", 0.0, 0.5))
+    elif MODEL == "NHITS":
+        w = WIDTH3[t.suggest_categorical("mlp_width", list(WIDTH3))]
+        depth = t.suggest_categorical("mlp_depth", [1, 2, 3])          # số lớp ẩn của MLP trong mỗi khối
+        nb = t.suggest_categorical("n_blocks_each", [1, 2, 3, 4])
+        p.update(mlp_units=[[w] * depth] * 3, n_blocks=[nb] * 3,
+                 n_pool_kernel_size=POOL3[t.suggest_categorical("n_pool_kernel_size", list(POOL3))],
+                 n_freq_downsample=FREQ3[t.suggest_categorical("n_freq_downsample", list(FREQ3))],
+                 pooling_mode=t.suggest_categorical("pooling_mode", ["MaxPool1d", "AvgPool1d"]),
+                 interpolation_mode=t.suggest_categorical("interpolation_mode", ["linear", "nearest"]),
+                 dropout_prob_theta=t.suggest_float("dropout_prob_theta", 0.0, 0.5))
+    elif MODEL == "NBEATSx":
+        st = STACKS[t.suggest_categorical("stacks", [k for k in STACKS if COLS or not k.endswith("-X")])]
+        w = WIDTH3[t.suggest_categorical("mlp_width", list(WIDTH3))]
+        depth = t.suggest_categorical("mlp_depth", [1, 2, 3])
+        nb = t.suggest_categorical("n_blocks_each", [1, 2, 3, 4])
+        p.update(stack_types=st, mlp_units=[[w] * depth] * len(st), n_blocks=[nb] * len(st),
+                 n_harmonics=t.suggest_categorical("n_harmonics", [1, 2, 4, 8]),
+                 n_polynomials=t.suggest_categorical("n_polynomials", [1, 2, 3, 4]),
+                 dropout_prob_theta=t.suggest_float("dropout_prob_theta", 0.0, 0.5))
+    return p
+
+
+if SPACE == "v3":   # mặc định thư viện = mặc định v2 + MLP 2 lớp ẩn (mlp_units=[[w, w]]*k) ở NHITS/NBEATSx
+    if MODEL in ("NHITS", "NBEATSx"):
+        DEFAULT["mlp_depth"] = 2
+    space = space_v3   # noqa: F811 – từ đây mọi chỗ gọi space() dùng không gian v3
 
 
 def score_fc(fc, ev):
@@ -350,7 +452,7 @@ KEY = f"{MODEL}|{EXOG}"                            # khoá trong params.json (no
 _jf = str(BO_OUT / f"{tag}.journal")
 storage = optuna.storages.JournalStorage(optuna.storages.journal.JournalFileBackend(
     _jf, lock_obj=optuna.storages.journal.JournalFileOpenLock(_jf)))   # khoá kiểu mở file (Windows không cho symlink)
-sampler = optuna.samplers.TPESampler(seed=SEED + WORKER, n_startup_trials=10, multivariate=True,
+sampler = optuna.samplers.TPESampler(seed=SEED + WORKER, n_startup_trials=NSTART, multivariate=True,
                                      constant_liar=True)   # constant_liar: tránh các tiến trình song song thử trùng
 study = optuna.create_study(study_name=name, storage=storage, sampler=sampler, direction="minimize",
                             load_if_exists=True)
@@ -372,7 +474,7 @@ def log_cb(st, tr):
 
 
 # lặp tới khi đủ N_TRIALS lần thử hoàn thành (lần lỗi do tổ hợp tham số không hợp lệ không tính), tối đa 1,5×
-while n_done(study) < N_TRIALS and len(study.trials) < int(N_TRIALS * 1.5):
+while n_done(study) < N_TRIALS and len(study.trials) < int(N_TRIALS * (3 if SPACE == "v3" else 1.5)):
     study.optimize(objective, n_trials=1, catch=(Exception,), callbacks=[log_cb])
 
 # ------------------------------------------------------------------ lưu kết quả (tiến trình nào xong cũng ghi lại)

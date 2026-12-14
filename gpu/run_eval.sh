@@ -7,6 +7,7 @@
 # Biến tuỳ chọn: P = số việc chạy cùng lúc (mặc định 6), THREADS = luồng CPU mỗi việc (mặc định 2).
 #   SEEDS="42,43,44,45,46"  học mỗi mô hình neuralforecast với 5 seed rồi lấy trung bình dự báo (mặc định chỉ seed 42)
 #   FM_PARAMS=$PWD/results/fm_cv_expanding/params.json  tuỳ chọn dự báo của TimesFM-3/Chronos-2 (gpu/run_fm.sh)
+#   SPLIT=ndqt  tách nội địa/quốc tế (A1) – phải khớp chế độ đã dùng khi tối ưu
 #   EVAL_EXOGS="goc lich+sukien"  EVAL_MODELS="NBEATSx NHITS"  chỉ chấm một phần (mặc định: tất cả)
 set -uo pipefail
 cd "$(dirname "$0")/.." && mkdir -p results
@@ -41,7 +42,7 @@ run_one() {
   MPLBACKEND=Agg python notebooks/sota_baseline_colab.py > "$PARTS/$k.log" 2>&1
   echo "xong $k ($(grep -c '^OK:' "$PARTS/$k.log") kiểm tra rò rỉ OK)"
 }
-export -f run_one; export PARTS THREADS BO_PARAMS=${BO_PARAMS:-} TRAIN_WINDOW=${TRAIN_WINDOW:-0} SEEDS=${SEEDS:-42} FM_PARAMS=${FM_PARAMS:-}
+export -f run_one; export PARTS THREADS SPLIT=${SPLIT:-tong} BO_PARAMS=${BO_PARAMS:-} TRAIN_WINDOW=${TRAIN_WINDOW:-0} SEEDS=${SEEDS:-42} FM_PARAMS=${FM_PARAMS:-}
 printf "%s\n" "${jobs[@]}" | xargs -P "$P" -I{} bash -c 'run_one "$@"' _ {}
 
 # gộp các phần (Seasonal Naive-7 trùng ở mọi phần → bỏ bản trùng) rồi phân tích một lần
@@ -53,6 +54,6 @@ fc = fc.drop_duplicates(["split", "model", "exog", "unique_id", "ds", "horizon"]
 fc.to_csv(f"{out}/forecasts_merged.csv.gz", index=False)
 print(fc.groupby(["model", "exog", "split"]).size().unstack())
 EOF
-DUBAOHUE_ROOT=$PWD FC_CSV="$OUTDIR/forecasts_merged.csv.gz" SOTA_OUT="$OUTDIR" MPLBACKEND=Agg \
+SPLIT=${SPLIT:-tong} DUBAOHUE_ROOT=$PWD FC_CSV="$OUTDIR/forecasts_merged.csv.gz" SOTA_OUT="$OUTDIR" MPLBACKEND=Agg \
   python notebooks/sota_baseline_colab.py > "$OUTDIR/_analysis.log" 2>&1
 echo "Xong. Kết quả: $OUTDIR (xem _analysis.log)"

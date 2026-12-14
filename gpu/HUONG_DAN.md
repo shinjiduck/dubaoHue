@@ -71,3 +71,34 @@ bash gpu/run_eval.sh results/sota_gpu_macdinh
 bash gpu/fetch.sh HOST PORT      # về results/_tu_gpu/results/
 ```
 Kiểm tra có file rồi bấm **Destroy** trên vast.ai.
+
+---
+# Đợt 15/12/2026: A1 (tách nội địa/quốc tế) + BO không gian rộng v3, 1 seed
+Theo góp ý GVHD 14/12/2026: mở rộng không gian tìm kiếm (tránh kẹt cực trị cục bộ), dò bằng 1 seed, ổn rồi mới 5 seed.
+Mọi bước chấm trên **4 fold**; test chỉ dùng ở bước chấm cuối.
+
+## Bước 0–3 như trên (thuê máy, `pack.sh`, `setup.sh`). Không cần chạy lại `bench.py`.
+
+## Bước A1 (~1–3 giờ): tổng hay tách nội địa/quốc tế?
+```bash
+bash gpu/run_a1.sh                 # tự chạy nền; theo dõi: tail -f results/a1_run.log
+cat results/A1_so_sanh.txt         # khi thấy "A1 XONG HẾT": bảng so sánh tong vs ndqt
+```
+- 7 mô hình neuralforecast (mặc định, 1 seed) + TimesFM-3, Chronos-2 [lich+sukien], mỗi bài chạy cả `tong` và `ndqt`.
+- **Chụp màn hình bảng gửi Claude** → chọn SPLIT cho bước 2 (cột "chênh" âm = tách tốt hơn).
+
+## Bước 2: BO v3 (không gian rộng), 1 seed, 100 lần thử/bài, 7 bài chính
+```bash
+SPLIT=ndqt BO_SPACE=v3 BAI=chinh BO_TRIALS=100 bash gpu/run_bo.sh "goc lich+sukien"    # hoặc SPLIT=tong
+bash gpu/status.sh                 # tiến độ
+```
+- 7 bài = lich+sukien cho iTransformer, TimeXer, TSMixerx, NHITS, NBEATSx; goc cho PatchTST, TimeMixer.
+- Chạy TIẾP từ journal của bước A1 (lần thử đầu = mặc định đã có).
+
+## Bước 3: chấm cuối 1 seed (validation + test)
+```bash
+SPLIT=ndqt BO_PARAMS=$PWD/results/bo_cv_expanding_v3_ndqt/params.json \
+FM_PARAMS=$PWD/results/fm_cv_expanding_a1_ndqt/params.json EVAL_EXOGS="goc lich+sukien" \
+  bash gpu/run_eval.sh results/sota_gpu_v3_ndqt
+```
+(đổi `ndqt` → `tong` và bỏ `_ndqt` ở tên thư mục BO nếu bước A1 chọn tổng). Ổn rồi mới chạy lại với `SEEDS=42,43,44,45,46`.

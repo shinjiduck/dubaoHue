@@ -122,6 +122,62 @@ for s in SITES:
     print(f"  {s}: " + ", ".join(x.strftime("%d/%m/%y") for x in d))
 
 # %% [markdown]
+# ### Cell 4b. (Tuỳ chọn A1) Tách nội địa / quốc tế – `SPLIT=ndqt`
+# Khách nội địa và quốc tế có mùa vụ ngược nhau (nội địa đỉnh tháng 6–7 và cuối tuần; quốc tế đỉnh tháng 1–3, 11,
+# gần như không đổi theo thứ) và gần như không tương quan. Chế độ `ndqt`:
+# - Mô hình dự báo **8 chuỗi con** (`"Đại Nội|nd"`, `"Đại Nội|qt"`, …) thay vì 4 chuỗi tổng.
+# - Mỗi chuỗi con xử lý giống hệt chuỗi tổng: log1p + z-score riêng, ngày bất thường thay bằng trung vị 28 ngày trước.
+# - **Ngày bất thường xác định trên chuỗi TỔNG** (quy tắc đã chốt) rồi áp cho cả 2 chuỗi con. Ngày miễn vé (nội địa ≈ 0,
+#   quốc tế bình thường) KHÔNG bị che: đây là sự kiện biết trước, có cờ `evt_free_entry` để mô hình học.
+# - Dự báo xong đổi về số vé rồi **cộng: tổng = nội địa + quốc tế** (`to_sites`), chấm trên TỔNG như cũ
+#   → so trực tiếp được với chế độ `tong` (mặc định).
+#
+# Quy ước tên: `SITES` = 4 di tích (dùng để CHẤM), `SER` = các chuỗi mô hình thấy (= SITES nếu không tách).
+# `Y_IN`, `ABN_IN`, `LOG` theo SER; `Y`, `ABN` (thực tế, ngày bị loại khi chấm) luôn theo SITES.
+
+# %%
+SPLIT = os.environ.get("SPLIT", "tong")
+assert SPLIT in ("tong", "ndqt"), "SPLIT phải là tong hoặc ndqt"
+Y_IN_TOT = Y_IN                                   # chuỗi tổng đã xử lý ngoại lai – Seasonal Naive-7 luôn dùng chuỗi này
+if SPLIT == "ndqt":
+    SER = [f"{s}|{p}" for s in SITES for p in ("nd", "qt")]
+    sub = {}
+    for p, col in (("nd", "domestic_visitors"), ("qt", "international_visitors")):
+        w = raw.pivot(index="date", columns="destination", values=col).reindex(Y.index).astype(float)
+        assert not w[SITES].isna().any().any(), f"thiếu {col}"
+        for s in SITES:
+            sub[f"{s}|{p}"] = w[s]
+    Y_SUB = pd.DataFrame(sub)[SER]
+    assert np.allclose(Y_SUB[[f"{s}|nd" for s in SITES]].to_numpy() + Y_SUB[[f"{s}|qt" for s in SITES]].to_numpy(),
+                       Y[SITES].to_numpy()), "nội địa + quốc tế ≠ tổng"
+    ABN_IN = pd.DataFrame({k: ABN[k.split("|")[0]] for k in SER})   # ngày bất thường của di tích → cả 2 chuỗi con
+    Y_IN = Y_SUB.copy()
+    for k in SER:   # cùng cách thay như chuỗi tổng; trung vị tính trên ngày bình thường > 0 của chính chuỗi con
+        med = Y_SUB[k].where(~ABN_IN[k] & (Y_SUB[k] > 0)).shift(1).rolling(28, min_periods=7).median()
+        Y_IN[k] = Y_SUB[k].where(~ABN_IN[k], med).fillna(Y_SUB[k])
+else:
+    SER, ABN_IN = list(SITES), ABN
+
+
+def site_of(k):
+    """Tên di tích của một chuỗi mô hình ("Đại Nội|nd" → "Đại Nội")."""
+    return k.split("|")[0]
+
+
+def to_sites(fc):
+    """Gộp dự báo chuỗi con về TỔNG của di tích (số vé gốc): ŷ_tổng = ŷ_nội địa + ŷ_quốc tế, theo từng (ngày gốc, ngày đích).
+    Chế độ tong: trả nguyên. Kiểm tra mỗi (di tích, ngày gốc, ngày đích) có đủ 2 chuỗi con mới cộng."""
+    if SPLIT == "tong":
+        return fc
+    fc = fc.assign(unique_id=fc.unique_id.map(site_of))
+    g = fc.groupby(["unique_id", "ds", "cutoff"], as_index=False).agg(yhat=("yhat", "sum"), n=("yhat", "size"))
+    assert (g.n == 2).all(), "thiếu chuỗi con khi cộng nội địa + quốc tế"
+    return g.drop(columns="n")
+
+
+print("Chế độ chuỗi:", SPLIT, "|", len(SER), "chuỗi mô hình:", SER)
+
+# %% [markdown]
 # ## Cell 5. Biến ngoại sinh – tách 2 nhóm để đo đóng góp riêng (đều **biết trước** cho ngày tương lai)
 # - **Lịch** (`core.calendar_vn`): 1/1, 30/4, 1/5, 2/9, Giỗ Tổ, Tết (trước / mùng 1 / sau / 6–21 ngày sau),
 #   cuối năm, đầu tháng 6, sau Quốc khánh, cuối tuần, thứ trong tuần và tháng (mã hoá sin/cos).
@@ -137,9 +193,9 @@ from core.events import event_features_known  # noqa: E402
 ALL_DATES = pd.date_range(Y.index.min(), Y.index.max() + pd.Timedelta(days=H))   # +H ngày để có biến cho cửa sổ cuối
 cal = calendar(ALL_DATES).drop(columns=["dow", "month"])    # chỉ giữ dạng sin/cos của thứ và tháng
 EX = []
-for s in SITES:
-    e = event_features_known(ALL_DATES, s, panel.events)
-    EX.append(cal.join(e).assign(unique_id=s).rename_axis("ds").reset_index())
+for k in SER:   # mỗi chuỗi mô hình nhận biến lịch + sự kiện của di tích nó thuộc về
+    e = event_features_known(ALL_DATES, site_of(k), panel.events)
+    EX.append(cal.join(e).assign(unique_id=k).rename_axis("ds").reset_index())
 EX = pd.concat(EX, ignore_index=True)
 CAL_COLS = list(cal.columns)
 EVT_COLS = [c for c in EX.columns if c.startswith("evt_")]
@@ -178,7 +234,7 @@ def make_long(fit_dates, log=None):
     MU, SD = log.loc[fit_dates].mean(), log.loc[fit_dates].std()
     Z = (log - MU) / SD
     lg = (Z.rename_axis("ds").reset_index().melt("ds", var_name="unique_id", value_name="y")
-          .merge(ABN.rename_axis("ds").reset_index().melt("ds", var_name="unique_id", value_name="abn"))
+          .merge(ABN_IN.rename_axis("ds").reset_index().melt("ds", var_name="unique_id", value_name="abn"))
           .merge(EX, on=["unique_id", "ds"]))
     lg["available_mask"] = (~lg.pop("abn")).astype("float32")
     return lg.sort_values(["unique_id", "ds"], ignore_index=True)
@@ -221,7 +277,7 @@ def seasonal_naive7(eval_dates):
     for k in range(1, H + 1):
         lag = 7 * int(np.ceil(k / 7))
         for s in SITES:
-            p = Y_IN[s].shift(lag).reindex(eval_dates)
+            p = Y_IN_TOT[s].shift(lag).reindex(eval_dates)   # mốc so sánh: luôn trên chuỗi tổng
             rows.append(pd.DataFrame({"unique_id": s, "ds": eval_dates, "horizon": k,
                                       "cutoff": eval_dates - pd.Timedelta(days=k), "yhat": p.values}))
     return pd.concat(rows, ignore_index=True)
@@ -261,7 +317,7 @@ def build(cls, cols, params=None, exog_name=None, seed=SEED):
     kw = dict(h=H, input_size=INPUT_SIZE, random_seed=seed, logger=False,
               enable_progress_bar=False, enable_model_summary=False)
     if cls.MULTIVARIATE:
-        kw["n_series"] = len(SITES)
+        kw["n_series"] = len(SER)
     if cols and cls.EXOGENOUS_FUTR:
         kw["futr_exog_list"] = cols
     elif cols and cls.EXOGENOUS_HIST:
@@ -307,7 +363,7 @@ def rolling_nf(nf, model, hist, cutoffs):
         out.append(pd.DataFrame({"unique_id": p.site, "ds": p.ds, "cutoff": p.cutoff, "z": p[name]}))
     fc = pd.concat(out, ignore_index=True)
     fc["yhat"] = [to_raw(s, z) for s, z in zip(fc.unique_id, fc.z)]
-    return fc.drop(columns="z")
+    return to_sites(fc.drop(columns="z"))         # chế độ ndqt: cộng nội địa + quốc tế về tổng di tích
 
 # %% [markdown]
 # ## Cell 9. Foundation model zero-shot: Chronos-2 và TimesFM 3.0
@@ -343,7 +399,7 @@ def contexts(cutoffs, ctx=0):
     ctx > 0: chỉ giữ ctx ngày lịch sử gần nhất (biến ngoại sinh cắt theo cho khớp)."""
     items = []
     for c in cutoffs:
-        for s in SITES:
+        for s in SER:
             hist = Y_IN[s].loc[:c]
             hist = hist.iloc[-ctx:] if ctx else hist
             ex = EX[(EX.unique_id == s) & (EX.ds >= hist.index[0]) & (EX.ds <= c + pd.Timedelta(days=H))]
@@ -359,7 +415,7 @@ def to_frame(items, preds, log=False):
         rows.append(pd.DataFrame({"unique_id": s, "cutoff": c,
                                   "ds": pd.date_range(c + pd.Timedelta(days=1), periods=H),
                                   "yhat": np.clip(p, 0, None)}))
-    return pd.concat(rows, ignore_index=True)
+    return to_sites(pd.concat(rows, ignore_index=True))   # chế độ ndqt: cộng nội địa + quốc tế về tổng di tích
 
 
 _FM = {}
@@ -392,7 +448,7 @@ def chronos2(cutoffs, cols, opts=None):
     if o["cross"]:
         # cross-learning: mỗi lần gọi CHỈ gồm 4 di tích của cùng 1 ngày gốc (items xếp theo ngày gốc, mỗi ngày 4 dòng)
         # batch_size đủ lớn để 4 chuỗi (+ biến ngoại sinh) nằm chung 1 lô → mô hình nhìn chéo giữa các di tích.
-        res, n = {}, len(SITES)
+        res, n = {}, len(SER)
         for j in range(0, len(items), n):
             res |= run(range(j, j + n), cross_learning=True, batch_size=n * (1 + len(cols)))
     else:
