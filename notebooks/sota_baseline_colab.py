@@ -209,6 +209,61 @@ EXOG_SETS = {"goc": [], "lich": CAL_COLS, "sukien": EVT_COLS, "lich+sukien": CAL
 EXOG_NAME = {"goc": "Không (dữ liệu gốc)", "lich": "Lịch", "sukien": "Sự kiện", "lich+sukien": "Lịch + sự kiện",
              "lich2": "Lịch mở rộng (A2/A3)", "lich2+sukien": "Lịch mở rộng + sự kiện"}
 EXOG_DEFAULT = ["goc", "lich", "sukien", "lich+sukien"]     # cấu hình chạy khi không đặt EXOGS
+
+# ---- Dự báo thời tiết GFS (chỉ TimesFM-3/Chronos-2; xem docs/Du_lieu_du_bao_thoi_tiet.md) ----------------------
+# Khác biến lịch: giá trị của một ngày đích PHỤ THUỘC NGÀY GỐC t (dự báo phát hành ở t). Vì vậy không nằm trong EX
+# mà được tạo riêng cho từng ngày gốc trong contexts() (Cell 9) bằng wx_for(t):
+#   - ngày d ≤ t (phần lịch sử): dự báo 1 ngày phát hành ở d−1 (đã biết từ trước t);
+#   - ngày t+k, k = 1…15: dự báo phát hành ĐÚNG ngày gốc t (thiếu bản phát hành t thì dùng bản t−1 với k+1);
+#   - k > 15 (GFS không có) hoặc thiếu: giá trị trung tính 0 + cờ tt_thieu = 1.
+# Không bao giờ dùng thời tiết thực đo của ngày tương lai, không dùng bản phát hành sau t (kiểm tra ở Cell 9).
+# Biến: tt_mua = log1p(mưa mm), tt_tmax = nhiệt độ cao nhất; chuẩn hoá z bằng hằng số tính trên dự báo 1 ngày của
+# các ngày trước 01/10/2024 (trước fold sớm nhất) → cùng một phép biến đổi cho mọi fold/pha, không nhìn tập chấm.
+WX_COLS = ["tt_mua", "tt_tmax", "tt_thieu"]
+GFS = pd.read_csv(ROOT / "data" / "gfs_hue_du_bao.csv", parse_dates=["ngay_goc", "ngay_dich"])
+GFS["mua"] = np.log1p(GFS.mua_mm.clip(lower=0))
+_ref = GFS[(GFS.k == 1) & (GFS.ngay_dich < "2024-10-01")]
+WX_STATS = {c: (_ref[c].mean(), _ref[c].std()) for c in ("mua", "tmax_c")}
+GFS["tt_mua"] = (GFS.mua - WX_STATS["mua"][0]) / WX_STATS["mua"][1]
+GFS["tt_tmax"] = (GFS.tmax_c - WX_STATS["tmax_c"][0]) / WX_STATS["tmax_c"][1]
+GFS_BY = {o: g.set_index("k")[["tt_mua", "tt_tmax"]] for o, g in GFS.groupby("ngay_goc")}
+
+
+def _wx_past():
+    """Phần lịch sử: ngày d nhận dự báo 1 ngày phát hành ở d−1 (thiếu thì bản d−2 với k=2)."""
+    k1 = GFS[GFS.k == 1].set_index("ngay_dich")[["tt_mua", "tt_tmax"]]
+    k2 = GFS[GFS.k == 2].set_index("ngay_dich")[["tt_mua", "tt_tmax"]]
+    p = k1.reindex(ALL_DATES).combine_first(k2.reindex(ALL_DATES))
+    p["tt_thieu"] = p.tt_mua.isna().astype(float)
+    return p.fillna(0.0)
+
+
+WX_PAST = _wx_past()
+
+
+def wx_for(c, start, end):
+    """Biến thời tiết cho các ngày start…end NHÌN TỪ NGÀY GỐC c (chỉ dùng bản phát hành ≤ c)."""
+    c = pd.Timestamp(c)
+    out = WX_PAST.loc[start:min(c, pd.Timestamp(end))].copy()
+    fut = pd.date_range(c + pd.Timedelta(days=1), pd.Timestamp(end))
+    if len(fut):
+        f = pd.DataFrame({"tt_mua": 0.0, "tt_tmax": 0.0, "tt_thieu": 1.0}, index=fut)
+        for lag in (0, 1):                                 # bản phát hành c, thiếu thì c−1
+            o = c - pd.Timedelta(days=lag)
+            if o in GFS_BY:
+                g = GFS_BY[o]
+                ks = np.array([(d - o).days for d in fut])
+                ok = np.isin(ks, g.index)
+                f.loc[fut[ok], ["tt_mua", "tt_tmax"]] = g.loc[ks[ok]].to_numpy()
+                f.loc[fut[ok], "tt_thieu"] = 0.0
+                break
+        out = pd.concat([out, f])
+    return out.astype("float32")
+
+
+EXOG_SETS |= {"lich+sukien+tt": CAL_COLS + EVT_COLS + WX_COLS, "lich2+sukien+tt": CAL_COLS + CAL2_COLS + EVT_COLS + WX_COLS}
+EXOG_NAME |= {"lich+sukien+tt": "Lịch + sự kiện + dự báo thời tiết", "lich2+sukien+tt": "Lịch mở rộng + sự kiện + thời tiết"}
+print("Dự báo thời tiết GFS:", GFS.ngay_goc.nunique(), "ngày gốc; chuẩn hoá", {k: tuple(round(x, 2) for x in v) for k, v in WX_STATS.items()})
 print(len(CAL_COLS), "biến lịch:", CAL_COLS)
 print(len(CAL2_COLS), "biến lịch bổ sung A2/A3 (cấu hình lich2):", CAL2_COLS)
 print(len(EVT_COLS), "biến sự kiện:", EVT_COLS)
@@ -402,7 +457,7 @@ def fm_opts(name, cols, opts=None):
 
 
 # %%
-def contexts(cutoffs, ctx=0):
+def contexts(cutoffs, ctx=0, wx=False):
     """Danh sách (di tích, cutoff, chuỗi lịch sử ≤ t, biến ngoại sinh từ đầu chuỗi đến t+H).
     ctx > 0: chỉ giữ ctx ngày lịch sử gần nhất (biến ngoại sinh cắt theo cho khớp)."""
     items = []
@@ -411,6 +466,9 @@ def contexts(cutoffs, ctx=0):
             hist = Y_IN[s].loc[:c]
             hist = hist.iloc[-ctx:] if ctx else hist
             ex = EX[(EX.unique_id == s) & (EX.ds >= hist.index[0]) & (EX.ds <= c + pd.Timedelta(days=H))]
+            if wx:                                    # thời tiết: tạo riêng theo ngày gốc c (xem wx_for ở Cell 5)
+                w = wx_for(c, ex.ds.min(), ex.ds.max())
+                ex = ex.assign(**{k: w[k].reindex(ex.ds).to_numpy() for k in WX_COLS})
             items.append((s, c, hist, ex))
     return items
 
@@ -434,7 +492,7 @@ def chronos2(cutoffs, cols, opts=None):
     o = fm_opts("Chronos-2", cols, opts)
     if "chronos" not in _FM:
         _FM["chronos"] = Chronos2Pipeline.from_pretrained("amazon/chronos-2", device_map=DEVICE)
-    items = contexts(cutoffs, o["ctx"])
+    items = contexts(cutoffs, o["ctx"], wx=WX_COLS[0] in cols)
     df, fut = [], []
     for i, (s, c, hist, ex) in enumerate(items):
         y = np.log1p(hist.values) if o["log"] else hist.values
@@ -472,7 +530,7 @@ def timesfm3(cutoffs, cols, opts=None):
         _FM[key] = TimesFM3Forecaster.from_pretrained("google/timesfm-3.0-pytorch", device=DEVICE,
                                                       use_linear_detrending=o["detrend"],
                                                       use_iterative_cpm_revin=o["revin"])
-    items = contexts(cutoffs, o["ctx"])
+    items = contexts(cutoffs, o["ctx"], wx=WX_COLS[0] in cols)
     ctx = [(np.log1p(h.to_numpy()) if o["log"] else h.to_numpy()).astype(np.float32) for _, _, h, _ in items]
     cov = [ex[cols].to_numpy(dtype=np.float32).T for *_, ex in items] if cols else None
     out = _FM[key].predict_batch(contexts=ctx, horizon=H, past_future_covariates=cov,
@@ -481,6 +539,29 @@ def timesfm3(cutoffs, cols, opts=None):
 
 
 FOUNDATION = {"Chronos-2": chronos2, "TimesFM-3": timesfm3}
+
+
+def wx_leak_check():
+    """Chống rò rỉ cho biến thời tiết: làm hỏng mọi bản dự báo phát hành SAU ngày gốc c → biến của c giữ nguyên;
+    làm hỏng bản phát hành ĐÚNG c → biến tương lai phải đổi (phép thử đủ nhạy)."""
+    global GFS_BY, WX_PAST
+    c = pd.Timestamp("2025-01-15")
+    a, b = c - pd.Timedelta(days=60), c + pd.Timedelta(days=H)
+    base, saved, saved_p = wx_for(c, a, b), dict(GFS_BY), WX_PAST.copy()
+    GFS_BY = {o: (g + 99 if o > c else g) for o, g in saved.items()}
+    WX_PAST.loc[WX_PAST.index > c] += 99                  # phần lịch sử của ngày > c (phát hành ≥ c)
+    same = wx_for(c, a, b).equals(base)
+    GFS_BY = {o: (g + 99 if o == c else g) for o, g in saved.items()}
+    diff = not wx_for(c, a, b).equals(base)
+    GFS_BY, WX_PAST = saved, saved_p
+    assert same, "RÒ RỈ: biến thời tiết ở ngày gốc c dùng bản dự báo phát hành sau c"
+    assert diff, "Phép thử thời tiết không đủ nhạy"
+    w = base.loc[c + pd.Timedelta(days=1):]
+    assert w.tt_thieu.iloc[:15].eq(0).all() and w.tt_thieu.iloc[15:].eq(1).all()
+    print(f"KIỂM TRA RÒ RỈ THỜI TIẾT OK (ngày gốc {c.date()}): k=1…15 lấy bản phát hành {c.date()}, k>15 = thiếu")
+
+
+wx_leak_check()
 
 # %% [markdown]
 # ## Cell 10. Chạy mọi mô hình × mọi cấu hình biến ngoại sinh trên validation và test
@@ -509,7 +590,7 @@ if os.environ.get("PHASE"):
 
 JOBS = []   # (tên mô hình, cấu hình, hàm tạo/hàm dự báo, là neuralforecast?)
 for cls in MODEL_CLASSES:
-    for ex in (EXOG_SETS if supports_exog(cls) else ["goc"]):
+    for ex in ([e for e, v in EXOG_SETS.items() if not set(v) & set(WX_COLS)] if supports_exog(cls) else ["goc"]):
         JOBS.append((cls.__name__, ex, cls, True))
 for name, fn in FOUNDATION.items():
     for ex in EXOG_SETS:

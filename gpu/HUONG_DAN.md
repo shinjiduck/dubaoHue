@@ -116,3 +116,14 @@ cat results/A2_so_sanh.txt    # khi thấy "A2 XONG HẾT" → chụp gửi Clau
 - So lich+sukien với lich2+sukien trong CÙNG lần chạy: 5 mô hình neuralforecast mặc định (1 seed) + TimesFM-3,
   Chronos-2 (mặc định + tuỳ chọn tốt nhất). Thư mục riêng `results/bo_a2`, `results/fm_a2`.
 - Nếu lịch mở rộng thắng → BO v3 tiếp theo dùng `"goc lich2+sukien"` thay cho `"goc lich+sukien"`.
+
+## Bước thời tiết: dự báo GFS cho TimesFM-3 / Chronos-2 (15/12/2026)
+```
+cd ~/dubaoHue && git pull
+bash gpu/run_tt.sh                 # chạy nền; theo dõi: tail -f results/tt_run.log
+cat results/TT_so_sanh.txt         # khi log có "TT XONG HẾT"
+```
+- So `lich+sukien` với `lich+sukien+tt` (thêm tt_mua, tt_tmax, tt_thieu) trên 4 fold, kèm `lich2+sukien+tt` để tham khảo.
+- Biến thời tiết của ngày gốc t chỉ lấy từ bản dự báo phát hành ngày t (k = 1…15); từ ngày 16 trở đi = thiếu (cờ tt_thieu).
+  Log mỗi bài phải có dòng "KIỂM TRA RÒ RỈ THỜI TIẾT OK".
+- Nếu tốt hơn: chấm cuối bằng `FM_PARAMS=$PWD/results/fm_tt/params.json EXOGS=lich+sukien+tt ...` (run_eval.sh).
