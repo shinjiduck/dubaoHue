@@ -40,3 +40,18 @@ Kết quả lưu thành bảng dài `origin_date, k, precip_mm, tmax_c` (1.393 �
   t+1…t+30 (khác biến lịch). Cần kiểm tra mô hình nào nhận được biến ngoại sinh "theo ngày gốc" như vậy
   (TimesFM/Chronos nhận covariate tương lai theo từng lần gọi → được; neuralforecast `futr_exog` lấy theo ngày
   đích, không phân biệt ngày gốc → cần cách đưa riêng).
+
+## Đã tải đủ (16/12/2026, `tools/gfs_tai.py`) → `data/gfs_hue_du_bao.csv`
+- 1.392/1.393 ngày gốc × k = 1…15 = 20.880 dòng (`ngay_goc, k, ngay_dich, mua_mm, tmax_c`). Thiếu 30/11/2022
+  (file f084 trên NOAA hỏng, tải lại 10 lần vẫn lỗi) → coi là "không có dự báo".
+- So với ERA5 thực đo (`_luu_tru/weather_hue_daily.csv`, 20.760 cặp) – chất lượng giảm dần theo chân trời:
+
+| k (ngày tới) | tương quan mưa | tương quan log(1+mưa) | MAE nhiệt cao nhất (°C) | bắt được mưa to ≥ 30 mm |
+|---|---|---|---|---|
+| 1 | 0,75 | 0,77 | 1,30 | 66% |
+| 3 | 0,56 | 0,72 | 1,49 | 52% |
+| 7 | 0,34 | 0,54 | 1,91 | 35% |
+| 10 | 0,22 | 0,40 | 2,41 | 23% |
+| 15 | 0,16 | 0,29 | 2,91 | 18% |
+
+→ Có ích rõ ở tuần đầu (h ≤ 7), sau ~10 ngày gần như chỉ còn mức khí hậu. Khi đưa vào mô hình nên dùng log(1+mưa).
