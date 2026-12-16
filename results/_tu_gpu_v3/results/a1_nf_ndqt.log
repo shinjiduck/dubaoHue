@@ -1,0 +1,26 @@
+04:41 [cv_expanding_v3_ndqt] 7 tiến trình, chạy cùng lúc 8, 2 luồng/tiến trình, cấu hình: goc lich+sukien
+04:41 bắt đầu PatchTST__goc__w0
+04:41 bắt đầu TimeMixer__goc__w0
+04:41 bắt đầu TimeXer__lich_sukien__w0
+04:41 bắt đầu NBEATSx__lich_sukien__w0
+04:41 bắt đầu NHITS__lich_sukien__w0
+04:41 bắt đầu TSMixerx__lich_sukien__w0
+04:41 bắt đầu iTransformer__lich_sukien__w0
+04:44 xong NHITS__lich_sukien__w0 (exit 0)
+04:44 xong NBEATSx__lich_sukien__w0 (exit 0)
+04:45 xong TSMixerx__lich_sukien__w0 (exit 0)
+04:45 xong TimeXer__lich_sukien__w0 (exit 0)
+04:46 xong iTransformer__lich_sukien__w0 (exit 0)
+04:47 xong TimeMixer__goc__w0 (exit 0)
+04:48 xong PatchTST__goc__w0 (exit 0)
+Số bài qua kiểm tra rò rỉ: 7
+bài                           mặc định      BO
+NBEATSx|lich+sukien              24.57   24.57
+NHITS|lich+sukien                24.11   24.11
+PatchTST|goc                     27.43   27.43
+TSMixerx|lich+sukien              22.3   22.30
+TimeMixer|goc                    31.52   31.52
+TimeXer|lich+sukien              29.18   29.18
+iTransformer|lich+sukien         23.61   23.61
+→ results/bo_cv_expanding_v3_ndqt/params.json (7 bài)
+04:48 BO XONG HẾT (cv_expanding_v3_ndqt)

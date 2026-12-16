@@ -1,0 +1,15 @@
+{
+ "Chronos-2|lich+sukien": {
+  "log": true,
+  "ctx": 0,
+  "cross": false
+ },
+ "TimesFM-3|lich+sukien": {
+  "log": true,
+  "ctx": 0,
+  "sym": false,
+  "znorm": false,
+  "detrend": true,
+  "revin": true
+ }
+}

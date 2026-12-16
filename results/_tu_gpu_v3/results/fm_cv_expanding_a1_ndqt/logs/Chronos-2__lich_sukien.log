@@ -1,0 +1,38 @@
+Thiết bị: cuda | QUICK = False
+Lỗi: không có | Cảnh báo: không có
+Khải Định  2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Minh Mạng  2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Tự Đức     2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Đại Nội    2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+(1384, 4) 2022-11-10 → 2026-08-24
+Số ngày bất thường: {'Đại Nội': 5, 'Tự Đức': 5, 'Minh Mạng': 10, 'Khải Định': 7}
+  Đại Nội: 15/11/23, 28/10/25, 29/10/25, 30/10/25, 03/11/25
+  Tự Đức: 15/11/23, 28/10/25, 29/10/25, 30/10/25, 03/11/25
+  Minh Mạng: 15/11/23, 27/10/24, 02/09/25, 27/10/25, 28/10/25, 29/10/25, 30/10/25, 31/10/25, 01/11/25, 03/11/25
+  Khải Định: 15/11/23, 27/10/24, 28/10/25, 29/10/25, 30/10/25, 31/10/25, 03/11/25
+Chế độ chuỗi: ndqt | 8 chuỗi mô hình: ['Đại Nội|nd', 'Đại Nội|qt', 'Tự Đức|nd', 'Tự Đức|qt', 'Minh Mạng|nd', 'Minh Mạng|qt', 'Khải Định|nd', 'Khải Định|qt']
+17 biến lịch: ['hol_0101', 'hol_3004', 'hol_0105', 'hol_0209', 'hol_gioto', 'tet_pre', 'tet_day', 'tet_post', 'tet_post_far', 'year_end', 'early_june', 'post_quockhanh', 'weekend', 'dow_sin', 'dow_cos', 'month_sin', 'month_cos']
+3 biến sự kiện: ['evt_holiday_break', 'evt_free_entry', 'evt_festival']
+train      2022-11-10 → 2025-07-02  966 ngày
+validation 2025-07-03 → 2026-01-26  208 ngày
+test       2026-01-27 → 2026-08-24  210 ngày
+Tết 2025       chấm 2024-11-01 → 2025-02-28 (50 ngày gốc)
+30/4, đầu hè   chấm 2025-03-01 → 2025-06-30 (51 ngày gốc)
+hè             chấm 2025-07-01 → 2025-09-30 (41 ngày gốc)
+lũ, mùa đông   chấm 2025-10-01 → 2026-01-26 (49 ngày gốc)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/170 [00:00<?, ?it/s]Loading weights:  50%|█████     | 85/170 [00:00<00:00, 849.76it/s]Loading weights: 100%|██████████| 170/170 [00:00<00:00, 792.96it/s]Loading weights: 100%|██████████| 170/170 [00:00<00:00, 799.14it/s]
+KIỂM TRA RÒ RỈ OK: Chronos-2[lich+sukien] – sửa dữ liệu sau 2024-12-16 → dự báo giữ nguyên; sửa trước → đổi
+[Chronos-2|lich+sukien] #0 sMAPE 19.793 R² 0.444 [22.617, 15.255, 16.496, 24.804] {'log': False, 'ctx': 0, 'cross': False} 119s
+[Chronos-2|lich+sukien] #1 sMAPE 19.794 R² 0.452 [23.059, 15.084, 16.466, 24.565] {'log': False, 'ctx': 0, 'cross': True} 113s
+[Chronos-2|lich+sukien] #2 sMAPE 20.094 R² 0.442 [22.4, 15.917, 17.247, 24.812] {'log': False, 'ctx': 730, 'cross': False} 93s
+[Chronos-2|lich+sukien] #3 sMAPE 20.219 R² 0.445 [23.031, 15.633, 17.213, 24.998] {'log': False, 'ctx': 730, 'cross': True} 89s
+[Chronos-2|lich+sukien] #4 sMAPE 29.011 R² 0.098 [29.049, 24.531, 29.626, 32.837] {'log': False, 'ctx': 365, 'cross': False} 50s
+[Chronos-2|lich+sukien] #5 sMAPE 29.040 R² 0.095 [29.427, 24.46, 29.447, 32.828] {'log': False, 'ctx': 365, 'cross': True} 57s
+[Chronos-2|lich+sukien] #6 sMAPE 19.784 R² 0.441 [22.913, 15.525, 16.396, 24.302] {'log': True, 'ctx': 0, 'cross': False} 117s
+[Chronos-2|lich+sukien] #7 sMAPE 20.089 R² 0.431 [23.098, 15.751, 16.771, 24.737] {'log': True, 'ctx': 0, 'cross': True} 112s
+[Chronos-2|lich+sukien] #8 sMAPE 20.509 R² 0.409 [23.115, 16.314, 17.454, 25.152] {'log': True, 'ctx': 730, 'cross': False} 94s
+[Chronos-2|lich+sukien] #9 sMAPE 21.002 R² 0.392 [23.462, 16.316, 17.885, 26.343] {'log': True, 'ctx': 730, 'cross': True} 82s
+[Chronos-2|lich+sukien] #10 sMAPE 28.669 R² 0.059 [26.308, 23.632, 31.401, 33.334] {'log': True, 'ctx': 365, 'cross': False} 46s
+[Chronos-2|lich+sukien] #11 sMAPE 28.555 R² 0.069 [26.216, 23.491, 31.083, 33.43] {'log': True, 'ctx': 365, 'cross': True} 49s
+XONG Chronos-2 lich+sukien mặc định 19.793 → tốt nhất 19.784 {'log': True, 'ctx': 0, 'cross': False}

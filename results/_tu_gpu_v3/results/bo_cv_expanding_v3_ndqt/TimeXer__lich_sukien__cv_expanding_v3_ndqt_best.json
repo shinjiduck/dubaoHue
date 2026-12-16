@@ -1,0 +1,38 @@
+{
+ "key": "TimeXer|lich+sukien",
+ "mode": "cv_expanding_v3_ndqt",
+ "window": null,
+ "fold_smape": [
+  28.102,
+  24.912,
+  30.023,
+  33.697
+ ],
+ "r2": -0.0248,
+ "default_r2": -0.0248,
+ "default_fold_smape": [
+  28.102,
+  24.912,
+  30.023,
+  33.697
+ ],
+ "val_smape_subset": 29.183255133106762,
+ "trial": 0,
+ "default_val_smape_subset": 29.183255133106762,
+ "params": {
+  "input_size": 60,
+  "learning_rate": 0.001,
+  "max_steps": 1000,
+  "windows_batch_size": 32,
+  "num_lr_decays": -1,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "hidden_size": 512,
+  "d_ff": 2048,
+  "n_heads": 8,
+  "e_layers": 2,
+  "patch_len": 16,
+  "use_norm": true,
+  "dropout": 0.1
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "key": "TimesFM-3|lich+sukien",
+ "mode": "fm_cv_expanding",
+ "fold_smape": [
+  16.701,
+  14.002,
+  15.482,
+  23.623
+ ],
+ "r2": 0.5801,
+ "default_r2": 0.5777,
+ "default_fold_smape": [
+  17.215,
+  14.501,
+  15.648,
+  23.124
+ ],
+ "val_smape_subset": 17.45190162762066,
+ "default_val_smape_subset": 17.622170974659404,
+ "trial": 1,
+ "params": {
+  "log": true,
+  "ctx": 0,
+  "sym": false,
+  "znorm": false,
+  "detrend": true,
+  "revin": true
+ }
+}

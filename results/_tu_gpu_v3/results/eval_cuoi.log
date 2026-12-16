@@ -1,0 +1,36 @@
+nohup: ignoring input
+xong iTransformer__lich_sukien__test (1 kiểm tra rò rỉ OK)
+xong TimeMixer__goc__test (1 kiểm tra rò rỉ OK)
+split                        test  validation
+model          exog                          
+Chronos-2      goc          25200       24960
+               lich+sukien  25200       24960
+NBEATSx        goc          25200       24960
+               lich+sukien  25200       24960
+NHITS          goc          25200       24960
+               lich+sukien  25200       24960
+PatchTST       goc          25200       24960
+SeasonalNaive7 goc          25200       24960
+TSMixerx       goc          25200       24960
+               lich+sukien  25200       24960
+TimeMixer      goc          25200       24960
+TimeXer        goc          25200       24960
+               lich+sukien  25200       24960
+TimesFM-3      goc          25200       24960
+               lich+sukien  25200       24960
+iTransformer   goc          25200       24960
+               lich+sukien  25200       24960
+Xong. Kết quả: results/sota_gpu_v3 (xem _analysis.log)
+xong iTransformer__lich_sukien__test (1 kiểm tra rò rỉ OK)
+xong iTransformer__lich_sukien__validation (1 kiểm tra rò rỉ OK)
+split                        test  validation
+model          exog                          
+NBEATSx        lich+sukien  25200       24960
+NHITS          lich+sukien  25200       24960
+PatchTST       goc          25200       24960
+SeasonalNaive7 goc          25200       24960
+TSMixerx       lich+sukien  25200       24960
+TimeMixer      goc          25200       24960
+TimeXer        lich+sukien  25200       24960
+iTransformer   lich+sukien  25200       24960
+Xong. Kết quả: results/sota_gpu_5seed (xem _analysis.log)

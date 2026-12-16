@@ -1,0 +1,26 @@
+{
+ "key": "Chronos-2|lich+sukien",
+ "mode": "fm_cv_expanding",
+ "fold_smape": [
+  20.701,
+  15.058,
+  17.327,
+  25.68
+ ],
+ "r2": 0.4698,
+ "default_r2": 0.4556,
+ "default_fold_smape": [
+  21.815,
+  15.154,
+  17.175,
+  25.75
+ ],
+ "val_smape_subset": 19.691330231143375,
+ "default_val_smape_subset": 19.973457135537135,
+ "trial": 6,
+ "params": {
+  "log": true,
+  "ctx": 0,
+  "cross": false
+ }
+}

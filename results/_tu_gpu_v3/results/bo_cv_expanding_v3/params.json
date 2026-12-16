@@ -1,0 +1,166 @@
+{
+ "NBEATSx|lich+sukien": {
+  "input_size": 56,
+  "learning_rate": 8.296942546552156e-05,
+  "max_steps": 1000,
+  "windows_batch_size": 1024,
+  "num_lr_decays": 3,
+  "loss": "HuberLoss",
+  "scaler_type": "identity",
+  "stack_types": [
+   "identity",
+   "trend",
+   "seasonality",
+   "exogenous"
+  ],
+  "mlp_units": [
+   [
+    256,
+    256
+   ],
+   [
+    256,
+    256
+   ],
+   [
+    256,
+    256
+   ],
+   [
+    256,
+    256
+   ]
+  ],
+  "n_blocks": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "n_harmonics": 4,
+  "n_polynomials": 4,
+  "dropout_prob_theta": 0.32051073914606454
+ },
+ "NHITS|lich+sukien": {
+  "input_size": 60,
+  "learning_rate": 0.0004137745245961099,
+  "max_steps": 500,
+  "windows_batch_size": 512,
+  "num_lr_decays": 1,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "mlp_units": [
+   [
+    256,
+    256
+   ],
+   [
+    256,
+    256
+   ],
+   [
+    256,
+    256
+   ]
+  ],
+  "n_blocks": [
+   3,
+   3,
+   3
+  ],
+  "n_pool_kernel_size": [
+   4,
+   2,
+   1
+  ],
+  "n_freq_downsample": [
+   24,
+   12,
+   1
+  ],
+  "pooling_mode": "AvgPool1d",
+  "interpolation_mode": "nearest",
+  "dropout_prob_theta": 0.2829976543347653
+ },
+ "PatchTST|goc": {
+  "input_size": 224,
+  "learning_rate": 7.265606421993833e-05,
+  "max_steps": 3000,
+  "windows_batch_size": 256,
+  "num_lr_decays": 1,
+  "loss": "MAE",
+  "scaler_type": "standard",
+  "hidden_size": 512,
+  "n_heads": 2,
+  "encoder_layers": 6,
+  "linear_hidden_size": 128,
+  "attn_dropout": 0.39835104053510095,
+  "revin": false,
+  "patch_len": 28,
+  "stride": 14,
+  "dropout": 0.49398537195850684,
+  "fc_dropout": 0.49398537195850684
+ },
+ "TSMixerx|lich+sukien": {
+  "input_size": 60,
+  "learning_rate": 0.006248439094509767,
+  "max_steps": 500,
+  "windows_batch_size": 64,
+  "num_lr_decays": 5,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "n_block": 3,
+  "ff_dim": 32,
+  "revin": true,
+  "dropout": 0.050943578218662494
+ },
+ "TimeMixer|goc": {
+  "input_size": 84,
+  "learning_rate": 0.0006224285556736228,
+  "max_steps": 2000,
+  "windows_batch_size": 16,
+  "num_lr_decays": 5,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "d_model": 32,
+  "d_ff": 64,
+  "e_layers": 2,
+  "down_sampling_layers": 2,
+  "decomp_method": "moving_avg",
+  "moving_avg": 15,
+  "top_k": 2,
+  "use_norm": false,
+  "dropout": 0.13376924928468886
+ },
+ "TimeXer|lich+sukien": {
+  "input_size": 112,
+  "learning_rate": 1.6205936780423434e-05,
+  "max_steps": 3000,
+  "windows_batch_size": 256,
+  "num_lr_decays": 3,
+  "loss": "HuberLoss",
+  "scaler_type": "standard",
+  "hidden_size": 512,
+  "d_ff": 256,
+  "n_heads": 16,
+  "e_layers": 4,
+  "patch_len": 28,
+  "use_norm": true,
+  "dropout": 0.23119636606175653
+ },
+ "iTransformer|lich+sukien": {
+  "input_size": 112,
+  "learning_rate": 0.00013582469829105648,
+  "max_steps": 3000,
+  "windows_batch_size": 64,
+  "num_lr_decays": 1,
+  "loss": "MAE",
+  "scaler_type": "minmax",
+  "hidden_size": 128,
+  "d_ff": 256,
+  "n_heads": 4,
+  "e_layers": 3,
+  "use_norm": false,
+  "dropout": 0.10025635779137912
+ }
+}

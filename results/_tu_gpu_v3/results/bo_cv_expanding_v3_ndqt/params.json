@@ -1,0 +1,160 @@
+{
+ "NBEATSx|lich+sukien": {
+  "input_size": 60,
+  "learning_rate": 0.001,
+  "max_steps": 1000,
+  "windows_batch_size": 1024,
+  "num_lr_decays": 3,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "stack_types": [
+   "identity",
+   "trend",
+   "seasonality"
+  ],
+  "mlp_units": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "n_blocks": [
+   1,
+   1,
+   1
+  ],
+  "n_harmonics": 2,
+  "n_polynomials": 2,
+  "dropout_prob_theta": 0.0
+ },
+ "NHITS|lich+sukien": {
+  "input_size": 60,
+  "learning_rate": 0.001,
+  "max_steps": 1000,
+  "windows_batch_size": 1024,
+  "num_lr_decays": 3,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "mlp_units": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "n_blocks": [
+   1,
+   1,
+   1
+  ],
+  "n_pool_kernel_size": [
+   2,
+   2,
+   1
+  ],
+  "n_freq_downsample": [
+   4,
+   2,
+   1
+  ],
+  "pooling_mode": "MaxPool1d",
+  "interpolation_mode": "linear",
+  "dropout_prob_theta": 0.0
+ },
+ "PatchTST|goc": {
+  "input_size": 60,
+  "learning_rate": 0.0001,
+  "max_steps": 2000,
+  "windows_batch_size": 1024,
+  "num_lr_decays": -1,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "hidden_size": 128,
+  "n_heads": 16,
+  "encoder_layers": 3,
+  "linear_hidden_size": 256,
+  "attn_dropout": 0.0,
+  "revin": true,
+  "patch_len": 16,
+  "stride": 8,
+  "dropout": 0.2,
+  "fc_dropout": 0.2
+ },
+ "TSMixerx|lich+sukien": {
+  "input_size": 60,
+  "learning_rate": 0.001,
+  "max_steps": 1000,
+  "windows_batch_size": 32,
+  "num_lr_decays": -1,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "n_block": 2,
+  "ff_dim": 64,
+  "revin": true,
+  "dropout": 0.0
+ },
+ "TimeMixer|goc": {
+  "input_size": 60,
+  "learning_rate": 0.001,
+  "max_steps": 1000,
+  "windows_batch_size": 32,
+  "num_lr_decays": -1,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "d_model": 32,
+  "d_ff": 32,
+  "e_layers": 4,
+  "down_sampling_layers": 1,
+  "decomp_method": "moving_avg",
+  "moving_avg": 25,
+  "top_k": 5,
+  "use_norm": true,
+  "dropout": 0.1
+ },
+ "TimeXer|lich+sukien": {
+  "input_size": 60,
+  "learning_rate": 0.001,
+  "max_steps": 1000,
+  "windows_batch_size": 32,
+  "num_lr_decays": -1,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "hidden_size": 512,
+  "d_ff": 2048,
+  "n_heads": 8,
+  "e_layers": 2,
+  "patch_len": 16,
+  "use_norm": true,
+  "dropout": 0.1
+ },
+ "iTransformer|lich+sukien": {
+  "input_size": 60,
+  "learning_rate": 0.001,
+  "max_steps": 1000,
+  "windows_batch_size": 32,
+  "num_lr_decays": -1,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "hidden_size": 512,
+  "d_ff": 2048,
+  "n_heads": 8,
+  "e_layers": 2,
+  "use_norm": true,
+  "dropout": 0.1
+ }
+}

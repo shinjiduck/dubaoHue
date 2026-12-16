@@ -1,0 +1,46 @@
+xong Chronos-2__goc__validation (1 kiểm tra rò rỉ OK)
+xong TimesFM-3__goc__validation (1 kiểm tra rò rỉ OK)
+xong NHITS__goc__validation (1 kiểm tra rò rỉ OK)
+xong NBEATSx__goc__validation (1 kiểm tra rò rỉ OK)
+xong TimeXer__goc__validation (1 kiểm tra rò rỉ OK)
+xong TSMixerx__goc__validation (1 kiểm tra rò rỉ OK)
+xong Chronos-2__lich_sukien__validation (1 kiểm tra rò rỉ OK)
+xong TimesFM-3__lich_sukien__validation (1 kiểm tra rò rỉ OK)
+xong PatchTST__goc__validation (1 kiểm tra rò rỉ OK)
+xong TSMixerx__lich_sukien__validation (1 kiểm tra rò rỉ OK)
+xong TimeMixer__goc__validation (1 kiểm tra rò rỉ OK)
+xong TimesFM-3__goc__test (1 kiểm tra rò rỉ OK)
+xong NHITS__lich_sukien__validation (1 kiểm tra rò rỉ OK)
+xong Chronos-2__goc__test (1 kiểm tra rò rỉ OK)
+xong NBEATSx__lich_sukien__validation (1 kiểm tra rò rỉ OK)
+xong NHITS__goc__test (1 kiểm tra rò rỉ OK)
+xong TimeXer__goc__test (1 kiểm tra rò rỉ OK)
+xong TSMixerx__goc__test (1 kiểm tra rò rỉ OK)
+xong NBEATSx__goc__test (1 kiểm tra rò rỉ OK)
+xong TimesFM-3__lich_sukien__test (1 kiểm tra rò rỉ OK)
+xong TimeMixer__goc__test (0 kiểm tra rò rỉ OK)
+xong Chronos-2__lich_sukien__test (1 kiểm tra rò rỉ OK)
+xong PatchTST__goc__test (1 kiểm tra rò rỉ OK)
+xong TimeXer__lich_sukien__validation (1 kiểm tra rò rỉ OK)
+xong NHITS__lich_sukien__test (1 kiểm tra rò rỉ OK)
+xong TSMixerx__lich_sukien__test (1 kiểm tra rò rỉ OK)
+xong NBEATSx__lich_sukien__test (1 kiểm tra rò rỉ OK)
+xong TimeXer__lich_sukien__test (1 kiểm tra rò rỉ OK)
+split                          test  validation
+model          exog                            
+Chronos-2      goc          25200.0     24960.0
+               lich+sukien  25200.0     24960.0
+NBEATSx        goc          25200.0     24960.0
+               lich+sukien  25200.0     24960.0
+NHITS          goc          25200.0     24960.0
+               lich+sukien  25200.0     24960.0
+PatchTST       goc          25200.0     24960.0
+SeasonalNaive7 goc          25200.0     24960.0
+TSMixerx       goc          25200.0     24960.0
+               lich+sukien  25200.0     24960.0
+TimeMixer      goc              NaN     24960.0
+TimeXer        goc          25200.0     24960.0
+               lich+sukien  25200.0     24960.0
+TimesFM-3      goc          25200.0     24960.0
+               lich+sukien  25200.0     24960.0
+Xong. Kết quả: results/sota_gpu_v3 (xem _analysis.log)
