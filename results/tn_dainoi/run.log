@@ -1,0 +1,160 @@
+validation: học 2022-11-10 → 2025-06-03 (937 ngày), chấm 2025-07-03 → 2026-01-26, 237 ngày gốc
+  SeasonalNaive7     0.8s
+  LSTM              17.6s
+  GRU               51.7s
+  BiGRU            129.9s
+  RandomForest       3.2s
+  XGBoost           11.9s
+    ARIMA chọn bậc (3, 1, 3) (AIC -240.0)
+  ARIMA             27.7s
+    SARIMA chọn bậc (2, 1, 1)×(1,0,1)7 (AIC -274.6)
+  SARIMA            47.6s
+  AR-GARCH           0.3s
+test: học 2022-11-10 → 2025-12-28 (1145 ngày), chấm 2026-01-27 → 2026-08-24, 239 ngày gốc
+  SeasonalNaive7     0.7s
+  LSTM              38.3s
+  GRU              103.1s
+  BiGRU            218.6s
+  RandomForest       1.8s
+  XGBoost           12.1s
+    ARIMA chọn bậc (3, 1, 3) (AIC -182.4)
+  ARIMA             32.2s
+    SARIMA chọn bậc (2, 1, 1)×(1,0,1)7 (AIC -210.5)
+  SARIMA            61.1s
+  AR-GARCH           0.3s
+    ARIMA chọn bậc (3, 1, 3) (AIC -182.4)
+    ARIMA chọn bậc (3, 1, 3) (AIC -182.4)
+    SARIMA chọn bậc (2, 1, 1)×(1,0,1)7 (AIC -210.5)
+    SARIMA chọn bậc (2, 1, 1)×(1,0,1)7 (AIC -210.5)
+KIỂM TRA RÒ RỈ OK: sửa dữ liệu sau 2026-04-26 → dự báo mọi mô hình giữ nguyên
+
+=== Đại Nội – validation – dự báo 1 ngày (trung bình sai số ngày 1…1) ===
+                    nhom MAE       MSE  RMSE  MAPE sMAPE    R2  MASE
+model                                                               
+SeasonalNaive7       Mốc 869 1,272,705 1,128 31.68 27.34 0.662 1.089
+LSTM             Học sâu 639   755,009   869 24.30 19.41 0.799 0.800
+GRU              Học sâu 671   831,339   912 25.08 19.94 0.779 0.840
+BiGRU            Học sâu 536   553,969   744 20.30 16.72 0.853 0.672
+RandomForest     Học máy 704 1,051,584 1,025 23.39 19.37 0.721 0.882
+XGBoost          Học máy 696 1,047,596 1,024 23.51 19.67 0.722 0.873
+ARIMA           Thống kê 472   413,379   643 18.90 15.23 0.890 0.592
+SARIMA          Thống kê 460   428,932   655 18.80 14.89 0.886 0.577
+AR-GARCH        Thống kê 527   514,109   717 20.60 16.63 0.863 0.660
+
+=== Đại Nội – validation – dự báo 7 ngày (trung bình sai số ngày 1…7) ===
+                    nhom MAE       MSE  RMSE  MAPE sMAPE    R2  MASE
+model                                                               
+SeasonalNaive7       Mốc 869 1,272,705 1,128 31.68 27.34 0.662 1.089
+LSTM             Học sâu 770 1,033,919 1,017 28.66 22.89 0.725 0.965
+GRU              Học sâu 787 1,091,395 1,045 28.79 23.24 0.710 0.986
+BiGRU            Học sâu 721   962,204   981 26.10 21.57 0.744 0.903
+RandomForest     Học máy 872 1,494,935 1,223 28.48 23.96 0.603 1.093
+XGBoost          Học máy 863 1,449,994 1,204 28.89 23.96 0.615 1.082
+ARIMA           Thống kê 687   872,002   934 25.13 21.11 0.768 0.861
+SARIMA          Thống kê 692   930,370   965 25.35 21.03 0.753 0.867
+AR-GARCH        Thống kê 732   950,448   975 26.76 22.54 0.747 0.917
+
+=== Đại Nội – validation – dự báo 14 ngày (trung bình sai số ngày 1…14) ===
+                    nhom   MAE       MSE  RMSE  MAPE sMAPE    R2  MASE
+model                                                                 
+SeasonalNaive7       Mốc 1,004 1,696,478 1,302 36.06 30.56 0.549 1.258
+LSTM             Học sâu   839 1,232,589 1,110 31.56 24.65 0.673 1.052
+GRU              Học sâu   892 1,403,860 1,185 32.50 25.89 0.627 1.118
+BiGRU            Học sâu   806 1,201,248 1,096 29.37 23.72 0.681 1.010
+RandomForest     Học máy   936 1,672,936 1,293 30.81 25.76 0.556 1.173
+XGBoost          Học máy   938 1,707,995 1,307 31.11 25.90 0.546 1.176
+ARIMA           Thống kê   838 1,272,236 1,128 30.09 25.14 0.662 1.050
+SARIMA          Thống kê   854 1,378,007 1,174 30.41 25.15 0.634 1.070
+AR-GARCH        Thống kê   848 1,282,513 1,132 30.73 25.65 0.659 1.062
+
+=== Đại Nội – validation – dự báo 30 ngày (trung bình sai số ngày 1…30) ===
+                    nhom   MAE       MSE  RMSE  MAPE sMAPE    R2  MASE
+model                                                                 
+SeasonalNaive7       Mốc 1,203 2,445,939 1,564 43.41 34.93 0.350 1.508
+LSTM             Học sâu   927 1,553,363 1,246 34.91 26.48 0.587 1.162
+GRU              Học sâu 1,022 1,892,660 1,376 37.08 28.81 0.497 1.281
+BiGRU            Học sâu   903 1,515,487 1,231 33.38 25.86 0.597 1.131
+RandomForest     Học máy 1,016 1,920,590 1,386 33.69 27.89 0.490 1.273
+XGBoost          Học máy   996 1,901,460 1,379 33.11 27.57 0.495 1.249
+ARIMA           Thống kê 1,066 1,977,682 1,406 38.07 30.47 0.475 1.335
+SARIMA          Thống kê 1,124 2,302,325 1,517 39.54 31.39 0.388 1.409
+AR-GARCH        Thống kê   991 1,743,932 1,321 35.88 28.95 0.537 1.242
+
+--- Tóm tắt sMAPE (%) validation, h = 1/7/14/30 ---
+horizon            1      7      14     30
+model                                     
+SeasonalNaive7  27.34  27.34  30.56  34.93
+LSTM            19.41  22.89  24.65  26.48
+GRU             19.94  23.24  25.89  28.81
+BiGRU           16.72  21.57  23.72  25.86
+RandomForest    19.37  23.96  25.76  27.89
+XGBoost         19.67  23.96  25.90  27.57
+ARIMA           15.23  21.11  25.14  30.47
+SARIMA          14.89  21.03  25.15  31.39
+AR-GARCH        16.63  22.54  25.65  28.95
+
+=== Đại Nội – test – dự báo 1 ngày (trung bình sai số ngày 1…1) ===
+                    nhom   MAE       MSE  RMSE  MAPE sMAPE     R2  MASE
+model                                                                  
+SeasonalNaive7       Mốc 1,179 3,991,968 1,998 23.32 21.20 -0.284 1.477
+LSTM             Học sâu   782 1,625,951 1,275 13.74 14.37  0.477 0.981
+GRU              Học sâu   883 1,708,203 1,307 15.77 16.48  0.451 1.106
+BiGRU            Học sâu   715 1,253,214 1,119 13.21 13.45  0.597 0.896
+RandomForest     Học máy   763 1,576,824 1,256 13.55 13.83  0.493 0.956
+XGBoost          Học máy   654 1,054,387 1,027 12.17 12.20  0.661 0.820
+ARIMA           Thống kê   647 1,064,452 1,032 12.56 12.31  0.658 0.811
+SARIMA          Thống kê   616 1,014,991 1,007 11.94 11.73  0.674 0.772
+AR-GARCH        Thống kê   719 1,306,597 1,143 13.65 13.55  0.580 0.901
+
+=== Đại Nội – test – dự báo 7 ngày (trung bình sai số ngày 1…7) ===
+                    nhom   MAE       MSE  RMSE  MAPE sMAPE     R2  MASE
+model                                                                  
+SeasonalNaive7       Mốc 1,179 3,991,968 1,998 23.32 21.20 -0.284 1.477
+LSTM             Học sâu   982 2,549,434 1,597 17.34 18.30  0.180 1.231
+GRU              Học sâu 1,065 2,702,146 1,644 18.71 19.77  0.131 1.335
+BiGRU            Học sâu 1,010 2,580,628 1,606 18.02 18.84  0.170 1.266
+RandomForest     Học máy   950 2,449,583 1,565 17.03 17.59  0.212 1.191
+XGBoost          Học máy   928 2,273,169 1,508 16.91 17.49  0.269 1.163
+ARIMA           Thống kê   917 2,249,270 1,500 17.92 17.38  0.277 1.149
+SARIMA          Thống kê   898 2,199,761 1,483 17.64 17.08  0.293 1.126
+AR-GARCH        Thống kê   991 2,504,028 1,582 18.78 18.63  0.195 1.242
+
+=== Đại Nội – test – dự báo 14 ngày (trung bình sai số ngày 1…14) ===
+                    nhom   MAE       MSE  RMSE  MAPE sMAPE     R2  MASE
+model                                                                  
+SeasonalNaive7       Mốc 1,270 4,199,452 2,049 25.45 23.13 -0.350 1.592
+LSTM             Học sâu 1,059 2,797,465 1,673 18.88 19.94  0.100 1.327
+GRU              Học sâu 1,136 2,954,657 1,719 19.84 21.29  0.050 1.424
+BiGRU            Học sâu 1,113 2,928,226 1,711 19.74 20.99  0.058 1.395
+RandomForest     Học máy 1,039 2,715,619 1,648 18.77 19.51  0.127 1.302
+XGBoost          Học máy 1,016 2,571,140 1,603 18.62 19.22  0.173 1.273
+ARIMA           Thống kê 1,059 2,718,855 1,649 20.88 20.27  0.126 1.327
+SARIMA          Thống kê 1,055 2,700,690 1,643 20.93 20.20  0.132 1.322
+AR-GARCH        Thống kê 1,117 2,921,966 1,709 21.12 21.28  0.060 1.400
+
+=== Đại Nội – test – dự báo 30 ngày (trung bình sai số ngày 1…30) ===
+                    nhom   MAE       MSE  RMSE  MAPE sMAPE     R2  MASE
+model                                                                  
+SeasonalNaive7       Mốc 1,495 4,853,833 2,203 29.59 27.91 -0.561 1.874
+LSTM             Học sâu 1,112 2,927,965 1,711 19.89 21.03  0.058 1.393
+GRU              Học sâu 1,230 3,296,002 1,815 21.01 23.33 -0.060 1.541
+BiGRU            Học sâu 1,242 3,386,405 1,840 21.34 23.64 -0.089 1.556
+RandomForest     Học máy 1,193 3,245,034 1,801 21.28 22.76 -0.044 1.495
+XGBoost          Học máy 1,153 3,054,517 1,748 20.98 22.07  0.018 1.445
+ARIMA           Thống kê 1,281 3,426,872 1,851 25.03 24.81 -0.102 1.605
+SARIMA          Thống kê 1,297 3,463,359 1,861 25.57 25.01 -0.114 1.625
+AR-GARCH        Thống kê 1,316 3,638,399 1,907 24.19 25.52 -0.170 1.649
+
+--- Tóm tắt sMAPE (%) test, h = 1/7/14/30 ---
+horizon            1      7      14     30
+model                                     
+SeasonalNaive7  21.20  21.20  23.13  27.91
+LSTM            14.37  18.30  19.94  21.03
+GRU             16.48  19.77  21.29  23.33
+BiGRU           13.45  18.84  20.99  23.64
+RandomForest    13.83  17.59  19.51  22.76
+XGBoost         12.20  17.49  19.22  22.07
+ARIMA           12.31  17.38  20.27  24.81
+SARIMA          11.73  17.08  20.20  25.01
+AR-GARCH        13.55  18.63  21.28  25.52
+XONG 

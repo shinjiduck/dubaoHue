@@ -358,9 +358,12 @@ def seasonal_naive7(eval_dates):
 
 # %%
 from neuralforecast import NeuralForecast  # noqa: E402
-from neuralforecast.models import NBEATSx, NHITS, PatchTST, TimeMixer, TimeXer, TSMixerx, iTransformer  # noqa: E402
+from neuralforecast.models import GRU, NBEATSx, NHITS, PatchTST, TimeMixer, TimeXer, TSMixerx, iTransformer  # noqa: E402
 
 MODEL_CLASSES = [PatchTST, iTransformer, TimeMixer, TimeXer, TSMixerx, NHITS, NBEATSx]
+# Mô hình bổ sung, chỉ chạy khi gọi tên qua ONLY / BO_MODEL (không nằm trong bộ chính):
+# GRU (16/12/2026) – để so với GRU của bài DEFI 2026 dưới cùng giao thức; nhận cả biến tương lai (lịch, sự kiện).
+EXTRA_CLASSES = [GRU]
 
 
 def supports_exog(cls):
@@ -589,7 +592,7 @@ if os.environ.get("PHASE"):
     PHASES = {os.environ["PHASE"]: PHASES[os.environ["PHASE"]]}
 
 JOBS = []   # (tên mô hình, cấu hình, hàm tạo/hàm dự báo, là neuralforecast?)
-for cls in MODEL_CLASSES:
+for cls in MODEL_CLASSES + [c for c in EXTRA_CLASSES if c.__name__ in ONLY]:
     for ex in ([e for e, v in EXOG_SETS.items() if not set(v) & set(WX_COLS)] if supports_exog(cls) else ["goc"]):
         JOBS.append((cls.__name__, ex, cls, True))
 for name, fn in FOUNDATION.items():
@@ -674,6 +677,9 @@ for name, ex, fn, is_nf in JOBS[-1:]:
 # - **R²** = 1 − Σ(y − ŷ)² / Σ(y − ȳ)², tính riêng từng di tích rồi lấy trung bình 4 di tích (gộp sẽ bị thổi phồng
 #   vì Đại Nội đông hơn hẳn). R² < 0 = kém hơn đoán bằng ȳ của tập chấm (trên test SN7 có R² âm vì lặp đỉnh 30/4 trễ).
 # - **MASE** = MAE / MAE của Seasonal Naive-7 *trong mẫu* (trên train, ngày thường) — < 1 nghĩa là tốt hơn mốc mùa vụ.
+# - **R²_gộp, RMSE_gộp** (thêm 16/12/2026, để đối chiếu với bài DEFI 2026 của GVHD): xếp mọi cặp của 4 di tích thành
+#   MỘT cột rồi tính (ȳ = trung bình chung 4 di tích). R²_gộp luôn cao hơn R² riêng vì SST chứa cả chênh lệch quy mô
+#   giữa các di tích (Seasonal Naive-7: R² riêng âm nhưng R²_gộp ≈ 0,67) → báo kèm, ghi rõ cách tính.
 # Ngày bất thường không được tính.
 #
 # **Chân trời h** (1, 7, 14, 30) = dự báo h ngày tới: chỉ số tính gộp trên mọi dự báo ở **bước 1…h**
@@ -704,16 +710,27 @@ def metrics(g):
 ok = FC[~FC.abnormal & FC.yhat.notna()].rename(columns={"horizon": "step"})   # step = bước k = 1…30
 COLS = ["MAE", "MSE", "RMSE", "MAPE", "sMAPE", "R2", "MASE"]
 
-# chỉ số theo từng bước k (ngày thứ k)
-STEP = (ok.rename(columns={"step": "horizon"}).groupby(KEYS).apply(metrics).reset_index()
-        .groupby(["split", "model", "exog", "horizon"])[COLS].mean().reset_index().rename(columns={"horizon": "step"}))
+
+
+def pooled(g):
+    """R² và RMSE GỘP 4 di tích (cách bài DEFI 2026): một cột chung, ȳ = trung bình chung."""
+    y, p = g.actual.to_numpy(), g.yhat.to_numpy()
+    sse = ((y - p) ** 2).sum()
+    return pd.Series({"R2_gop": 1 - sse / ((y - y.mean()) ** 2).sum(), "RMSE_gop": np.sqrt(sse / len(y))})
+
+
+GK = ["split", "model", "exog", "horizon"]
+# chỉ số theo từng bước k (ngày thứ k) – trung bình 4 di tích + R²/RMSE gộp
+_st = ok.rename(columns={"step": "horizon"})
+STEP = (_st.groupby(KEYS).apply(metrics).reset_index().groupby(GK)[COLS].mean()
+        .join(_st.groupby(GK)[["actual", "yhat"]].apply(pooled)).reset_index().rename(columns={"horizon": "step"}))
 STEP.to_csv(OUT / "metrics_by_step.csv", index=False, encoding="utf-8-sig")
 
 # chân trời h = gộp các bước 1…h
 WIN = pd.concat([ok[ok.step <= h].assign(horizon=h) for h in HORIZONS], ignore_index=True)
 MET = WIN.groupby(KEYS).apply(metrics).reset_index().rename(columns={"unique_id": "destination"})
 MET.to_csv(OUT / "metrics_by_site.csv", index=False, encoding="utf-8-sig")
-AVG = MET.groupby(["split", "model", "exog", "horizon"])[COLS].mean().reset_index()
+AVG = MET.groupby(GK)[COLS].mean().join(WIN.groupby(GK)[["actual", "yhat"]].apply(pooled)).reset_index()
 AVG.to_csv(OUT / "metrics_mean_4_sites.csv", index=False, encoding="utf-8-sig")
 
 # %% [markdown]

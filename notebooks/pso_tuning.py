@@ -32,10 +32,15 @@ Biến môi trường: như bo_tuning.py (BO_MODEL, BO_EXOG, BO_CV, BO_WINDOW; B
   PSO_OUT        thư mục kết quả (mặc định results/pso_<chế độ>)
   PSO_EVALS      số lần học mô hình (mặc định 60)   PSO_SWARM  số hạt (mặc định 10)
   PSO_SEED       seed của PSO (mặc định 42)         PSO_MAX_ITERS  số vòng tối đa (mặc định 20)
+  PSO_PARALLEL   số hạt chấm CÙNG LÚC (mặc định 1 = lần lượt). > 1: mỗi vòng, các hạt chưa chấm được học song song,
+                 mỗi hạt một tiến trình con (PSO_THREADS luồng, mặc định 12). Kết quả như chạy lần lượt vì PSO chỉ
+                 cập nhật vận tốc SAU KHI chấm xong cả đàn (chỉ có thể lệch rất nhỏ do số luồng tính toán khác).
 """
 import json
 import math
 import os
+import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -43,7 +48,8 @@ import numpy as np
 import optuna
 
 os.environ["BO_SPACE"] = "v2"                       # PSO luôn dùng không gian v2 (để so với BO v2)
-os.environ["BO_WORKER"] = "0"                       # → bo_tuning chạy phép thử rò rỉ trước khi tối ưu
+JOB = os.environ.get("PSO_JOB")                     # tiến trình con: chỉ chấm 1 bộ tham số (xem PSO_PARALLEL)
+os.environ["BO_WORKER"] = "1" if JOB else "0"       # tiến trình chính chạy phép thử rò rỉ trước khi tối ưu
 _mode = {"val": "val", "expanding": "cv_expanding",
          "sliding": f"cv_sliding{os.environ.get('BO_WINDOW', '730')}"}[os.environ.get("BO_CV", "expanding")] + "_v2"
 _root = Path(os.environ.get("DUBAOHUE_ROOT", Path(__file__).resolve().parents[1]))
@@ -54,7 +60,20 @@ BO = Path(__file__).with_name("bo_tuning.py")
 _src = BO.read_text(encoding="utf-8")
 exec(compile(_src[:_src.index('name = f"{MODEL}|{EXOG}|{MODE}"')], str(BO), "exec"))
 
+if JOB:   # ---- tiến trình con: học + chấm 4 fold cho đúng 1 bộ tham số, ghi kết quả ra file JSON rồi thoát
+    _job = json.loads(Path(JOB).read_text(encoding="utf-8"))
+    _t = optuna.trial.FixedTrial(_job["params"])
+    try:
+        _res = {"value": objective(_t), "state": "COMPLETE"}
+    except Exception as e:                           # tổ hợp không hợp lệ / lỗi học → ghi FAIL như BO
+        _res = {"value": None, "state": "FAIL", "error": repr(e)}
+    _res |= {"params": _job["params"], "user_attrs": dict(_t.user_attrs)}
+    Path(JOB).with_suffix(".out.json").write_text(json.dumps(_res, ensure_ascii=False), encoding="utf-8")
+    sys.exit(0)
+
 N_EVALS = int(os.environ.get("PSO_EVALS", "60"))
+PARALLEL = int(os.environ.get("PSO_PARALLEL", "1"))
+THREADS = os.environ.get("PSO_THREADS", "12")
 SWARM = int(os.environ.get("PSO_SWARM", "10"))
 PSO_SEED = int(os.environ.get("PSO_SEED", "42"))
 MAX_ITERS = int(os.environ.get("PSO_MAX_ITERS", "20"))
@@ -160,6 +179,46 @@ def evaluate(p):
     return CACHE[k]
 
 
+DISTS = {name: (optuna.distributions.CategoricalDistribution(dom) if kind == "cat" else
+                optuna.distributions.FloatDistribution(dom[0], dom[1], log=dom[2])) for name, kind, dom in DIMS}
+
+
+def evaluate_parallel(batch):
+    """Học song song các bộ tham số chưa chấm (mỗi bộ 1 tiến trình con), ghi vào journal + CACHE."""
+    global n_learn
+    jobs_dir = BO_OUT / "_pso_jobs"
+    jobs_dir.mkdir(exist_ok=True)
+    env = os.environ | {"OMP_NUM_THREADS": THREADS, "MKL_NUM_THREADS": THREADS}
+    todo, running = list(enumerate(batch)), []
+    t0 = time.time()
+    while todo or running:
+        while todo and len(running) < PARALLEL:
+            j, p = todo.pop(0)
+            f = jobs_dir / f"{tag}_{n_learn + j:03d}.json"
+            f.with_suffix(".out.json").unlink(missing_ok=True)
+            f.write_text(json.dumps({"params": p}, ensure_ascii=False), encoding="utf-8")
+            log = open(f.with_suffix(".log"), "w", encoding="utf-8")
+            running.append((p, f, log, subprocess.Popen([sys.executable, str(Path(__file__).resolve())],
+                                                        env=env | {"PSO_JOB": str(f)}, stdout=log, stderr=log)))
+        time.sleep(5)
+        for item in [r for r in running if r[3].poll() is not None]:
+            running.remove(item)
+            p, f, log, _ = item
+            log.close()
+            out = f.with_suffix(".out.json")
+            r = json.loads(out.read_text(encoding="utf-8")) if out.exists() else \
+                {"state": "FAIL", "value": None, "user_attrs": {}, "error": "tiến trình con không ghi kết quả"}
+            ok = r["state"] == "COMPLETE"
+            study.add_trial(optuna.trial.create_trial(
+                params=p, distributions={k: DISTS[k] for k in p}, value=r["value"] if ok else None,
+                user_attrs=r["user_attrs"] | ({} if ok else {"error": r.get("error")}),
+                state=optuna.trial.TrialState.COMPLETE if ok else optuna.trial.TrialState.FAIL))
+            CACHE[key(p)] = r["value"] if ok else math.inf
+            print(f"[{name}]   xong 1 hạt: {r['value'] if ok else 'LỖI ' + str(r.get('error'))} "
+                  f"({time.time() - t0:.0f}s từ đầu lô)", flush=True)
+    n_learn += len(batch)
+
+
 # ------------------------------------------------------------------ vòng lặp PSO
 rng = np.random.default_rng(PSO_SEED)
 D = len(DIMS)
@@ -172,8 +231,23 @@ hist = []
 print(f"[{name}] PSO: {D} tham số, {SWARM} hạt, ngân sách {N_EVALS} lần học", flush=True)
 
 for it in range(MAX_ITERS):
+    if PARALLEL > 1:     # gom các hạt CHƯA chấm của vòng này (theo thứ tự hạt, trong ngân sách) → học song song
+        batch, seen, budget = [], set(), n_learn
+        for i in range(SWARM):
+            p = decode(X[i])
+            if key(p) in CACHE or key(p) in seen:
+                continue
+            if budget >= N_EVALS:
+                break
+            batch.append(p)
+            seen.add(key(p))
+            budget += 1
+        if batch:
+            print(f"[{name}] vòng {it}: học song song {len(batch)} hạt ({PARALLEL} cùng lúc, {THREADS} luồng/hạt)",
+                  flush=True)
+            evaluate_parallel(batch)
     for i in range(SWARM):
-        if n_learn >= N_EVALS:
+        if key(decode(X[i])) not in CACHE and n_learn >= N_EVALS:
             break
         t0 = time.time()
         f = evaluate(decode(X[i]))

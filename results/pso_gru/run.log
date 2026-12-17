@@ -1,0 +1,272 @@
+Thiết bị: cpu | QUICK = False
+Lỗi: không có | Cảnh báo: không có
+Khải Định  2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Minh Mạng  2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Tự Đức     2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Đại Nội    2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+(1384, 4) 2022-11-10 → 2026-08-24
+Số ngày bất thường: {'Đại Nội': 5, 'Tự Đức': 5, 'Minh Mạng': 10, 'Khải Định': 7}
+  Đại Nội: 15/11/23, 28/10/25, 29/10/25, 30/10/25, 03/11/25
+  Tự Đức: 15/11/23, 28/10/25, 29/10/25, 30/10/25, 03/11/25
+  Minh Mạng: 15/11/23, 27/10/24, 02/09/25, 27/10/25, 28/10/25, 29/10/25, 30/10/25, 31/10/25, 01/11/25, 03/11/25
+  Khải Định: 15/11/23, 27/10/24, 28/10/25, 29/10/25, 30/10/25, 31/10/25, 03/11/25
+Chế độ chuỗi: tong | 4 chuỗi mô hình: ['Đại Nội', 'Tự Đức', 'Minh Mạng', 'Khải Định']
+Dự báo thời tiết GFS: 1392 ngày gốc; chuẩn hoá {'mua': (np.float64(1.21), np.float64(1.09)), 'tmax_c': (np.float64(29.7), np.float64(5.46))}
+17 biến lịch: ['hol_0101', 'hol_3004', 'hol_0105', 'hol_0209', 'hol_gioto', 'tet_pre', 'tet_day', 'tet_post', 'tet_post_far', 'year_end', 'early_june', 'post_quockhanh', 'weekend', 'dow_sin', 'dow_cos', 'month_sin', 'month_cos']
+8 biến lịch bổ sung A2/A3 (cấu hình lich2): ['am_mung1', 'am_ram', 'am_ram_lon', 'am_ngay_sin', 'am_ngay_cos', 'nghi_he', 'cau_noi', 'cuoi_tuan_dai']
+3 biến sự kiện: ['evt_holiday_break', 'evt_free_entry', 'evt_festival']
+train      2022-11-10 → 2025-07-02  966 ngày
+validation 2025-07-03 → 2026-01-26  208 ngày
+test       2026-01-27 → 2026-08-24  210 ngày
+[cv_expanding_v2] Tết 2025       học 2022-11-10 → 2024-10-02 (693 ngày) | chấm 2024-11-01 → 2025-02-28 (50 ngày gốc)
+[cv_expanding_v2] 30/4, đầu hè   học 2022-11-10 → 2025-01-30 (813 ngày) | chấm 2025-03-01 → 2025-06-30 (51 ngày gốc)
+[cv_expanding_v2] hè             học 2022-11-10 → 2025-06-01 (935 ngày) | chấm 2025-07-01 → 2025-09-30 (41 ngày gốc)
+[cv_expanding_v2] lũ, mùa đông   học 2022-11-10 → 2025-09-01 (1027 ngày) | chấm 2025-10-01 → 2026-01-26 (49 ngày gốc)
+Seed set to 42
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=5` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+Seed set to 42
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=5` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+Seed set to 42
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=5` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+KIỂM TRA RÒ RỈ OK: sửa dữ liệu sau 2024-10-02 → dự báo giữ nguyên; sửa trước đó → dự báo đổi
+[I 2026-12-16 10:49:59,535] Using an existing study with `study_name='GRU|lich+sukien|pso_cv_expanding_v2'` instead of creating a new one.
+[GRU|lich+sukien|pso_cv_expanding_v2] chạy tiếp: journal đã có 1 lần học
+[GRU|lich+sukien|pso_cv_expanding_v2] PSO: 12 tham số, 10 hạt, ngân sách 60 lần học
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0: học song song 9 hạt (5 cùng lúc, 12 luồng/hạt)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 28.785585803683155 (1325s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 24.48773710331367 (3480s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 29.92656706861087 (5241s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 23.720589063208173 (6731s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 22.25383457370767 (7316s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 23.62638480555404 (8406s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 23.65820692480044 (8551s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 23.84042869801757 (10696s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 25.6415241452638 (10721s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 0: 25.286 (0s) | tốt nhất 25.286 | đã học 10/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 1: 23.721 (0s) | tốt nhất 23.721 | đã học 10/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 2: 23.658 (0s) | tốt nhất 23.658 | đã học 10/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 3: 28.786 (0s) | tốt nhất 23.658 | đã học 10/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 4: 24.488 (0s) | tốt nhất 23.658 | đã học 10/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 5: 29.927 (0s) | tốt nhất 23.658 | đã học 10/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 6: 23.840 (0s) | tốt nhất 23.658 | đã học 10/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 7: 22.254 (0s) | tốt nhất 22.254 | đã học 10/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 8: 25.642 (0s) | tốt nhất 22.254 | đã học 10/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 9: 23.626 (0s) | tốt nhất 22.254 | đã học 10/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1: học song song 10 hạt (5 cùng lúc, 12 luồng/hạt)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 21.852727994506974 (735s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 27.75687098039502 (870s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 22.721467492969776 (2140s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 24.674411489657246 (3116s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 25.330740744618254 (4246s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 21.93768342434912 (4261s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 22.386836154596782 (5966s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 26.895291612253388 (6001s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 23.91326902577191 (7026s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 21.241224102143782 (7561s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 0: 21.853 (0s) | tốt nhất 21.853 | đã học 20/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 1: 22.721 (0s) | tốt nhất 21.853 | đã học 20/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 2: 21.241 (0s) | tốt nhất 21.241 | đã học 20/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 3: 27.757 (0s) | tốt nhất 21.241 | đã học 20/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 4: 23.913 (0s) | tốt nhất 21.241 | đã học 20/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 5: 24.674 (0s) | tốt nhất 21.241 | đã học 20/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 6: 25.331 (0s) | tốt nhất 21.241 | đã học 20/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 7: 21.938 (0s) | tốt nhất 21.241 | đã học 20/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 8: 26.895 (0s) | tốt nhất 21.241 | đã học 20/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 9: 22.387 (0s) | tốt nhất 21.241 | đã học 20/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2: học song song 10 hạt (5 cùng lúc, 12 luồng/hạt)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 20.7077733533873 (2785s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 32.660873290107965 (4211s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 24.025575331133375 (4236s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 22.185050568431848 (5866s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 23.144391408112284 (6581s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 24.63834534125644 (7166s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 23.311896366563094 (9446s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 28.221927359181592 (10396s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 23.42141074971283 (12626s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 28.06045434356285 (13877s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 0: 32.661 (0s) | tốt nhất 21.241 | đã học 30/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 1: 24.026 (0s) | tốt nhất 21.241 | đã học 30/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 2: 23.312 (0s) | tốt nhất 21.241 | đã học 30/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 3: 20.708 (0s) | tốt nhất 20.708 | đã học 30/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 4: 23.144 (0s) | tốt nhất 20.708 | đã học 30/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 5: 28.222 (0s) | tốt nhất 20.708 | đã học 30/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 6: 22.185 (0s) | tốt nhất 20.708 | đã học 30/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 7: 24.638 (0s) | tốt nhất 20.708 | đã học 30/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 8: 23.421 (0s) | tốt nhất 20.708 | đã học 30/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 9: 28.060 (0s) | tốt nhất 20.708 | đã học 30/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 3: học song song 10 hạt (5 cùng lúc, 12 luồng/hạt)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 22.27782451569996 (2000s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 30.59132440505592 (2870s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 24.404842434833434 (4256s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 21.686878808969073 (4371s từ đầu lô)
+Thiết bị: cpu | QUICK = False
+Lỗi: không có | Cảnh báo: không có
+Khải Định  2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Minh Mạng  2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Tự Đức     2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Đại Nội    2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+(1384, 4) 2022-11-10 → 2026-08-24
+Số ngày bất thường: {'Đại Nội': 5, 'Tự Đức': 5, 'Minh Mạng': 10, 'Khải Định': 7}
+  Đại Nội: 15/11/23, 28/10/25, 29/10/25, 30/10/25, 03/11/25
+  Tự Đức: 15/11/23, 28/10/25, 29/10/25, 30/10/25, 03/11/25
+  Minh Mạng: 15/11/23, 27/10/24, 02/09/25, 27/10/25, 28/10/25, 29/10/25, 30/10/25, 31/10/25, 01/11/25, 03/11/25
+  Khải Định: 15/11/23, 27/10/24, 28/10/25, 29/10/25, 30/10/25, 31/10/25, 03/11/25
+Chế độ chuỗi: tong | 4 chuỗi mô hình: ['Đại Nội', 'Tự Đức', 'Minh Mạng', 'Khải Định']
+Dự báo thời tiết GFS: 1392 ngày gốc; chuẩn hoá {'mua': (np.float64(1.21), np.float64(1.09)), 'tmax_c': (np.float64(29.7), np.float64(5.46))}
+17 biến lịch: ['hol_0101', 'hol_3004', 'hol_0105', 'hol_0209', 'hol_gioto', 'tet_pre', 'tet_day', 'tet_post', 'tet_post_far', 'year_end', 'early_june', 'post_quockhanh', 'weekend', 'dow_sin', 'dow_cos', 'month_sin', 'month_cos']
+8 biến lịch bổ sung A2/A3 (cấu hình lich2): ['am_mung1', 'am_ram', 'am_ram_lon', 'am_ngay_sin', 'am_ngay_cos', 'nghi_he', 'cau_noi', 'cuoi_tuan_dai']
+3 biến sự kiện: ['evt_holiday_break', 'evt_free_entry', 'evt_festival']
+train      2022-11-10 → 2025-07-02  966 ngày
+validation 2025-07-03 → 2026-01-26  208 ngày
+test       2026-01-27 → 2026-08-24  210 ngày
+[cv_expanding_v2] Tết 2025       học 2022-11-10 → 2024-10-02 (693 ngày) | chấm 2024-11-01 → 2025-02-28 (50 ngày gốc)
+[cv_expanding_v2] 30/4, đầu hè   học 2022-11-10 → 2025-01-30 (813 ngày) | chấm 2025-03-01 → 2025-06-30 (51 ngày gốc)
+[cv_expanding_v2] hè             học 2022-11-10 → 2025-06-01 (935 ngày) | chấm 2025-07-01 → 2025-09-30 (41 ngày gốc)
+[cv_expanding_v2] lũ, mùa đông   học 2022-11-10 → 2025-09-01 (1027 ngày) | chấm 2025-10-01 → 2026-01-26 (49 ngày gốc)
+Seed set to 42
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=5` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+Seed set to 42
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=5` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+Seed set to 42
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=5` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+KIỂM TRA RÒ RỈ OK: sửa dữ liệu sau 2024-10-02 → dự báo giữ nguyên; sửa trước đó → dự báo đổi
+[I 2026-12-17 07:25:36,713] Using an existing study with `study_name='GRU|lich+sukien|pso_cv_expanding_v2'` instead of creating a new one.
+[GRU|lich+sukien|pso_cv_expanding_v2] chạy tiếp: journal đã có 34 lần học
+[GRU|lich+sukien|pso_cv_expanding_v2] PSO: 12 tham số, 10 hạt, ngân sách 60 lần học
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 0: 25.286 (0s) | tốt nhất 25.286 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 1: 23.721 (0s) | tốt nhất 23.721 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 2: 23.658 (0s) | tốt nhất 23.658 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 3: 28.786 (0s) | tốt nhất 23.658 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 4: 24.488 (0s) | tốt nhất 23.658 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 5: 29.927 (0s) | tốt nhất 23.658 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 6: 23.840 (0s) | tốt nhất 23.658 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 7: 22.254 (0s) | tốt nhất 22.254 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 8: 25.642 (0s) | tốt nhất 22.254 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 9: 23.626 (0s) | tốt nhất 22.254 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 0: 21.853 (0s) | tốt nhất 21.853 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 1: 22.721 (0s) | tốt nhất 21.853 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 2: 21.241 (0s) | tốt nhất 21.241 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 3: 27.757 (0s) | tốt nhất 21.241 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 4: 23.913 (0s) | tốt nhất 21.241 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 5: 24.674 (0s) | tốt nhất 21.241 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 6: 25.331 (0s) | tốt nhất 21.241 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 7: 21.938 (0s) | tốt nhất 21.241 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 8: 26.895 (0s) | tốt nhất 21.241 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 9: 22.387 (0s) | tốt nhất 21.241 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 0: 32.661 (0s) | tốt nhất 21.241 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 1: 24.026 (0s) | tốt nhất 21.241 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 2: 23.312 (0s) | tốt nhất 21.241 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 3: 20.708 (0s) | tốt nhất 20.708 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 4: 23.144 (0s) | tốt nhất 20.708 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 5: 28.222 (0s) | tốt nhất 20.708 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 6: 22.185 (0s) | tốt nhất 20.708 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 7: 24.638 (0s) | tốt nhất 20.708 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 8: 23.421 (0s) | tốt nhất 20.708 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 9: 28.060 (0s) | tốt nhất 20.708 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 3: học song song 6 hạt (5 cùng lúc, 12 luồng/hạt)
+Thiết bị: cpu | QUICK = False
+Lỗi: không có | Cảnh báo: không có
+Khải Định  2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Minh Mạng  2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Tự Đức     2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Đại Nội    2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+(1384, 4) 2022-11-10 → 2026-08-24
+Số ngày bất thường: {'Đại Nội': 5, 'Tự Đức': 5, 'Minh Mạng': 10, 'Khải Định': 7}
+  Đại Nội: 15/11/23, 28/10/25, 29/10/25, 30/10/25, 03/11/25
+  Tự Đức: 15/11/23, 28/10/25, 29/10/25, 30/10/25, 03/11/25
+  Minh Mạng: 15/11/23, 27/10/24, 02/09/25, 27/10/25, 28/10/25, 29/10/25, 30/10/25, 31/10/25, 01/11/25, 03/11/25
+  Khải Định: 15/11/23, 27/10/24, 28/10/25, 29/10/25, 30/10/25, 31/10/25, 03/11/25
+Chế độ chuỗi: tong | 4 chuỗi mô hình: ['Đại Nội', 'Tự Đức', 'Minh Mạng', 'Khải Định']
+Dự báo thời tiết GFS: 1392 ngày gốc; chuẩn hoá {'mua': (np.float64(1.21), np.float64(1.09)), 'tmax_c': (np.float64(29.7), np.float64(5.46))}
+17 biến lịch: ['hol_0101', 'hol_3004', 'hol_0105', 'hol_0209', 'hol_gioto', 'tet_pre', 'tet_day', 'tet_post', 'tet_post_far', 'year_end', 'early_june', 'post_quockhanh', 'weekend', 'dow_sin', 'dow_cos', 'month_sin', 'month_cos']
+8 biến lịch bổ sung A2/A3 (cấu hình lich2): ['am_mung1', 'am_ram', 'am_ram_lon', 'am_ngay_sin', 'am_ngay_cos', 'nghi_he', 'cau_noi', 'cuoi_tuan_dai']
+3 biến sự kiện: ['evt_holiday_break', 'evt_free_entry', 'evt_festival']
+train      2022-11-10 → 2025-07-02  966 ngày
+validation 2025-07-03 → 2026-01-26  208 ngày
+test       2026-01-27 → 2026-08-24  210 ngày
+[cv_expanding_v2] Tết 2025       học 2022-11-10 → 2024-10-02 (693 ngày) | chấm 2024-11-01 → 2025-02-28 (50 ngày gốc)
+[cv_expanding_v2] 30/4, đầu hè   học 2022-11-10 → 2025-01-30 (813 ngày) | chấm 2025-03-01 → 2025-06-30 (51 ngày gốc)
+[cv_expanding_v2] hè             học 2022-11-10 → 2025-06-01 (935 ngày) | chấm 2025-07-01 → 2025-09-30 (41 ngày gốc)
+[cv_expanding_v2] lũ, mùa đông   học 2022-11-10 → 2025-09-01 (1027 ngày) | chấm 2025-10-01 → 2026-01-26 (49 ngày gốc)
+Seed set to 42
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=5` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+Seed set to 42
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=5` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+Seed set to 42
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=5` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+KIỂM TRA RÒ RỈ OK: sửa dữ liệu sau 2024-10-02 → dự báo giữ nguyên; sửa trước đó → dự báo đổi
+[I 2026-12-17 18:29:25,502] Using an existing study with `study_name='GRU|lich+sukien|pso_cv_expanding_v2'` instead of creating a new one.
+[GRU|lich+sukien|pso_cv_expanding_v2] chạy tiếp: journal đã có 34 lần học
+[GRU|lich+sukien|pso_cv_expanding_v2] PSO: 12 tham số, 10 hạt, ngân sách 60 lần học
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 0: 25.286 (0s) | tốt nhất 25.286 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 1: 23.721 (0s) | tốt nhất 23.721 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 2: 23.658 (0s) | tốt nhất 23.658 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 3: 28.786 (0s) | tốt nhất 23.658 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 4: 24.488 (0s) | tốt nhất 23.658 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 5: 29.927 (0s) | tốt nhất 23.658 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 6: 23.840 (0s) | tốt nhất 23.658 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 7: 22.254 (0s) | tốt nhất 22.254 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 8: 25.642 (0s) | tốt nhất 22.254 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 0 hạt 9: 23.626 (0s) | tốt nhất 22.254 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 0: 21.853 (0s) | tốt nhất 21.853 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 1: 22.721 (0s) | tốt nhất 21.853 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 2: 21.241 (0s) | tốt nhất 21.241 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 3: 27.757 (0s) | tốt nhất 21.241 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 4: 23.913 (0s) | tốt nhất 21.241 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 5: 24.674 (0s) | tốt nhất 21.241 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 6: 25.331 (0s) | tốt nhất 21.241 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 7: 21.938 (0s) | tốt nhất 21.241 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 8: 26.895 (0s) | tốt nhất 21.241 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 1 hạt 9: 22.387 (0s) | tốt nhất 21.241 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 0: 32.661 (0s) | tốt nhất 21.241 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 1: 24.026 (0s) | tốt nhất 21.241 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 2: 23.312 (0s) | tốt nhất 21.241 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 3: 20.708 (0s) | tốt nhất 20.708 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 4: 23.144 (0s) | tốt nhất 20.708 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 5: 28.222 (0s) | tốt nhất 20.708 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 6: 22.185 (0s) | tốt nhất 20.708 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 7: 24.638 (0s) | tốt nhất 20.708 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 8: 23.421 (0s) | tốt nhất 20.708 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 2 hạt 9: 28.060 (0s) | tốt nhất 20.708 | đã học 34/60
+[GRU|lich+sukien|pso_cv_expanding_v2] vòng 3: học song song 6 hạt (5 cùng lúc, 12 luồng/hạt)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 22.80953824875542 (3895s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 23.163766150224248 (3925s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 22.94923541158659 (4466s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 20.657477162046163 (6076s từ đầu lô)
+[GRU|lich+sukien|pso_cv_expanding_v2]   xong 1 hạt: 22.60188213067537 (6091s từ đầu lô)

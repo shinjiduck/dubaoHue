@@ -59,7 +59,7 @@ MODE = {"val": "val", "expanding": "cv_expanding", "sliding": f"cv_sliding{WINDO
 NSTART = 20 if SPACE == "v3" else 10              # số lần thử ngẫu nhiên trước khi TPE bắt đầu tập trung
 BO_OUT = Path(os.environ.get("BO_OUT", ROOT / "results" / f"bo_{MODE}"))
 BO_OUT.mkdir(parents=True, exist_ok=True)
-CLS = {c.__name__: c for c in MODEL_CLASSES}[MODEL]
+CLS = {c.__name__: c for c in MODEL_CLASSES + EXTRA_CLASSES}[MODEL]
 COLS = EXOG_SETS[EXOG]
 
 # ------------------------------------------------------------------ các giai đoạn chấm (fold)
@@ -232,6 +232,13 @@ def space_v2(t):
                  pooling_mode=t.suggest_categorical("pooling_mode", ["MaxPool1d", "AvgPool1d"]),
                  interpolation_mode=t.suggest_categorical("interpolation_mode", ["linear", "nearest"]),
                  dropout_prob_theta=t.suggest_float("dropout_prob_theta", 0.0, 0.4))
+    elif MODEL == "GRU":
+        # GRU của neuralforecast: bộ mã hoá GRU đọc cửa sổ input_size ngày → MLP giải mã ra 30 ngày (kèm biến tương lai)
+        p.update(encoder_n_layers=t.suggest_categorical("encoder_n_layers", [1, 2, 3]),
+                 encoder_hidden_size=t.suggest_categorical("encoder_hidden_size", [32, 64, 128, 200, 256]),
+                 decoder_hidden_size=t.suggest_categorical("decoder_hidden_size", [32, 64, 128, 256]),
+                 decoder_layers=t.suggest_categorical("decoder_layers", [1, 2, 3]),
+                 encoder_dropout=t.suggest_float("encoder_dropout", 0.0, 0.5))
     elif MODEL == "NBEATSx":
         # khối "exogenous" chỉ có nghĩa khi có biến ngoại sinh → cấu hình goc không có lựa chọn này
         st = STACKS[t.suggest_categorical("stacks", [k for k in STACKS if COLS or not k.endswith("-X")])]
@@ -256,6 +263,8 @@ DEFAULT.update({
     "TSMixerx": dict(n_block=2, ff_dim=64, dropout=0.0),
     "NHITS": dict(mlp_width="512", n_pool_kernel_size="2-2-1", n_freq_downsample="4-2-1", dropout_prob_theta=0.0),
     "NBEATSx": dict(mlp_width="512", n_blocks="1", dropout_prob_theta=0.0),
+    "GRU": dict(encoder_n_layers=2, encoder_hidden_size=200, decoder_hidden_size=128, decoder_layers=2,
+                encoder_dropout=0.0),
 }[MODEL])
 
 if SPACE in ("v2", "v3"):   # bộ mặc định của thư viện viết theo tên tham số của space_v2 (đã đối chiếu chữ ký neuralforecast 3.x)
@@ -269,6 +278,7 @@ if SPACE in ("v2", "v3"):   # bộ mặc định của thư viện viết theo t
         "TSMixerx": dict(revin=True),
         "NHITS": dict(n_blocks_each=1, pooling_mode="MaxPool1d", interpolation_mode="linear"),
         "NBEATSx": dict(stacks="I-T-S", n_blocks_each=1, n_harmonics=2, n_polynomials=2),
+        "GRU": dict(windows_batch_size=128),       # mặc định thư viện của GRU là 128 (khác NHITS/NBEATSx 1024)
     }[MODEL])
     space = space_v2   # noqa: F811 – từ đây mọi chỗ gọi space() dùng không gian v2
 
@@ -353,6 +363,12 @@ def space_v3(t):
                  pooling_mode=t.suggest_categorical("pooling_mode", ["MaxPool1d", "AvgPool1d"]),
                  interpolation_mode=t.suggest_categorical("interpolation_mode", ["linear", "nearest"]),
                  dropout_prob_theta=t.suggest_float("dropout_prob_theta", 0.0, 0.5))
+    elif MODEL == "GRU":
+        p.update(encoder_n_layers=t.suggest_categorical("encoder_n_layers", [1, 2, 3, 4]),
+                 encoder_hidden_size=t.suggest_categorical("encoder_hidden_size", [16, 32, 64, 128, 200, 256, 512]),
+                 decoder_hidden_size=t.suggest_categorical("decoder_hidden_size", [16, 32, 64, 128, 256, 512]),
+                 decoder_layers=t.suggest_categorical("decoder_layers", [1, 2, 3, 4]),
+                 encoder_dropout=t.suggest_float("encoder_dropout", 0.0, 0.5))
     elif MODEL == "NBEATSx":
         st = STACKS[t.suggest_categorical("stacks", [k for k in STACKS if COLS or not k.endswith("-X")])]
         w = WIDTH3[t.suggest_categorical("mlp_width", list(WIDTH3))]
