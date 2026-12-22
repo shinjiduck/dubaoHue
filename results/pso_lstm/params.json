@@ -1,0 +1,16 @@
+{
+ "LSTM|lich+sukien": {
+  "input_size": 28,
+  "learning_rate": 0.0003949557646170687,
+  "max_steps": 1000,
+  "windows_batch_size": 128,
+  "num_lr_decays": -1,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "encoder_n_layers": 2,
+  "encoder_hidden_size": 128,
+  "decoder_hidden_size": 64,
+  "decoder_layers": 2,
+  "encoder_dropout": 0.3369283127744759
+ }
+}

@@ -232,7 +232,7 @@ def space_v2(t):
                  pooling_mode=t.suggest_categorical("pooling_mode", ["MaxPool1d", "AvgPool1d"]),
                  interpolation_mode=t.suggest_categorical("interpolation_mode", ["linear", "nearest"]),
                  dropout_prob_theta=t.suggest_float("dropout_prob_theta", 0.0, 0.4))
-    elif MODEL == "GRU":
+    elif MODEL in ("GRU", "LSTM"):   # LSTM có cùng bộ tham số với GRU
         # GRU của neuralforecast: bộ mã hoá GRU đọc cửa sổ input_size ngày → MLP giải mã ra 30 ngày (kèm biến tương lai)
         p.update(encoder_n_layers=t.suggest_categorical("encoder_n_layers", [1, 2, 3]),
                  encoder_hidden_size=t.suggest_categorical("encoder_hidden_size", [32, 64, 128, 200, 256]),
@@ -265,6 +265,8 @@ DEFAULT.update({
     "NBEATSx": dict(mlp_width="512", n_blocks="1", dropout_prob_theta=0.0),
     "GRU": dict(encoder_n_layers=2, encoder_hidden_size=200, decoder_hidden_size=128, decoder_layers=2,
                 encoder_dropout=0.0),
+    "LSTM": dict(encoder_n_layers=2, encoder_hidden_size=128, decoder_hidden_size=128, decoder_layers=2,
+                 encoder_dropout=0.0),        # mặc định thư viện của LSTM: encoder 128 nút (GRU: 200)
 }[MODEL])
 
 if SPACE in ("v2", "v3"):   # bộ mặc định của thư viện viết theo tên tham số của space_v2 (đã đối chiếu chữ ký neuralforecast 3.x)
@@ -279,6 +281,7 @@ if SPACE in ("v2", "v3"):   # bộ mặc định của thư viện viết theo t
         "NHITS": dict(n_blocks_each=1, pooling_mode="MaxPool1d", interpolation_mode="linear"),
         "NBEATSx": dict(stacks="I-T-S", n_blocks_each=1, n_harmonics=2, n_polynomials=2),
         "GRU": dict(windows_batch_size=128),       # mặc định thư viện của GRU là 128 (khác NHITS/NBEATSx 1024)
+        "LSTM": dict(windows_batch_size=128),
     }[MODEL])
     space = space_v2   # noqa: F811 – từ đây mọi chỗ gọi space() dùng không gian v2
 
@@ -363,7 +366,7 @@ def space_v3(t):
                  pooling_mode=t.suggest_categorical("pooling_mode", ["MaxPool1d", "AvgPool1d"]),
                  interpolation_mode=t.suggest_categorical("interpolation_mode", ["linear", "nearest"]),
                  dropout_prob_theta=t.suggest_float("dropout_prob_theta", 0.0, 0.5))
-    elif MODEL == "GRU":
+    elif MODEL in ("GRU", "LSTM"):   # LSTM có cùng bộ tham số với GRU
         p.update(encoder_n_layers=t.suggest_categorical("encoder_n_layers", [1, 2, 3, 4]),
                  encoder_hidden_size=t.suggest_categorical("encoder_hidden_size", [16, 32, 64, 128, 200, 256, 512]),
                  decoder_hidden_size=t.suggest_categorical("decoder_hidden_size", [16, 32, 64, 128, 256, 512]),

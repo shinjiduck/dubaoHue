@@ -1,0 +1,40 @@
+{
+ "key": "LSTM|lich+sukien",
+ "mode": "pso_cv_expanding_v2",
+ "algo": "PSO",
+ "swarm": 10,
+ "evals": 60,
+ "pso_seed": 42,
+ "window": null,
+ "fold_smape": [
+  20.405,
+  18.924,
+  16.209,
+  25.823
+ ],
+ "r2": 0.4764,
+ "default_r2": 0.3486,
+ "default_fold_smape": [
+  21.881,
+  22.704,
+  16.84,
+  26.791
+ ],
+ "val_smape_subset": 20.340078280638767,
+ "trial": 46,
+ "default_val_smape_subset": 22.054198119262452,
+ "params": {
+  "input_size": 28,
+  "learning_rate": 0.0003949557646170687,
+  "max_steps": 1000,
+  "windows_batch_size": 128,
+  "num_lr_decays": -1,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "encoder_n_layers": 2,
+  "encoder_hidden_size": 128,
+  "decoder_hidden_size": 64,
+  "decoder_layers": 2,
+  "encoder_dropout": 0.3369283127744759
+ }
+}

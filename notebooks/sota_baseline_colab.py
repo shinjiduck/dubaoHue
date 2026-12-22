@@ -358,12 +358,13 @@ def seasonal_naive7(eval_dates):
 
 # %%
 from neuralforecast import NeuralForecast  # noqa: E402
-from neuralforecast.models import GRU, NBEATSx, NHITS, PatchTST, TimeMixer, TimeXer, TSMixerx, iTransformer  # noqa: E402
+from neuralforecast.models import GRU, LSTM, NBEATSx, NHITS, PatchTST, TimeMixer, TimeXer, TSMixerx, iTransformer  # noqa: E402
 
 MODEL_CLASSES = [PatchTST, iTransformer, TimeMixer, TimeXer, TSMixerx, NHITS, NBEATSx]
 # Mô hình bổ sung, chỉ chạy khi gọi tên qua ONLY / BO_MODEL (không nằm trong bộ chính):
 # GRU (16/12/2026) – để so với GRU của bài DEFI 2026 dưới cùng giao thức; nhận cả biến tương lai (lịch, sự kiện).
-EXTRA_CLASSES = [GRU]
+# LSTM (22/12/2026, GVHD: so PSO trên GRU và LSTM) – cùng cấu trúc mã hoá–giải mã như GRU.
+EXTRA_CLASSES = [GRU, LSTM]
 
 
 def supports_exog(cls):
