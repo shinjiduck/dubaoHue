@@ -1,0 +1,16 @@
+{
+ "GRU|lich+sukien": {
+  "input_size": 56,
+  "learning_rate": 0.00015720039479584155,
+  "max_steps": 3000,
+  "windows_batch_size": 128,
+  "num_lr_decays": -1,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "encoder_n_layers": 2,
+  "encoder_hidden_size": 64,
+  "decoder_hidden_size": 64,
+  "decoder_layers": 2,
+  "encoder_dropout": 0.34189118098534105
+ }
+}

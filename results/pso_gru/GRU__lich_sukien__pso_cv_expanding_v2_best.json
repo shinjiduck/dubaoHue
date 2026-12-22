@@ -1,0 +1,40 @@
+{
+ "key": "GRU|lich+sukien",
+ "mode": "pso_cv_expanding_v2",
+ "algo": "PSO",
+ "swarm": 10,
+ "evals": 60,
+ "pso_seed": 42,
+ "window": null,
+ "fold_smape": [
+  21.866,
+  15.592,
+  16.935,
+  26.273
+ ],
+ "r2": 0.4678,
+ "default_r2": 0.2413,
+ "default_fold_smape": [
+  24.762,
+  28.814,
+  20.072,
+  27.497
+ ],
+ "val_smape_subset": 20.166488639704802,
+ "trial": 48,
+ "default_val_smape_subset": 25.286041772469893,
+ "params": {
+  "input_size": 56,
+  "learning_rate": 0.00015720039479584155,
+  "max_steps": 3000,
+  "windows_batch_size": 128,
+  "num_lr_decays": -1,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "encoder_n_layers": 2,
+  "encoder_hidden_size": 64,
+  "decoder_hidden_size": 64,
+  "decoder_layers": 2,
+  "encoder_dropout": 0.34189118098534105
+ }
+}
