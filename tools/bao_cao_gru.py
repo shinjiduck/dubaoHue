@@ -44,7 +44,11 @@ nf = doc(V3 / "sota_gpu_5seed/forecasts.csv.gz",
 lstm = [doc(f, {("LSTM", "lich+sukien")}, ten) for f, ten in
         [(ROOT / "results/lstm_eval/_parts/LSTM_toiuu_test/forecasts.csv.gz", "LSTM PSO"),
          (ROOT / "results/lstm_eval/_parts/LSTM_macdinh_test/forecasts.csv.gz", "LSTM mặc định")] if f.exists()]
-ALL = pd.concat([gru_t, gru_m, fm, nf, *lstm], ignore_index=True)
+# GA (24/12/2026): cùng không gian, 4 fold, 60 lần học như PSO; chấm test 5 seed
+ga = [doc(f, {(m, "lich+sukien")}, ten) for f, m, ten in
+      [(OUT / "_parts/GRU_ga_test/forecasts.csv.gz", "GRU", "GRU GA"),
+       (ROOT / "results/lstm_eval/_parts/LSTM_ga_test/forecasts.csv.gz", "LSTM", "LSTM GA")] if f.exists()]
+ALL = pd.concat([gru_t, gru_m, fm, nf, *lstm, *ga], ignore_index=True)
 ALL["model"] = ALL.model.astype(str)
 ALL["nguon"] = "khoa_luan"
 OK = ALL[~ALL.abnormal.astype(bool) & ALL.yhat.notna()]
@@ -87,7 +91,10 @@ CO = set(ALL.model)
 cap = [("GRU PSO", "GRU mặc định"), ("LSTM PSO", "LSTM mặc định"), ("LSTM mặc định", "GRU mặc định"),
        ("LSTM PSO", "GRU PSO"), ("GRU PSO", "TimesFM-3"), ("GRU PSO", "NBEATSx"), ("GRU PSO", "TSMixerx"),
        ("GRU PSO", "SeasonalNaive7"), ("LSTM mặc định", "SeasonalNaive7"), ("LSTM PSO", "TimesFM-3"),
-       ("LSTM PSO", "NBEATSx"), ("LSTM PSO", "TSMixerx"), ("LSTM PSO", "SeasonalNaive7")]
+       ("LSTM PSO", "NBEATSx"), ("LSTM PSO", "TSMixerx"), ("LSTM PSO", "SeasonalNaive7"),
+       ("GRU GA", "GRU mặc định"), ("GRU PSO", "GRU GA"), ("LSTM GA", "LSTM mặc định"),
+       ("LSTM PSO", "LSTM GA"), ("GRU GA", "SeasonalNaive7"), ("LSTM GA", "SeasonalNaive7"),
+       ("GRU GA", "TimesFM-3"), ("LSTM GA", "TimesFM-3")]
 dm_rows = [(a, b, *dm_dem(a, b)) for a, b in cap if a in CO and b in CO]
 DM = pd.DataFrame(dm_rows, columns=["mo_hinh", "so_voi", "thang", "thua"])
 print("\n=== DM test (16 ô = 4 di tích × 4 h), thắng/thua có ý nghĩa 5% ===\n" + DM.to_string(index=False))

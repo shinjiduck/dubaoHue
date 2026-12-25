@@ -1,0 +1,234 @@
+Thiết bị: cpu | QUICK = False
+Lỗi: không có | Cảnh báo: không có
+Khải Định  2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Minh Mạng  2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Tự Đức     2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Đại Nội    2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+(1384, 4) 2022-11-10 → 2026-08-24
+Số ngày bất thường: {'Đại Nội': 5, 'Tự Đức': 5, 'Minh Mạng': 10, 'Khải Định': 7}
+  Đại Nội: 15/11/23, 28/10/25, 29/10/25, 30/10/25, 03/11/25
+  Tự Đức: 15/11/23, 28/10/25, 29/10/25, 30/10/25, 03/11/25
+  Minh Mạng: 15/11/23, 27/10/24, 02/09/25, 27/10/25, 28/10/25, 29/10/25, 30/10/25, 31/10/25, 01/11/25, 03/11/25
+  Khải Định: 15/11/23, 27/10/24, 28/10/25, 29/10/25, 30/10/25, 31/10/25, 03/11/25
+Chế độ chuỗi: tong | 4 chuỗi mô hình: ['Đại Nội', 'Tự Đức', 'Minh Mạng', 'Khải Định']
+Dự báo thời tiết GFS: 1392 ngày gốc; chuẩn hoá {'mua': (np.float64(1.21), np.float64(1.09)), 'tmax_c': (np.float64(29.7), np.float64(5.46))}
+17 biến lịch: ['hol_0101', 'hol_3004', 'hol_0105', 'hol_0209', 'hol_gioto', 'tet_pre', 'tet_day', 'tet_post', 'tet_post_far', 'year_end', 'early_june', 'post_quockhanh', 'weekend', 'dow_sin', 'dow_cos', 'month_sin', 'month_cos']
+8 biến lịch bổ sung A2/A3 (cấu hình lich2): ['am_mung1', 'am_ram', 'am_ram_lon', 'am_ngay_sin', 'am_ngay_cos', 'nghi_he', 'cau_noi', 'cuoi_tuan_dai']
+3 biến sự kiện: ['evt_holiday_break', 'evt_free_entry', 'evt_festival']
+train      2022-11-10 → 2025-07-02  966 ngày
+validation 2025-07-03 → 2026-01-26  208 ngày
+test       2026-01-27 → 2026-08-24  210 ngày
+[cv_expanding_v2] Tết 2025       học 2022-11-10 → 2024-10-02 (693 ngày) | chấm 2024-11-01 → 2025-02-28 (50 ngày gốc)
+[cv_expanding_v2] 30/4, đầu hè   học 2022-11-10 → 2025-01-30 (813 ngày) | chấm 2025-03-01 → 2025-06-30 (51 ngày gốc)
+[cv_expanding_v2] hè             học 2022-11-10 → 2025-06-01 (935 ngày) | chấm 2025-07-01 → 2025-09-30 (41 ngày gốc)
+[cv_expanding_v2] lũ, mùa đông   học 2022-11-10 → 2025-09-01 (1027 ngày) | chấm 2025-10-01 → 2026-01-26 (49 ngày gốc)
+Seed set to 42
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=5` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+Seed set to 42
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=5` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+Seed set to 42
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=5` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+KIỂM TRA RÒ RỈ OK: sửa dữ liệu sau 2024-10-02 → dự báo giữ nguyên; sửa trước đó → dự báo đổi
+[I 2026-12-24 05:55:45,855] A new study created in Journal with name: LSTM|lich+sukien|ga_cv_expanding_v2
+[LSTM|lich+sukien|ga_cv_expanding_v2] thế hệ 0: lấy lại 10/10 điểm từ journal PSO C:\Users\Admin\Documents\KhoaLuan\dubaoHue\results\pso_lstm\LSTM__lich_sukien__pso_cv_expanding_v2.journal
+[LSTM|lich+sukien|ga_cv_expanding_v2] chạy tiếp: journal đã có 10 lần học
+[LSTM|lich+sukien|ga_cv_expanding_v2] GA: 12 tham số, 10 cá thể, ngân sách 60 lần học
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 0 cá thể 0: 22.054 (0s) | tốt nhất 22.054 | đã học 10/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 0 cá thể 1: 24.871 (0s) | tốt nhất 22.054 | đã học 10/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 0 cá thể 2: 24.889 (0s) | tốt nhất 22.054 | đã học 10/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 0 cá thể 3: 26.978 (0s) | tốt nhất 22.054 | đã học 10/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 0 cá thể 4: 26.363 (0s) | tốt nhất 22.054 | đã học 10/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 0 cá thể 5: 31.757 (0s) | tốt nhất 22.054 | đã học 10/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 0 cá thể 6: 23.127 (0s) | tốt nhất 22.054 | đã học 10/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 0 cá thể 7: 22.631 (0s) | tốt nhất 22.054 | đã học 10/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 0 cá thể 8: 24.921 (0s) | tốt nhất 22.054 | đã học 10/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 0 cá thể 9: 22.796 (0s) | tốt nhất 22.054 | đã học 10/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 1: học song song 9 cá thể (10 cùng lúc, 7 luồng/cá thể)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 29.578779842940772 (665s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: LỖI tiến trình con không ghi kết quả (1080s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: LỖI tiến trình con không ghi kết quả (1080s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: LỖI tiến trình con không ghi kết quả (1080s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: LỖI tiến trình con không ghi kết quả (1080s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: LỖI tiến trình con không ghi kết quả (1080s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: LỖI tiến trình con không ghi kết quả (1080s từ đầu lô)
+^CThiết bị: cpu | QUICK = False
+Lỗi: không có | Cảnh báo: không có
+Khải Định  2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Minh Mạng  2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Tự Đức     2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Đại Nội    2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+(1384, 4) 2022-11-10 → 2026-08-24
+Số ngày bất thường: {'Đại Nội': 5, 'Tự Đức': 5, 'Minh Mạng': 10, 'Khải Định': 7}
+  Đại Nội: 15/11/23, 28/10/25, 29/10/25, 30/10/25, 03/11/25
+  Tự Đức: 15/11/23, 28/10/25, 29/10/25, 30/10/25, 03/11/25
+  Minh Mạng: 15/11/23, 27/10/24, 02/09/25, 27/10/25, 28/10/25, 29/10/25, 30/10/25, 31/10/25, 01/11/25, 03/11/25
+  Khải Định: 15/11/23, 27/10/24, 28/10/25, 29/10/25, 30/10/25, 31/10/25, 03/11/25
+Chế độ chuỗi: tong | 4 chuỗi mô hình: ['Đại Nội', 'Tự Đức', 'Minh Mạng', 'Khải Định']
+Dự báo thời tiết GFS: 1392 ngày gốc; chuẩn hoá {'mua': (np.float64(1.21), np.float64(1.09)), 'tmax_c': (np.float64(29.7), np.float64(5.46))}
+17 biến lịch: ['hol_0101', 'hol_3004', 'hol_0105', 'hol_0209', 'hol_gioto', 'tet_pre', 'tet_day', 'tet_post', 'tet_post_far', 'year_end', 'early_june', 'post_quockhanh', 'weekend', 'dow_sin', 'dow_cos', 'month_sin', 'month_cos']
+8 biến lịch bổ sung A2/A3 (cấu hình lich2): ['am_mung1', 'am_ram', 'am_ram_lon', 'am_ngay_sin', 'am_ngay_cos', 'nghi_he', 'cau_noi', 'cuoi_tuan_dai']
+3 biến sự kiện: ['evt_holiday_break', 'evt_free_entry', 'evt_festival']
+train      2022-11-10 → 2025-07-02  966 ngày
+validation 2025-07-03 → 2026-01-26  208 ngày
+test       2026-01-27 → 2026-08-24  210 ngày
+[cv_expanding_v2] Tết 2025       học 2022-11-10 → 2024-10-02 (693 ngày) | chấm 2024-11-01 → 2025-02-28 (50 ngày gốc)
+[cv_expanding_v2] 30/4, đầu hè   học 2022-11-10 → 2025-01-30 (813 ngày) | chấm 2025-03-01 → 2025-06-30 (51 ngày gốc)
+[cv_expanding_v2] hè             học 2022-11-10 → 2025-06-01 (935 ngày) | chấm 2025-07-01 → 2025-09-30 (41 ngày gốc)
+[cv_expanding_v2] lũ, mùa đông   học 2022-11-10 → 2025-09-01 (1027 ngày) | chấm 2025-10-01 → 2026-01-26 (49 ngày gốc)
+Seed set to 42
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=5` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+Seed set to 42
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=5` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+Seed set to 42
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=5` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+KIỂM TRA RÒ RỈ OK: sửa dữ liệu sau 2024-10-02 → dự báo giữ nguyên; sửa trước đó → dự báo đổi
+[I 2026-12-24 08:30:38,150] Using an existing study with `study_name='LSTM|lich+sukien|ga_cv_expanding_v2'` instead of creating a new one.
+[LSTM|lich+sukien|ga_cv_expanding_v2] chạy tiếp: journal đã có 11 lần học
+[LSTM|lich+sukien|ga_cv_expanding_v2] GA: 12 tham số, 10 cá thể, ngân sách 60 lần học
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 0 cá thể 0: 22.054 (0s) | tốt nhất 22.054 | đã học 11/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 0 cá thể 1: 24.871 (0s) | tốt nhất 22.054 | đã học 11/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 0 cá thể 2: 24.889 (0s) | tốt nhất 22.054 | đã học 11/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 0 cá thể 3: 26.978 (0s) | tốt nhất 22.054 | đã học 11/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 0 cá thể 4: 26.363 (0s) | tốt nhất 22.054 | đã học 11/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 0 cá thể 5: 31.757 (0s) | tốt nhất 22.054 | đã học 11/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 0 cá thể 6: 23.127 (0s) | tốt nhất 22.054 | đã học 11/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 0 cá thể 7: 22.631 (0s) | tốt nhất 22.054 | đã học 11/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 0 cá thể 8: 24.921 (0s) | tốt nhất 22.054 | đã học 11/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 0 cá thể 9: 22.796 (0s) | tốt nhất 22.054 | đã học 11/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 1: học song song 8 cá thể (10 cùng lúc, 7 luồng/cá thể)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 22.248233534477013 (1070s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 22.508552280944457 (1665s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 23.853811321492174 (1785s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 23.576851953174124 (1840s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 23.66980682826272 (2385s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 23.048461991044658 (2680s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 24.034059003030354 (3226s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 20.94072214792744 (3401s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 1 cá thể 0: 22.054 (0s) | tốt nhất 22.054 | đã học 19/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 1 cá thể 1: 23.854 (0s) | tốt nhất 22.054 | đã học 19/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 1 cá thể 2: 22.509 (0s) | tốt nhất 22.054 | đã học 19/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 1 cá thể 3: 23.048 (0s) | tốt nhất 22.054 | đã học 19/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 1 cá thể 4: 23.670 (0s) | tốt nhất 22.054 | đã học 19/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 1 cá thể 5: 20.941 (0s) | tốt nhất 20.941 | đã học 19/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 1 cá thể 6: 24.034 (0s) | tốt nhất 20.941 | đã học 19/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 1 cá thể 7: 23.577 (0s) | tốt nhất 20.941 | đã học 19/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 1 cá thể 8: 22.248 (0s) | tốt nhất 20.941 | đã học 19/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 1 cá thể 9: 29.579 (0s) | tốt nhất 20.941 | đã học 19/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 2: học song song 9 cá thể (10 cùng lúc, 7 luồng/cá thể)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 22.508552280944457 (2455s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 22.561111272205935 (2520s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 24.14550340653548 (2530s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 23.634860424298495 (2580s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 22.636177509875402 (3046s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 21.078642557102366 (3511s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 20.94072214792744 (4551s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 27.948320150979264 (4561s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 21.0772241532878 (5116s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 2 cá thể 0: 20.941 (0s) | tốt nhất 20.941 | đã học 28/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 2 cá thể 1: 22.509 (0s) | tốt nhất 20.941 | đã học 28/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 2 cá thể 2: 22.636 (0s) | tốt nhất 20.941 | đã học 28/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 2 cá thể 3: 21.079 (0s) | tốt nhất 20.941 | đã học 28/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 2 cá thể 4: 27.948 (0s) | tốt nhất 20.941 | đã học 28/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 2 cá thể 5: 21.077 (0s) | tốt nhất 20.941 | đã học 28/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 2 cá thể 6: 20.941 (0s) | tốt nhất 20.941 | đã học 28/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 2 cá thể 7: 23.635 (0s) | tốt nhất 20.941 | đã học 28/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 2 cá thể 8: 22.561 (0s) | tốt nhất 20.941 | đã học 28/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 2 cá thể 9: 24.146 (0s) | tốt nhất 20.941 | đã học 28/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 3: học song song 9 cá thể (10 cùng lúc, 7 luồng/cá thể)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 21.516344350326676 (4916s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 20.865718451490803 (6156s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 22.636177509875402 (6506s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 21.40052312352963 (6846s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 21.219362323070253 (7746s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 21.283771596096454 (8161s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 21.059133620327337 (9236s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 21.166833051180063 (9601s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 23.691762754216743 (10846s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 3 cá thể 0: 20.941 (0s) | tốt nhất 20.941 | đã học 37/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 3 cá thể 1: 22.636 (0s) | tốt nhất 20.941 | đã học 37/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 3 cá thể 2: 21.516 (0s) | tốt nhất 20.941 | đã học 37/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 3 cá thể 3: 21.167 (0s) | tốt nhất 20.941 | đã học 37/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 3 cá thể 4: 21.059 (0s) | tốt nhất 20.941 | đã học 37/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 3 cá thể 5: 21.219 (0s) | tốt nhất 20.941 | đã học 37/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 3 cá thể 6: 23.692 (0s) | tốt nhất 20.941 | đã học 37/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 3 cá thể 7: 21.401 (0s) | tốt nhất 20.941 | đã học 37/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 3 cá thể 8: 20.866 (0s) | tốt nhất 20.866 | đã học 37/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 3 cá thể 9: 21.284 (0s) | tốt nhất 20.866 | đã học 37/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 4: học song song 9 cá thể (10 cùng lúc, 7 luồng/cá thể)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 20.856220802868194 (5596s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 21.08811075283482 (5601s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 21.950668774032756 (6271s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 20.865718451490803 (6976s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 20.822213725806566 (7226s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 21.924225774015913 (8301s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 21.283771596096454 (9016s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 21.038014208548006 (9886s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 21.600728734283372 (11736s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 4 cá thể 0: 20.866 (0s) | tốt nhất 20.866 | đã học 46/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 4 cá thể 1: 21.284 (0s) | tốt nhất 20.866 | đã học 46/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 4 cá thể 2: 20.856 (0s) | tốt nhất 20.856 | đã học 46/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 4 cá thể 3: 21.951 (0s) | tốt nhất 20.856 | đã học 46/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 4 cá thể 4: 20.822 (0s) | tốt nhất 20.822 | đã học 46/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 4 cá thể 5: 20.866 (0s) | tốt nhất 20.822 | đã học 46/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 4 cá thể 6: 21.038 (0s) | tốt nhất 20.822 | đã học 46/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 4 cá thể 7: 21.601 (0s) | tốt nhất 20.822 | đã học 46/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 4 cá thể 8: 21.924 (0s) | tốt nhất 20.822 | đã học 46/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 4 cá thể 9: 21.088 (0s) | tốt nhất 20.822 | đã học 46/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 5: học song song 9 cá thể (10 cùng lúc, 7 luồng/cá thể)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 21.964460175153576 (2756s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 21.511981921600167 (4846s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 21.950668774032756 (5316s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 21.573442411151994 (5476s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 23.210011707682057 (5871s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 20.69876697035693 (5941s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 21.940819514877184 (6231s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 20.780148954833464 (6717s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 21.062176406399892 (8152s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 5 cá thể 0: 20.822 (0s) | tốt nhất 20.822 | đã học 55/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 5 cá thể 1: 20.699 (0s) | tốt nhất 20.699 | đã học 55/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 5 cá thể 2: 21.941 (0s) | tốt nhất 20.699 | đã học 55/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 5 cá thể 3: 20.780 (0s) | tốt nhất 20.699 | đã học 55/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 5 cá thể 4: 21.951 (0s) | tốt nhất 20.699 | đã học 55/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 5 cá thể 5: 23.210 (0s) | tốt nhất 20.699 | đã học 55/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 5 cá thể 6: 21.512 (0s) | tốt nhất 20.699 | đã học 55/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 5 cá thể 7: 21.964 (0s) | tốt nhất 20.699 | đã học 55/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 5 cá thể 8: 21.062 (0s) | tốt nhất 20.699 | đã học 55/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 5 cá thể 9: 21.573 (0s) | tốt nhất 20.699 | đã học 55/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 6: học song song 5 cá thể (10 cùng lúc, 7 luồng/cá thể)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 21.39545792807105 (2525s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 22.877582094522985 (3851s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 24.09044819177473 (4351s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 21.367747924551175 (4716s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2]   xong 1 hạt: 21.544233473168045 (5891s từ đầu lô)
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 6 cá thể 0: 20.699 (0s) | tốt nhất 20.699 | đã học 60/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 6 cá thể 1: 22.878 (0s) | tốt nhất 20.699 | đã học 60/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 6 cá thể 2: 21.544 (0s) | tốt nhất 20.699 | đã học 60/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 6 cá thể 3: 24.090 (0s) | tốt nhất 20.699 | đã học 60/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 6 cá thể 4: 21.395 (0s) | tốt nhất 20.699 | đã học 60/60
+[LSTM|lich+sukien|ga_cv_expanding_v2] vòng 6 cá thể 5: 21.368 (0s) | tốt nhất 20.699 | đã học 60/60
+XONG LSTM|lich+sukien|ga_cv_expanding_v2 tốt nhất 20.69876697035693 {"input_size": 28, "learning_rate": 0.0001513894884722658, "max_steps": 2000, "windows_batch_size": 256, "num_lr_decays": 1, "loss": "HuberLoss", "scaler_type": "identity", "encoder_n_layers": 2, "encoder_hidden_size": 200, "decoder_hidden_size": 64, "decoder_layers": 2, "encoder_dropout": 0.29878911195161256}
+GA_LSTM_XONG 

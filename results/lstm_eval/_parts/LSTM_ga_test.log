@@ -1,0 +1,91 @@
+Seed set to 42
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=2000` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+Seed set to 43
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=2000` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+Seed set to 44
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=2000` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+Seed set to 45
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=2000` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+Seed set to 46
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=2000` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+Thiết bị: cpu | QUICK = False
+Lỗi: không có | Cảnh báo: không có
+Khải Định  2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Minh Mạng  2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Tự Đức     2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+Đại Nội    2022-11-01 → 2026-08-24  1393 dòng, thiếu 0 ngày
+(1384, 4) 2022-11-10 → 2026-08-24
+Số ngày bất thường: {'Đại Nội': 5, 'Tự Đức': 5, 'Minh Mạng': 10, 'Khải Định': 7}
+  Đại Nội: 15/11/23, 28/10/25, 29/10/25, 30/10/25, 03/11/25
+  Tự Đức: 15/11/23, 28/10/25, 29/10/25, 30/10/25, 03/11/25
+  Minh Mạng: 15/11/23, 27/10/24, 02/09/25, 27/10/25, 28/10/25, 29/10/25, 30/10/25, 31/10/25, 01/11/25, 03/11/25
+  Khải Định: 15/11/23, 27/10/24, 28/10/25, 29/10/25, 30/10/25, 31/10/25, 03/11/25
+Chế độ chuỗi: tong | 4 chuỗi mô hình: ['Đại Nội', 'Tự Đức', 'Minh Mạng', 'Khải Định']
+Dự báo thời tiết GFS: 1392 ngày gốc; chuẩn hoá {'mua': (np.float64(1.21), np.float64(1.09)), 'tmax_c': (np.float64(29.7), np.float64(5.46))}
+17 biến lịch: ['hol_0101', 'hol_3004', 'hol_0105', 'hol_0209', 'hol_gioto', 'tet_pre', 'tet_day', 'tet_post', 'tet_post_far', 'year_end', 'early_june', 'post_quockhanh', 'weekend', 'dow_sin', 'dow_cos', 'month_sin', 'month_cos']
+8 biến lịch bổ sung A2/A3 (cấu hình lich2): ['am_mung1', 'am_ram', 'am_ram_lon', 'am_ngay_sin', 'am_ngay_cos', 'nghi_he', 'cau_noi', 'cuoi_tuan_dai']
+3 biến sự kiện: ['evt_holiday_break', 'evt_free_entry', 'evt_festival']
+train      2022-11-10 → 2025-07-02  966 ngày
+validation 2025-07-03 → 2026-01-26  208 ngày
+test       2026-01-27 → 2026-08-24  210 ngày
+KIỂM TRA RÒ RỈ THỜI TIẾT OK (ngày gốc 2025-01-15): k=1…15 lấy bản phát hành 2025-01-15, k>15 = thiếu
+validation học 2022-11-10 → 2025-06-03 (937 ngày) | chấm 2025-07-03 → 2026-01-26
+test       học 2022-11-10 → 2025-12-28 (1145 ngày) | chấm 2026-01-27 → 2026-08-24
+Seed neuralforecast: [42, 43, 44, 45, 46]
+1 cặp mô hình × cấu hình: ['LSTM[lich+sukien]']
+test       LSTM         lich+sukien    2492s
+split                        test
+model          exog              
+LSTM           lich+sukien  25200
+SeasonalNaive7 goc          25200
+OK: LSTM không dùng dữ liệu sau ngày gốc 2026-04-26
+
+Thực nghiệm 1 – sMAPE (%) trung bình 4 di tích – test
+horizon            1      7      14    30
+model                                    
+SeasonalNaive7  22.27  22.27  23.94  28.1
+
+Thực nghiệm 2 – sMAPE (%) – test
+exog           lich+sukien
+model horizon             
+LSTM  1              15.97
+      7              15.11
+      14             14.62
+      30             14.77
+Traceback (most recent call last):
+  File "C:\Users\Admin\Documents\KhoaLuan\dubaoHue\notebooks\sota_baseline_colab.py", line 790, in <module>
+    st, p = dm_window(g[g.unique_id == s], base[base.unique_id == s], h)
+            ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Documents\KhoaLuan\dubaoHue\notebooks\sota_baseline_colab.py", line 780, in dm_window
+    return dm_test(np.zeros(len(a)), a.values, b.values, h)
+  File "C:\Users\Admin\Documents\KhoaLuan\dubaoHue\backend\core\metrics.py", line 30, in dm_test
+    if np.max(np.abs(p1 - p2)) <= tol:
+       ~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\venvs\sota\Lib\site-packages\numpy\_core\fromnumeric.py", line 3164, in max
+    return _wrapreduction(a, np.maximum, 'max', axis, None, out,
+                          keepdims=keepdims, initial=initial, where=where)
+  File "C:\Users\Admin\venvs\sota\Lib\site-packages\numpy\_core\fromnumeric.py", line 86, in _wrapreduction
+    return ufunc.reduce(obj, axis, dtype, out, **passkwargs)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: zero-size array to reduction operation maximum which has no identity
+LSTM_EVAL_XONG 

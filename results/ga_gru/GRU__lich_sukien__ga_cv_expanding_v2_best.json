@@ -1,0 +1,40 @@
+{
+ "key": "GRU|lich+sukien",
+ "mode": "ga_cv_expanding_v2",
+ "algo": "GA",
+ "swarm": 10,
+ "evals": 60,
+ "pso_seed": 42,
+ "window": null,
+ "fold_smape": [
+  21.912,
+  19.925,
+  14.734,
+  28.42
+ ],
+ "r2": 0.3364,
+ "default_r2": 0.2413,
+ "default_fold_smape": [
+  24.762,
+  28.814,
+  20.072,
+  27.497
+ ],
+ "val_smape_subset": 21.247397850347227,
+ "trial": 44,
+ "default_val_smape_subset": 25.286041772469893,
+ "params": {
+  "input_size": 168,
+  "learning_rate": 0.001,
+  "max_steps": 300,
+  "windows_batch_size": 256,
+  "num_lr_decays": 1,
+  "loss": "HuberLoss",
+  "scaler_type": "standard",
+  "encoder_n_layers": 3,
+  "encoder_hidden_size": 200,
+  "decoder_hidden_size": 64,
+  "decoder_layers": 3,
+  "encoder_dropout": 0.20499173313905578
+ }
+}
