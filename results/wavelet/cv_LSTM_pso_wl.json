@@ -1,0 +1,36 @@
+{
+ "model": "LSTM",
+ "exog": "lich+sukien+wl",
+ "params_from": "C:\\Users\\Admin\\Documents\\KhoaLuan\\dubaoHue\\results\\wavelet\\params_pso.json",
+ "key": "LSTM|lich+sukien+wl",
+ "cv_smape": 21.542,
+ "fold_smape": [
+  22.294,
+  21.011,
+  17.1,
+  25.762
+ ],
+ "fold_r2": [
+  0.4688,
+  0.2137,
+  0.7842,
+  0.2643
+ ],
+ "r2": 0.4327,
+ "fold_std": 3.098,
+ "seconds": 379,
+ "params": {
+  "input_size": 28,
+  "learning_rate": 0.0003949557646170687,
+  "max_steps": 1000,
+  "windows_batch_size": 128,
+  "num_lr_decays": -1,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "encoder_n_layers": 2,
+  "encoder_hidden_size": 128,
+  "decoder_hidden_size": 64,
+  "decoder_layers": 2,
+  "encoder_dropout": 0.3369283127744759
+ }
+}

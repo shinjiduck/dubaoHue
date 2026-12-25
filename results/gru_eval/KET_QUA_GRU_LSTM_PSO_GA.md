@@ -1,6 +1,36 @@
-# Tối ưu siêu tham số bằng PSO và GA cho GRU và LSTM (24/12/2026)
+# Tối ưu siêu tham số bằng PSO, GA và phân rã Wavelet cho GRU và LSTM (24–25/12/2026)
 
-Theo góp ý của GVHD: tối ưu siêu tham số bằng PSO, GA, Wavelet, chạy lần lượt từng cái (bắt đầu với GRU và LSTM), đánh giá tối ưu có tốt hơn không và tốt hơn với mô hình nào, rồi mở rộng dần. Tệp này gồm PSO (22/12) và GA (24/12); bản chỉ có PSO ở `KET_QUA_GRU_LSTM_PSO.md`.
+Theo góp ý của GVHD: tối ưu siêu tham số bằng PSO, GA, Wavelet, chạy lần lượt từng cái (bắt đầu với GRU và LSTM), đánh giá tối ưu có tốt hơn không và tốt hơn với mô hình nào, rồi mở rộng dần. Tệp này gồm PSO (22/12), GA (24/12) và Wavelet (25/12, mục 4); bản chỉ có PSO ở `KET_QUA_GRU_LSTM_PSO.md`.
+
+## Bảng tổng hợp
+
+sMAPE %, thấp hơn là tốt hơn.
+- **4 fold:** điểm dùng khi tối ưu.
+- **Test:** trung bình ngày 1…h, 5 seed, 27/01–24/08/2026.
+- **DM:** số ô thắng / thua có ý nghĩa trên 16 ô (4 di tích × 4 h).
+
+| Mô hình | Cách | 4 fold | Test h=1 | h=7 | h=14 | h=30 | R² riêng h30 | R² gộp h30 | DM vs mặc định | DM vs PSO | DM vs SN7 | DM vs TimesFM-3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| GRU | Mặc định | 25,29 | 18,21 | 18,70 | 18,95 | 18,85 | 0,523 | 0,865 | – | – | 8/0 | 0/16 |
+| GRU | **PSO** | **20,17** | **15,16** | **15,29** | **15,44** | 15,53 | 0,606 | 0,904 | 7/0 | – | 13/0 | 0/14 |
+| GRU | GA | 21,25 | 17,80 | 17,94 | 18,05 | 18,91 | 0,265 | 0,829 | 0/3 | 0/12 | 5/0 | 0/16 |
+| GRU | PSO + Wavelet | 22,30* | 15,67 | 15,57 | 15,52 | **15,46** | 0,609 | 0,906 | 9/0 | 0/3 | 13/0 | 0/14 |
+| LSTM | Mặc định | 22,05 | 15,52 | 16,14 | 16,59 | 17,29 | 0,463 | 0,865 | – | – | 11/0 | 0/16 |
+| LSTM | **PSO** | **20,34** | **15,32** | **14,57** | **14,07** | **14,21** | 0,663 | 0,918 | 2/0 | – | 16/0 | 0/11 |
+| LSTM | GA | 20,70 | 15,97 | 15,11 | 14,62 | 14,77 | 0,639 | 0,914 | 2/0 | 0/4 | 16/0 | 0/12 |
+| LSTM | PSO + Wavelet | 21,54* | 15,60 | 14,78 | 14,36 | 14,73 | 0,651 | 0,916 | 3/0 | 0/1 | 16/0 | 0/10 |
+| *Tham chiếu* | TimesFM-3 [l+s] | 17,45 | 10,28 | 11,32 | 11,60 | 11,92 | 0,774 | 0,952 | | | | |
+| *Tham chiếu* | Seasonal Naive-7 | – | 22,27 | 22,27 | 23,94 | 28,10 | −0,674 | 0,607 | | | | |
+
+\* Wavelet chấm 4 fold với 32 luồng CPU. Đối chứng không wavelet cùng thiết lập: GRU 20,18, LSTM 20,64 (mục 4).
+
+**Tóm tắt:**
+- PSO là cách tối ưu tốt nhất cho cả GRU và LSTM.
+- GA kém PSO; với GRU, GA quá khớp fold hè nên test không hơn mặc định.
+- Thêm wavelet nhân quả không giúp.
+- Mọi biến thể đều thắng Seasonal Naive-7 nhưng thua TimesFM-3.
+
+Excel: `bang_gru.xlsx`, sheet `Tong_hop`.
 
 ## Thiết lập
 
@@ -119,7 +149,56 @@ Các chỉ số khác ở h=1 / h=30:
    - LSTM lợi ít hơn vì mặc định đã khá: h=1 gần như không đổi, h=30 giảm khoảng 3 điểm, thắng 2/16 ô.
    - Sau PSO, GRU và LSTM ngang nhau (DM 0/0). LSTM PSO nhỉnh hơn ở chân trời dài và học nhanh hơn khoảng 3 lần.
 5. **Mọi biến thể GRU/LSTM vẫn kém TimesFM-3 rõ rệt** (3–4 điểm sMAPE, thua 11–16/16 ô).
-6. **Bước tiếp theo:** Wavelet (theo GVHD), chạy từng cái một. Với GA, nên đặt giới hạn thời gian mỗi lần học và cho cá thể vào học ngay khi có chỗ trống (không chờ cả thế hệ) để đỡ tốn thời gian.
+6. Với GA, nên đặt giới hạn thời gian mỗi lần học và cho cá thể vào học ngay khi có chỗ trống (không chờ cả thế hệ) để đỡ tốn thời gian.
+
+## 4. Phân rã Wavelet (25/12/2026)
+
+**Cách làm.** Chuỗi số vé (log1p + z-score) được tách bằng biến đổi wavelet Haar "à trous" **nhân quả** (Renaud, Starck & Murtagh 2005) thành 5 thành phần:
+
+| Thành phần | Thang thời gian |
+|---|---|
+| d1 | 1–2 ngày |
+| d2 | 2–4 ngày |
+| d3 | 4–8 ngày (nhịp tuần) |
+| d4 | 8–16 ngày |
+| c4 | xu hướng nền |
+
+- Công thức: c_j(t) = ½(c_{j−1}(t) + c_{j−1}(t − 2^{j−1})), d_j = c_{j−1} − c_j. Các thành phần cộng lại đúng bằng chuỗi gốc.
+- Thành phần tại ngày t chỉ phụ thuộc dữ liệu đến t. DWT thông thường thì dùng cả hai phía và xử lý biên, nên rò rỉ tương lai.
+- 5 thành phần đưa vào GRU/LSTM làm **biến quá khứ** (`hist_exog`), cùng biến lịch + sự kiện. Cấu hình `lich+sukien+wl`.
+- **Giữ nguyên tham số PSO** để chênh lệch chỉ do wavelet.
+
+**Kiểm tra rò rỉ (đều OK):**
+1. Wavelet tính trên cả chuỗi giống hệt khi cắt chuỗi tại ngày gốc.
+2. Phép thử nhiễu của tối ưu (dựng lại dữ liệu và wavelet): sửa dữ liệu sau ngày cuối được học thì dự báo giữ nguyên.
+3. Phép thử của notebook khi chấm test (tính lại wavelet từ chuỗi đã sửa).
+
+**Điểm 4 fold.** Bản không wavelet được chạy lại với cùng số luồng CPU để đối chứng (GRU lệch 0,01, LSTM lệch 0,3 so với lúc tối ưu, do sai khác số học):
+
+| Mô hình | Tết | 30/4–hè | Hè | Lũ–đông | **TB 4 fold** |
+|---|---|---|---|---|---|
+| GRU PSO (đối chứng) | 21,87 | 15,61 | 16,97 | 26,29 | **20,18** |
+| GRU PSO + Wavelet | 25,44 | 18,44 | 17,32 | 27,99 | 22,30 (+2,12) |
+| LSTM PSO (đối chứng) | 20,71 | 19,82 | 16,23 | 25,79 | **20,64** |
+| LSTM PSO + Wavelet | 22,29 | 21,01 | 17,10 | 25,76 | 21,54 (+0,90) |
+
+**Tập test** (sMAPE %, ngày 1…h, 5 seed):
+
+| Mô hình | h=1 | h=7 | h=14 | h=30 |
+|---|---|---|---|---|
+| GRU PSO | **15,16** | **15,29** | **15,44** | 15,53 |
+| GRU PSO + Wavelet | 15,67 | 15,57 | 15,52 | **15,46** |
+| LSTM PSO | **15,32** | **14,57** | **14,07** | **14,21** |
+| LSTM PSO + Wavelet | 15,60 | 14,78 | 14,36 | 14,73 |
+
+- R² riêng / gộp ở h=30: GRU + Wavelet 0,609 / 0,906 (PSO 0,606 / 0,904); LSTM + Wavelet 0,651 / 0,916 (PSO 0,663 / 0,918).
+- DM: GRU + Wavelet so với GRU PSO thắng 0, thua 3; LSTM + Wavelet so với LSTM PSO thắng 0, thua 1. So với mặc định: 9/0 (GRU), 3/0 (LSTM). So với SN7: 13/0, 16/0. So với TimesFM-3: 0/14, 0/10.
+
+**Kết luận Wavelet:**
+- Thêm thành phần wavelet nhân quả **không cải thiện** GRU/LSTM. Trên 4 fold, điểm kém đi rõ (GRU +2,1, LSTM +0,9). Trên test, kết quả ngang hoặc kém nhẹ (DM thua 3/16 và 1/16 ô, không thắng ô nào).
+- Lý do khả dĩ: mô hình đã đọc trực tiếp 28–56 ngày quá khứ. Các thành phần wavelet chỉ là cách viết lại chính chuỗi đó, không thêm thông tin mới, mà thêm 5 biến khiến mô hình dễ khớp nhiễu.
+- Nhiều nghiên cứu báo "wavelet + LSTM" cải thiện lớn vì phân rã cả chuỗi bằng DWT hai phía, tức là rò rỉ tương lai. Với cách phân rã nhân quả, lợi ích đó không còn. Đây là kết quả âm nên ghi vào khóa luận.
+- Hạn chế: tham số PSO được tìm khi chưa có wavelet. Chạy PSO lại với wavelet (5–12 giờ) có thể bù một phần, nhưng khó vượt bản không wavelet với mức chênh này.
 
 ## Tệp
 
@@ -128,5 +207,6 @@ Các chỉ số khác ở h=1 / h=30:
 | Code PSO/GA (`TUNE_ALGO=pso\|ga`) | `notebooks/pso_tuning.py` |
 | Kết quả PSO (journal, lịch sử, `params.json`, log) | `results/pso_gru/`, `results/pso_lstm/` |
 | Kết quả GA (journal, lịch sử `*_ga_history.csv`, `*_best.json`, `params.json`, log) | `results/ga_gru/`, `results/ga_lstm/` |
+| Wavelet (code trong Cell 5 notebook, chấm 4 fold bằng `notebooks/cv_co_dinh.py`) | `results/wavelet/` (`cv_*.json`, `cv_*.log`, `_parts/*_wl_test`) |
 | Lệnh chấm validation/test và dự báo | `results/gru_eval/`, `results/lstm_eval/` (`*_{macdinh,toiuu,ga}_{validation,test}.cmd`, `_parts/`) |
 | Bảng tổng hợp | `results/gru_eval/bang_gru.xlsx`, sinh bằng `PYTHONIOENCODING=utf-8 backend/.venv/Scripts/python tools/bao_cao_gru.py` (có thêm bảng chấm "đúng ngày h") |

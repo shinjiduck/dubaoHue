@@ -1,4 +1,4 @@
-"""Bảng kết quả GRU/LSTM (mặc định và tối ưu PSO theo 4 fold) trên tập test, so với các mô hình khác của khóa luận.
+"""Bảng kết quả GRU/LSTM (mặc định, tối ưu PSO / GA theo 4 fold, PSO + Wavelet) trên tập test, so với các mô hình khác của khóa luận.
 
 Nguồn dự báo:
   results/gru_eval/_parts/GRU_{toiuu,macdinh}_test/forecasts.csv.gz        (5 seed, chạy máy nhà 22/12/2026)
@@ -48,6 +48,10 @@ lstm = [doc(f, {("LSTM", "lich+sukien")}, ten) for f, ten in
 ga = [doc(f, {(m, "lich+sukien")}, ten) for f, m, ten in
       [(OUT / "_parts/GRU_ga_test/forecasts.csv.gz", "GRU", "GRU GA"),
        (ROOT / "results/lstm_eval/_parts/LSTM_ga_test/forecasts.csv.gz", "LSTM", "LSTM GA")] if f.exists()]
+# Wavelet (25/12/2026): tham số PSO giữ nguyên + 5 thành phần wavelet nhân quả làm biến quá khứ (cấu hình lich+sukien+wl)
+ga += [doc(f, {(m, "lich+sukien+wl")}, ten) for f, m, ten in
+       [(ROOT / "results/wavelet/_parts/GRU_wl_test/forecasts.csv.gz", "GRU", "GRU PSO+WL"),
+        (ROOT / "results/wavelet/_parts/LSTM_wl_test/forecasts.csv.gz", "LSTM", "LSTM PSO+WL")] if f.exists()]
 ALL = pd.concat([gru_t, gru_m, fm, nf, *lstm, *ga], ignore_index=True)
 ALL["model"] = ALL.model.astype(str)
 ALL["nguon"] = "khoa_luan"
@@ -94,12 +98,65 @@ cap = [("GRU PSO", "GRU mặc định"), ("LSTM PSO", "LSTM mặc định"), ("L
        ("LSTM PSO", "NBEATSx"), ("LSTM PSO", "TSMixerx"), ("LSTM PSO", "SeasonalNaive7"),
        ("GRU GA", "GRU mặc định"), ("GRU PSO", "GRU GA"), ("LSTM GA", "LSTM mặc định"),
        ("LSTM PSO", "LSTM GA"), ("GRU GA", "SeasonalNaive7"), ("LSTM GA", "SeasonalNaive7"),
-       ("GRU GA", "TimesFM-3"), ("LSTM GA", "TimesFM-3")]
+       ("GRU GA", "TimesFM-3"), ("LSTM GA", "TimesFM-3"),
+       ("GRU PSO+WL", "GRU PSO"), ("LSTM PSO+WL", "LSTM PSO"), ("GRU PSO+WL", "GRU mặc định"),
+       ("LSTM PSO+WL", "LSTM mặc định"), ("GRU PSO+WL", "TimesFM-3"), ("LSTM PSO+WL", "TimesFM-3"),
+       ("GRU PSO+WL", "SeasonalNaive7"), ("LSTM PSO+WL", "SeasonalNaive7"),
+       ("GRU mặc định", "SeasonalNaive7"), ("GRU mặc định", "TimesFM-3"), ("LSTM mặc định", "TimesFM-3")]
 dm_rows = [(a, b, *dm_dem(a, b)) for a, b in cap if a in CO and b in CO]
 DM = pd.DataFrame(dm_rows, columns=["mo_hinh", "so_voi", "thang", "thua"])
 print("\n=== DM test (16 ô = 4 di tích × 4 h), thắng/thua có ý nghĩa 5% ===\n" + DM.to_string(index=False))
 
+# ---------------------------------------------------------------- 3) bảng tổng hợp: mặc định / PSO / GA / PSO+Wavelet
+import json  # noqa: E402
+
+
+def _j(p):
+    p = ROOT / p
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
+def _dm(a, b):
+    """Thắng/thua của a so với b (cặp ghi ngược b–a thì đảo lại)."""
+    r = DM[(DM.mo_hinh == a) & (DM.so_voi == b)]
+    if len(r):
+        return f"{int(r.thang.iloc[0])}/{int(r.thua.iloc[0])}"
+    r = DM[(DM.mo_hinh == b) & (DM.so_voi == a)]
+    return f"{int(r.thua.iloc[0])}/{int(r.thang.iloc[0])}" if len(r) else ""
+
+
+t1 = bang["1..h"]
+th = []
+for M, m in [("GRU", "gru"), ("LSTM", "lstm")]:
+    pso = _j(f"results/pso_{m}/{M}__lich_sukien__pso_cv_expanding_v2_best.json")
+    ga = _j(f"results/ga_{m}/{M}__lich_sukien__ga_cv_expanding_v2_best.json")
+    wl = _j(f"results/wavelet/cv_{M}_pso_wl.json")
+    folds = {"mặc định": pso and pso["default_fold_smape"], "PSO": pso and pso["fold_smape"],
+             "GA": ga and ga["fold_smape"], "PSO+WL": wl and wl["fold_smape"]}
+    for v, f in folds.items():
+        ten = f"{M} {v}"
+        if ten not in CO:
+            continue
+        g = t1[t1.model == ten].set_index("h")
+        th.append({"mo_hinh": M, "cach": v,
+                   "cv4_TB": round(float(np.mean(f)), 2) if f else None,
+                   **{f"cv_{n}": x for n, x in zip(["Tet", "30_4_he", "He", "Lu_dong"], f or [None] * 4)},
+                   **{f"test_sMAPE_h{h}": round(g.at[h, "sMAPE"], 2) for h in xk.HORIZONS},
+                   "test_MAE_h30": round(g.at[30, "MAE"], 1), "test_R2_h30": round(g.at[30, "R2"], 3),
+                   "test_R2gop_h30": round(g.at[30, "R2_gop"], 3),
+                   "DM_vs_macdinh": "" if v == "mặc định" else _dm(ten, f"{M} mặc định"),
+                   "DM_vs_PSO": {"GA": _dm(ten, f"{M} PSO"), "PSO+WL": _dm(ten, f"{M} PSO")}.get(v, ""),
+                   "DM_vs_SN7": _dm(ten, "SeasonalNaive7"), "DM_vs_TimesFM3": _dm(ten, "TimesFM-3")})
+TH = pd.DataFrame(th)
+print("\n=== Tổng hợp (cv = sMAPE 4 fold; test = sMAPE ngày 1…h, 5 seed; DM = thắng/thua trên 16 ô) ===\n"
+      + TH.to_string(index=False))
+# Wavelet: bản không wavelet chạy lại cùng số luồng (đối chứng, xem KET_QUA_GRU_LSTM_PSO_GA.md mục 4)
+DC = pd.DataFrame([{"mo_hinh": M, "cv4_khong_wl": (_j(f"results/wavelet/cv_{M}_pso_khong_wl.json") or {}).get("cv_smape"),
+                    "cv4_co_wl": (_j(f"results/wavelet/cv_{M}_pso_wl.json") or {}).get("cv_smape")} for M in ("GRU", "LSTM")])
+
 with pd.ExcelWriter(OUT / "bang_gru.xlsx") as xw:
+    TH.to_excel(xw, sheet_name="Tong_hop", index=False)
+    DC.to_excel(xw, sheet_name="Wavelet_doi_chung", index=False)
     for kind, a in bang.items():
         a.to_excel(xw, sheet_name=f"Test_{'1..h' if kind == '1..h' else 'ngay_h'}".replace(".", "_"), index=False)
     DM.to_excel(xw, sheet_name="DM", index=False)

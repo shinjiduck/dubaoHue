@@ -1,0 +1,36 @@
+{
+ "model": "GRU",
+ "exog": "lich+sukien+wl",
+ "params_from": "C:\\Users\\Admin\\Documents\\KhoaLuan\\dubaoHue\\results\\wavelet\\params_pso.json",
+ "key": "GRU|lich+sukien+wl",
+ "cv_smape": 22.298,
+ "fold_smape": [
+  25.436,
+  18.443,
+  17.322,
+  27.988
+ ],
+ "fold_r2": [
+  0.2804,
+  0.3231,
+  0.8008,
+  0.1657
+ ],
+ "r2": 0.3925,
+ "fold_std": 4.523,
+ "seconds": 2272,
+ "params": {
+  "input_size": 56,
+  "learning_rate": 0.00015720039479584155,
+  "max_steps": 3000,
+  "windows_batch_size": 128,
+  "num_lr_decays": -1,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "encoder_n_layers": 2,
+  "encoder_hidden_size": 64,
+  "decoder_hidden_size": 64,
+  "decoder_layers": 2,
+  "encoder_dropout": 0.34189118098534105
+ }
+}

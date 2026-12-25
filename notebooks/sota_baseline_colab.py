@@ -263,6 +263,49 @@ def wx_for(c, start, end):
 
 EXOG_SETS |= {"lich+sukien+tt": CAL_COLS + EVT_COLS + WX_COLS, "lich2+sukien+tt": CAL_COLS + CAL2_COLS + EVT_COLS + WX_COLS}
 EXOG_NAME |= {"lich+sukien+tt": "Lịch + sự kiện + dự báo thời tiết", "lich2+sukien+tt": "Lịch mở rộng + sự kiện + thời tiết"}
+# ---- Phân rã wavelet (25/12/2026, GVHD: PSO → GA → Wavelet) ------------------------------------------------------
+# Biến đổi wavelet Haar "à trous" NHÂN QUẢ (Renaud, Starck & Murtagh 2005, "Wavelet-based combined signal filtering
+# and prediction"): tách chuỗi (log1p + z-score) x thành các thành phần theo thang thời gian:
+#     c0 = x;   c_j(t) = ½·(c_{j−1}(t) + c_{j−1}(t − 2^{j−1}));   d_j = c_{j−1} − c_j     (j = 1…J)
+#     x = d_1 + d_2 + … + d_J + c_J   (cộng lại đúng bằng chuỗi gốc)
+# d_1 ~ dao động 1–2 ngày, d_2 ~ 2–4 ngày, d_3 ~ 4–8 ngày (nhịp tuần), d_4 ~ 8–16 ngày, c_4 = xu hướng (trung bình
+# trượt ~16 ngày). Khác DWT thông thường (dùng cả hai phía + xử lý biên → giá trị tại t phụ thuộc tương lai = RÒ RỈ),
+# ở đây mỗi bước chỉ lấy t và t − 2^{j−1} → giá trị tại t CHỈ phụ thuộc x(≤ t). Vì vậy tính một lần trên cả chuỗi
+# vẫn tương đương tính lại ở từng ngày gốc (kiểm tra bằng wl_leak_check ngay dưới).
+# Các thành phần là biến QUÁ KHỨ (hist_exog: tương lai chưa biết) → chỉ dùng cho mô hình nhận hist_exog (GRU, LSTM…).
+WL_J = int(os.environ.get("WL_LEVELS", "4"))
+WL_COLS = [f"wl_d{j}" for j in range(1, WL_J + 1)] + [f"wl_c{WL_J}"]
+
+
+def wavelet_causal(x, J=WL_J):
+    """x: pd.Series theo ngày → DataFrame các cột WL_COLS. Đầu chuỗi (chưa có t − 2^{j−1}) dùng chính c(t)."""
+    c, out = x.astype("float64"), {}
+    for j in range(1, J + 1):
+        prev = c.shift(2 ** (j - 1))
+        cn = 0.5 * (c + prev.fillna(c))
+        out[f"wl_d{j}"] = c - cn
+        c = cn
+    out[f"wl_c{J}"] = c
+    return pd.DataFrame(out, index=x.index)
+
+
+def wl_leak_check():
+    """Wavelet tính trên cả chuỗi phải GIỐNG HỆT wavelet tính trên chuỗi cắt tại ngày gốc c (ở mọi ngày ≤ c);
+    đối chứng: sửa x(c) thì thành phần tại c phải đổi."""
+    x = pd.Series(np.random.default_rng(0).normal(size=400), index=pd.date_range("2024-01-01", periods=400))
+    full = wavelet_causal(x)
+    for c in x.index[[20, 150, 399]]:
+        assert np.allclose(full.loc[:c], wavelet_causal(x.loc[:c])), "RÒ RỈ: wavelet tại t dùng dữ liệu sau t"
+    y = x.copy()
+    y.iloc[150] += 1
+    assert not np.allclose(full.iloc[150], wavelet_causal(y).iloc[150]), "phép thử wavelet không đủ nhạy"
+    assert np.allclose(full.sum(axis=1), x), "các thành phần wavelet không cộng lại bằng chuỗi gốc"
+    print(f"KIỂM TRA WAVELET OK: nhân quả (không dùng dữ liệu sau t), {len(WL_COLS)} thành phần cộng lại = chuỗi gốc")
+
+
+wl_leak_check()
+EXOG_SETS |= {"lich+sukien+wl": CAL_COLS + EVT_COLS + WL_COLS}
+EXOG_NAME |= {"lich+sukien+wl": "Lịch + sự kiện + thành phần wavelet (quá khứ)"}
 print("Dự báo thời tiết GFS:", GFS.ngay_goc.nunique(), "ngày gốc; chuẩn hoá", {k: tuple(round(x, 2) for x in v) for k, v in WX_STATS.items()})
 print(len(CAL_COLS), "biến lịch:", CAL_COLS)
 print(len(CAL2_COLS), "biến lịch bổ sung A2/A3 (cấu hình lich2):", CAL2_COLS)
@@ -299,6 +342,9 @@ def make_long(fit_dates, log=None):
     lg = (Z.rename_axis("ds").reset_index().melt("ds", var_name="unique_id", value_name="y")
           .merge(ABN_IN.rename_axis("ds").reset_index().melt("ds", var_name="unique_id", value_name="abn"))
           .merge(EX, on=["unique_id", "ds"]))
+    # thành phần wavelet nhân quả của chuỗi đã chuẩn hoá (Cell 5); chỉ mô hình có cột wl_* trong cấu hình mới dùng
+    W = pd.concat([wavelet_causal(Z[k]).assign(unique_id=k) for k in Z.columns]).rename_axis("ds").reset_index()
+    lg = lg.merge(W.astype({c: "float32" for c in WL_COLS}), on=["unique_id", "ds"])
     lg["available_mask"] = (~lg.pop("abn")).astype("float32")
     return lg.sort_values(["unique_id", "ds"], ignore_index=True)
 
@@ -385,10 +431,15 @@ def build(cls, cols, params=None, exog_name=None, seed=SEED):
               enable_progress_bar=False, enable_model_summary=False)
     if cls.MULTIVARIATE:
         kw["n_series"] = len(SER)
+    wl = [c for c in cols if c in WL_COLS]            # thành phần wavelet: chỉ biết tới ngày gốc → biến quá khứ
+    cols = [c for c in cols if c not in WL_COLS]
     if cols and cls.EXOGENOUS_FUTR:
         kw["futr_exog_list"] = cols
     elif cols and cls.EXOGENOUS_HIST:
         kw["hist_exog_list"] = cols
+    if wl:
+        assert cls.EXOGENOUS_HIST, f"{cls.__name__} không nhận biến quá khứ (hist_exog) → không dùng được wavelet"
+        kw["hist_exog_list"] = kw.get("hist_exog_list", []) + wl
     if params is None and exog_name is not None:
         params = TUNED.get(f"{cls.__name__}|{exog_name}")
     kw.update(params or {})
@@ -595,9 +646,11 @@ if os.environ.get("PHASE"):
 JOBS = []   # (tên mô hình, cấu hình, hàm tạo/hàm dự báo, là neuralforecast?)
 for cls in MODEL_CLASSES + [c for c in EXTRA_CLASSES if c.__name__ in ONLY]:
     for ex in ([e for e, v in EXOG_SETS.items() if not set(v) & set(WX_COLS)] if supports_exog(cls) else ["goc"]):
+        if set(EXOG_SETS[ex]) & set(WL_COLS) and not cls.EXOGENOUS_HIST:
+            continue                                  # wavelet cần hist_exog
         JOBS.append((cls.__name__, ex, cls, True))
 for name, fn in FOUNDATION.items():
-    for ex in EXOG_SETS:
+    for ex in [e for e, v in EXOG_SETS.items() if not set(v) & set(WL_COLS)]:   # FM: không dùng wavelet
         JOBS.append((name, ex, fn, False))
 JOBS = [j for j in JOBS if (not ONLY or j[0] in ONLY) and j[1] in EXOGS]
 print(len(JOBS), "cặp mô hình × cấu hình:", [f"{m}[{e}]" for m, e, *_ in JOBS])
@@ -655,6 +708,8 @@ if LAST_NF and not FC_CSV:
     nf, model = LAST_NF
     broken = hist.copy()
     broken.loc[broken.ds > c, "y"] += 5.0
+    for k, g in broken.groupby("unique_id"):          # tính lại wavelet từ chuỗi đã sửa (để phép thử phủ cả wl_*)
+        broken.loc[g.index, WL_COLS] = wavelet_causal(g.set_index("ds").y).to_numpy().astype("float32")
     p1, p2 = rolling_nf(nf, model, hist, [c]), rolling_nf(nf, model, broken, [c])
     assert np.allclose(p1.yhat, p2.yhat), "RÒ RỈ: dự báo thay đổi khi sửa dữ liệu tương lai"
     print(f"OK: {type(model).__name__} không dùng dữ liệu sau ngày gốc {c.date()}")

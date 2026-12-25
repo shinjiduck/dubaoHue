@@ -1,0 +1,5 @@
+﻿model,horizon,lich+sukien+wl
+LSTM,1,15.6
+LSTM,7,14.78
+LSTM,14,14.36
+LSTM,30,14.73
