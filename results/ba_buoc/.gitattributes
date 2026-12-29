@@ -1,0 +1,2 @@
+# file .cmd phai giu CRLF, neu khong lenh "call :nhan" co the loi
+*.cmd -text

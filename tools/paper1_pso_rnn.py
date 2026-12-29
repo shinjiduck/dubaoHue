@@ -50,11 +50,11 @@ plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "axes.spines.
                      "axes.spines.right": False, "axes.grid": True, "grid.color": "#e6e6e6", "grid.linewidth": .6})
 
 # ====================================================================== 1. nạp dữ liệu
-TAG = {"default": "macdinh", "PSO": "toiuu", "GA": "ga"}
+TAG = {"default": "macdinh", "PSO": "toiuu"}
 
 
 def load(model, var, split):
-    """Dự báo của một phương án (mô hình × default/PSO/GA) trên một tập; trả (dự báo mô hình, dự báo SN7)."""
+    """Dự báo của một phương án (mô hình × default/PSO) trên một tập; trả (dự báo mô hình, dự báo SN7)."""
     f = pd.read_csv(R / f"{model.lower()}_eval/_parts/{model}_{TAG[var]}_{split}/forecasts.csv.gz",
                     parse_dates=["ds", "cutoff"])
     f = f[(f.split == split) & ~f.abnormal.astype(bool) & f.yhat.notna()]
