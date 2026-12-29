@@ -1,0 +1,3 @@
+split,model,exog,seconds
+test,GRU,goc,1089.5935547351837
+test,GRU,lich,1114.5213236808777

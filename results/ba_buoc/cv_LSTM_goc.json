@@ -1,0 +1,36 @@
+{
+ "model": "LSTM",
+ "exog": "goc",
+ "params_from": "C:\\Users\\Admin\\Documents\\KhoaLuan\\dubaoHue\\results\\ba_buoc\\params_macdinh.json",
+ "key": "LSTM|lich+sukien",
+ "cv_smape": 33.866,
+ "fold_smape": [
+  33.882,
+  35.425,
+  31.01,
+  35.146
+ ],
+ "fold_r2": [
+  -0.5145,
+  -0.6376,
+  0.2529,
+  -0.4364
+ ],
+ "r2": -0.3339,
+ "fold_std": 1.748,
+ "seconds": 405,
+ "params": {
+  "input_size": 60,
+  "learning_rate": 0.001,
+  "max_steps": 1000,
+  "windows_batch_size": 128,
+  "num_lr_decays": -1,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "encoder_n_layers": 2,
+  "encoder_hidden_size": 128,
+  "decoder_hidden_size": 128,
+  "decoder_layers": 2,
+  "encoder_dropout": 0.0
+ }
+}

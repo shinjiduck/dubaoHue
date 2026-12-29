@@ -1,0 +1,5 @@
+﻿model,horizon,goc,lich
+LSTM,1,27.82,25.78
+LSTM,7,29.47,26.63
+LSTM,14,31.28,27.25
+LSTM,30,32.81,26.95

@@ -1,0 +1,3 @@
+split,model,exog,seconds
+validation,LSTM,goc,734.9356422424316
+validation,LSTM,lich,745.4401803016663

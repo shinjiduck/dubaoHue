@@ -1,0 +1,3 @@
+split,model,exog,seconds
+test,LSTM,goc,695.476401090622
+test,LSTM,lich,758.4962162971497

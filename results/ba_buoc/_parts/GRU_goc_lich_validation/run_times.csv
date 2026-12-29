@@ -1,0 +1,3 @@
+split,model,exog,seconds
+validation,GRU,goc,1395.8155109882355
+validation,GRU,lich,1618.630312204361

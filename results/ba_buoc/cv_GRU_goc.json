@@ -1,0 +1,36 @@
+{
+ "model": "GRU",
+ "exog": "goc",
+ "params_from": "C:\\Users\\Admin\\Documents\\KhoaLuan\\dubaoHue\\results\\ba_buoc\\params_macdinh.json",
+ "key": "GRU|lich+sukien",
+ "cv_smape": 33.894,
+ "fold_smape": [
+  33.583,
+  34.367,
+  35.576,
+  32.052
+ ],
+ "fold_r2": [
+  -0.4557,
+  -0.6311,
+  0.0318,
+  -0.1088
+ ],
+ "r2": -0.291,
+ "fold_std": 1.279,
+ "seconds": 1313,
+ "params": {
+  "input_size": 60,
+  "learning_rate": 0.001,
+  "max_steps": 1000,
+  "windows_batch_size": 128,
+  "num_lr_decays": -1,
+  "loss": "MAE",
+  "scaler_type": "identity",
+  "encoder_n_layers": 2,
+  "encoder_hidden_size": 200,
+  "decoder_hidden_size": 128,
+  "decoder_layers": 2,
+  "encoder_dropout": 0.0
+ }
+}
