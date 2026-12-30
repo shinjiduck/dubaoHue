@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PKG=dubaoHue_gpu.tar.gz
-FILES=(backend/core data/hue_*_daily_visitors_clean.csv events.csv
+FILES=(backend/core data/hue_*_daily_visitors_clean.csv data/gfs_hue_du_bao.csv events.csv
        notebooks/sota_baseline_colab.py notebooks/bo_tuning.py notebooks/fm_tuning.py notebooks/pso_tuning.py gpu)
 # kết quả BO kiểm định chéo đã có (nếu chạy dở ở máy khác, để chạy tiếp); results/bo cũ (giao thức cũ) không gửi
 for d in results/bo_val results/bo_cv_*; do [ -d "$d" ] && FILES+=("$d"); done

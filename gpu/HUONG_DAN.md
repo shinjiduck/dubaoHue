@@ -127,3 +127,16 @@ cat results/TT_so_sanh.txt         # khi log có "TT XONG HẾT"
 - Biến thời tiết của ngày gốc t chỉ lấy từ bản dự báo phát hành ngày t (k = 1…15); từ ngày 16 trở đi = thiếu (cờ tt_thieu).
   Log mỗi bài phải có dòng "KIỂM TRA RÒ RỈ THỜI TIẾT OK".
 - Nếu tốt hơn: chấm cuối bằng `FM_PARAMS=$PWD/results/fm_tt/params.json EXOGS=lich+sukien+tt ...` (run_eval.sh).
+
+---
+# Bài 2 (30/12/2026): LSTM, PSO so với GA, nhiều seed tối ưu
+Cài máy như bước 1–3 ở trên (bỏ qua `bench.py`), rồi trên máy GPU:
+```bash
+bash gpu/run_lstm_seeds.sh thu          # chạy thử, in ước lượng tổng giờ
+tail -f results/lstm_gpu/_run.log       # đợi dòng "THỬ XONG" (Ctrl+C chỉ thoát xem, không dừng chạy)
+bash gpu/run_lstm_seeds.sh              # chạy đủ 5 seed, tiếp tục từ phần chạy thử
+OPT_SEEDS="42 43 44 45 46 47 48 49 50 51" bash gpu/run_lstm_seeds.sh   # (hoặc) đủ 10 seed
+cat results/lstm_gpu/TONG_HOP.txt       # khi log có "LSTM XONG HẾT"
+```
+- Bị ngắt: gõ lại đúng lệnh cũ. Có dòng `!!!`: chụp log gửi Claude trước khi làm tiếp.
+- Tải về bằng `fetch.sh` (bước 6), kiểm tra có `results/_tu_gpu/results/lstm_gpu/TONG_HOP.txt` rồi mới Destroy máy.
